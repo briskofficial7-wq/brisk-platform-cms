@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>جاري التوجيه | منصة BRISK</title>
+  <link rel="icon" href="./brisk-logo.png" type="image/png" />
+  <link rel="stylesheet" href="./portal-styles.css" />
+</head>
+<body style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;">
+  <div class="card" style="max-width:440px;width:100%;text-align:center;padding:34px 24px;">
+    <img src="./brisk-logo.png" alt="BRISK" style="height:64px;margin-bottom:14px;" />
+    <h2 style="color:var(--purple);margin-bottom:8px;">منصة شركة بريسك | BRISK 1.0</h2>
+    <p id="statusMsg" style="color:var(--text-muted);font-size:15px;">جاري التحقق من صلاحيات حسابك وتوجيهك إلى بوابتك...</p>
+    <div id="fallbackActions" style="margin-top:18px;display:none;">
+      <a href="./login.html" class="btn btn-primary">تسجيل الدخول</a>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
+  <script>
+    (async () => {
+      try {
+        const { data: { session } } = await window.sb.auth.getSession();
+        if (!session) {
+          window.location.href = "./login.html";
+          return;
+        }
+        const { data: profile, error } = await window.sb
+          .from("profiles")
+          .select("role, is_active")
+          .eq("id", session.user.id)
+          .maybeSingle();
+
+        if (error) {
+          document.getElementById("statusMsg").textContent = "تعذر قراءة بيانات الحساب: " + error.message;
+          document.getElementById("fallbackActions").style.display = "block";
+          return;
+        }
+
+        if (profile && profile.is_active === false) {
+          await window.sb.auth.signOut();
+          document.getElementById("statusMsg").textContent = "حسابك موقوف مؤقتاً، يرجى التواصل مع إدارة BRISK.";
+          document.getElementById("fallbackActions").style.display = "block";
+          return;
+        }
+
+        const role = (profile && profile.role) || "student";
+        const routes = {
+          admin: "./admin-dashboard.html",
+          trainer: "./trainer-portal.html",
+          employee: "./employee-portal.html",
+          student: "./student-portal.html"
+        };
+        window.location.href = routes[role] || "./student-portal.html";
+      } catch (err) {
+        document.getElementById("statusMsg").textContent = "حدث خطأ غير متوقع، يرجى إعادة تسجيل الدخول.";
+        document.getElementById("fallbackActions").style.display = "block";
+      }
+    })();
+  </script>
+</body>
+</html>

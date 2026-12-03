@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة المدير العام | منصة BRISK 1.0</title>
+  <link rel="icon" href="./brisk-logo.png" type="image/png" />
+  <link rel="stylesheet" href="./portal-styles.css" />
+</head>
+<body>
+  <main id="portalMainContent" class="portal-container" style="display:none;">
+    <div class="welcome-banner">
+      <div>
+        <h1 id="admWelcome">مركز التحكم الكامل — إدارة منصة BRISK 1.0</h1>
+        <p>إدارة الحسابات والصلاحيات، الدورات، المدربين، الإيصالات، مهام الموظفين، الاجتماعات، الشهادات، وسجل التدقيق.</p>
+      </div>
+    </div>
+
+    <div class="portal-tabs">
+      <button class="portal-tab active" data-tab="overview" onclick="switchTab('overview')">📊 الملخص والأقسام</button>
+      <button class="portal-tab" data-tab="users" onclick="switchTab('users')">👥 الحسابات والصلاحيات</button>
+      <button class="portal-tab" data-tab="courses" onclick="switchTab('courses')">🎓 الدورات والمدربون</button>
+      <button class="portal-tab" data-tab="enrollments" onclick="switchTab('enrollments')">💳 طلبات التسجيل والإيصالات</button>
+      <button class="portal-tab" data-tab="tasks" onclick="switchTab('tasks')">📋 مهام الموظفين</button>
+      <button class="portal-tab" data-tab="meetings" onclick="switchTab('meetings')">📅 الاجتماعات</button>
+      <button class="portal-tab" data-tab="reports" onclick="switchTab('reports')">⭐ التقارير والتقييم</button>
+      <button class="portal-tab" data-tab="certs" onclick="switchTab('certs')">🏆 الشهادات والإعلانات</button>
+      <button class="portal-tab" data-tab="cms" onclick="switchTab('cms')">🌐 إدارة محتوى الموقع (CMS)</button>
+      <button class="portal-tab" data-tab="audit" onclick="switchTab('audit')">🛡️ سجل التدقيق والرسائل</button>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section id="tab-overview" class="tab-section active">
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">إجمالي الحسابات</div><div id="kUsers" class="kpi-value">0</div></div>
+        <div class="kpi-card gold"><div class="kpi-label">طلبات تسجيل بانتظار المراجعة</div><div id="kPendEnr" class="kpi-value">0</div></div>
+        <div class="kpi-card green"><div class="kpi-label">الدورات المنشورة</div><div id="kCourses" class="kpi-value">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">مهام بانتظار المراجعة</div><div id="kPendTasks" class="kpi-value">0</div></div>
+        <div class="kpi-card red"><div class="kpi-label">شهادات بانتظار الاعتماد</div><div id="kPendCerts" class="kpi-value">0</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">📈 متابعة أداء الأقسام</span></div>
+        <div id="deptStatsBox"></div>
+      </div>
+    </section>
+
+    <!-- USERS & ROLES -->
+    <section id="tab-users" class="tab-section">
+      <div class="card">
+        <div class="card-header"><span class="card-title">إدارة حسابات الطلاب والموظفين والمدربين والصلاحيات</span></div>
+        <div id="adminUsersTable"></div>
+      </div>
+    </section>
+
+    <!-- COURSES & TRAINER ASSIGNMENT -->
+    <section id="tab-courses" class="tab-section">
+      <div class="card">
+        <div class="card-header"><span class="card-title">إنشاء دورة تدريبية جديدة وتعيين مدربها</span></div>
+        <form id="createCourseForm">
+          <div class="form-row">
+            <div class="form-group"><label>اسم الدورة</label><input id="cTitle" class="form-control" required /></div>
+            <div class="form-group"><label>المدرب المسؤول</label><select id="cTrainer" class="form-control"></select></div>
+            <div class="form-group"><label>عدد الساعات</label><input id="cHours" type="number" class="form-control" value="30" /></div>
+            <div class="form-group"><label>المقاعد المتاحة</label><input id="cSeats" type="number" class="form-control" value="40" /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>تاريخ البداية</label><input id="cStart" type="date" class="form-control" /></div>
+            <div class="form-group"><label>تاريخ النهاية</label><input id="cEnd" type="date" class="form-control" /></div>
+            <div class="form-group">
+              <label>نوع الدورة</label>
+              <select id="cIsPaid" class="form-control" onchange="document.getElementById('cPriceWrap').style.display=this.value==='true'?'block':'none'">
+                <option value="false">مجانية</option>
+                <option value="true">مدفوعة</option>
+              </select>
+            </div>
+            <div class="form-group" id="cPriceWrap" style="display:none;"><label>الرسوم ($)</label><input id="cPrice" type="number" step="0.5" class="form-control" value="25" /></div>
+          </div>
+          <div class="form-group"><label>وصف الدورة</label><textarea id="cDesc" class="form-control"></textarea></div>
+          <div class="form-group"><label>تعليمات الدفع (للدورات المدفوعة)</label><textarea id="cPayInst" class="form-control" placeholder="أرقام المحافظ أو طرق التحويل المعتمدة..."></textarea></div>
+          <button type="submit" class="btn btn-primary">➕ إنشاء الدورة</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">جميع الدورات وتعيين / استبدال المدربين</span></div>
+        <div id="adminCoursesTable"></div>
+      </div>
+    </section>
+
+    <!-- ENROLLMENTS & RECEIPTS -->
+    <section id="tab-enrollments" class="tab-section">
+      <div class="card">
+        <div class="card-header"><span class="card-title">مراجعة طلبات التسجيل المجانية وإيصالات الدفع</span></div>
+        <div id="adminEnrollmentsTable"></div>
+      </div>
+    </section>
+
+    <!-- EMPLOYEE TASKS -->
+    <section id="tab-tasks" class="tab-section">
+      <div class="card">
+        <div class="card-header"><span class="card-title">إنشاء مهمة وتوزيعها على موظف</span></div>
+        <form id="createTaskForm">
+          <div class="form-row">
+            <div class="form-group"><label>عنوان المهمة</label><input id="tTitle" class="form-control" required /></div>
+            <div class="form-group"><label>الموظف المكلف</label><select id="tAssignee" class="form-control" required></select></div>
+            <div class="form-group"><label>القسم</label><input id="tDept" class="form-control" placeholder="اللجنة الإعلامية / التقني..." /></div>
+            <div class="form-group">
+              <label>الأولوية</label>
+              <select id="tPrio" class="form-control">
+                <option value="low">منخفضة</option>
+                <option value="medium" selected>متوسطة</option>
+                <option value="high">عالية</option>
+                <option value="urgent">عاجلة</option>
+              </select>
+            </div>
+            <div class="form-group"><label>موعد التسليم النهائي</label><input id="tDue" type="datetime-local" class="form-control" required /></div>
+          </div>
+          <div class="form-group"><label>تفاصيل المهمة</label><textarea id="tDesc" class="form-control"></textarea></div>
+          <button type="submit" class="btn btn-primary">➕ إسناد المهمة</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">متابعة المهام ومراجعة الملفات وطلبات التمديد</span></div>
+        <div id="adminTasksList"></div>
+      </div>
+    </section>
+
+    <!-- MEETINGS -->
+    <section id="tab-meetings" class="tab-section">
+      <div class="card">
+        <div class="card-header"><span class="card-title">جدولة اجتماع وإرسال الدعوات للموظفين</span></div>
+        <form id="createMeetingForm">
+          <div class="form-row">
+            <div class="form-group"><label>عنوان الاجتماع</label><input id="mTitle" class="form-control" required /></div>
+            <div class="form-group"><label>التاريخ</label><input id="mDate" type="date" class="form-control" required /></div>
+            <div class="form-group"><label>الوقت</label><input id="mTime" class="form-control" required placeholder="07:00 مساءً" /></div>
+            <div class="form-group"><label>المكان أو رابط الاجتماع</label><input id="mLoc" class="form-control" required placeholder="https://meet.google.com/..." /></div>
+          </div>
+          <div class="form-group"><label>موضوع الاجتماع</label><textarea id="mTopic" class="form-control"></textarea></div>
+          <button type="submit" class="btn btn-primary">📅 جدولة الاجتماع ودعوة جميع الموظفين</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">الاجتماعات والمحاضر والقرارات</span></div>
+        <div id="adminMeetingsList"></div>
+      </div>
+    </section>
+
+    <!-- REPORTS & EVALUATIONS -->
+    <section id="tab-reports" class="tab-section">
+      <div class="card">
+        <div class="card-header"><span class="card-title">إضافة تقييم أداء لموظف</span></div>
+        <form id="createEvalForm">
+          <div class="form-row">
+            <div class="form-group"><label>الموظف</label><select id="evEmp" class="form-control" required></select></div>
+            <div class="form-group"><label>الفترة</label><input id="evPeriod" class="form-control" required placeholder="ديسمبر 2026" /></div>
+            <div class="form-group"><label>الالتزام بالمهام (%)</label><input id="evCommit" type="number" class="form-control" value="90" min="0" max="100" /></div>
+            <div class="form-group"><label>جودة العمل (%)</label><input id="evQual" type="number" class="form-control" value="90" min="0" max="100" /></div>
+            <div class="form-group"><label>الالتزام بالمواعيد (%)</label><input id="evTime" type="number" class="form-control" value="90" min="0" max="100" /></div>
+            <div class="form-group"><label>المشاركة بالاجتماعات (%)</label><input id="evMeet" type="number" class="form-control" value="90" min="0" max="100" /></div>
+          </div>
+          <div class="form-group"><label>الملاحظات الإدارية</label><textarea id="evNotes" class="form-control"></textarea></div>
+          <button type="submit" class="btn btn-primary">⭐ اعتماد التقييم</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">تقارير الموظفين الدورية</span></div>
+        <div id="adminReportsList"></div>
+      </div>
+    </section>
+
+    <!-- CERTIFICATES & ANNOUNCEMENTS -->
+    <section id="tab-certs" class="tab-section">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">🏆 طلبات اعتماد الشهادات</span></div>
+          <div id="adminCertsList"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">📢 نشر إعلان عام أو خاص</span></div>
+          <form id="adminAnnForm">
+            <div class="form-group"><label>عنوان الإعلان</label><input id="aAnnTitle" class="form-control" required /></div>
+            <div class="form-group">
+              <label>الفئة المستهدفة</label>
+              <select id="aAnnScope" class="form-control">
+                <option value="all">الجميع</option>
+                <option value="students">الطلاب فقط</option>
+                <option value="trainers">المدربون فقط</option>
+                <option value="employees">الموظفون فقط</option>
+              </select>
+            </div>
+            <div class="form-group"><label>نص الإعلان</label><textarea id="aAnnBody" class="form-control" required></textarea></div>
+            <button type="submit" class="btn btn-primary">📢 نشر الإعلان</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- WEBSITE CONTENT MANAGEMENT (CMS) -->
+    <section id="tab-cms" class="tab-section">
+      <div class="card">
+        <div class="card-header" style="justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <span class="card-title">🌐 إدارة محتوى الموقع (Website Content Management)</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="cmsStatusFilter" class="form-control" style="width:auto;" onchange="renderCmsBlocksList()">
+              <option value="all">جميع الحالات</option>
+              <option value="published">منشور</option>
+              <option value="draft">مسودة</option>
+              <option value="hidden">مخفي</option>
+              <option value="archived">مؤرشف</option>
+            </select>
+            <button type="button" class="btn btn-primary btn-sm" onclick="startNewCmsBlock()">➕ إضافة محتوى</button>
+          </div>
+        </div>
+        <div id="cmsPagesCards" class="grid-3" style="margin-bottom:14px;"></div>
+      </div>
+
+      <div id="cmsEditorCard" class="card">
+        <div class="card-header" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <span id="cmsFormHeading" class="card-title">إضافة محتوى جديد للصفحة</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="resetCmsForm()">إفراغ النموذج</button>
+        </div>
+        <form id="cmsBlockForm">
+          <input type="hidden" id="cmsEditId" value="" />
+          <div class="form-row">
+            <div class="form-group">
+              <label>الصفحة / القسم</label>
+              <select id="cmsPageSlug" class="form-control" onchange="onCmsPageSelectChange()"></select>
+            </div>
+            <div class="form-group">
+              <label>عنوان المحتوى *</label>
+              <input id="cmsTitle" class="form-control" required placeholder="مثال: من نحن — BRISK" />
+            </div>
+            <div class="form-group">
+              <label>عنوان فرعي (اختياري)</label>
+              <input id="cmsSubtitle" class="form-control" placeholder="عنوان فرعي مختصر..." />
+            </div>
+            <div class="form-group">
+              <label>ترتيب الظهور</label>
+              <input id="cmsSortOrder" type="number" class="form-control" value="0" />
+            </div>
+            <div class="form-group">
+              <label>حالة النشر</label>
+              <select id="cmsPublishStatus" class="form-control">
+                <option value="draft">مسودة (Draft)</option>
+                <option value="published">منشور (Published)</option>
+                <option value="hidden">مخفي (Hidden)</option>
+                <option value="archived">مؤرشف (Archived)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>أماكن عرض المحتوى (يمكن اختيار أكثر من مكان)</label>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;padding:8px 0;">
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="cms-target-cb" value="website" checked /> الموقع الرئيسي</label>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="cms-target-cb" value="student" /> صفحة الطالب</label>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="cms-target-cb" value="trainer" /> صفحة المدرب</label>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="cms-target-cb" value="employee" /> صفحة الموظف</label>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>التصنيف / النوع (اختياري)</label>
+              <input id="cmsCategory" class="form-control" placeholder="تنفيذ دورة تدريبية / إطلاق مشروع / اتفاقية..." />
+            </div>
+            <div class="form-group">
+              <label>التاريخ (اختياري)</label>
+              <input id="cmsEventDate" type="date" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label>نوع الشراكة / القسم</label>
+              <input id="cmsPartnerOrDept" class="form-control" placeholder="نوع الشراكة أو قسم عضو الفريق..." />
+            </div>
+            <div class="form-group">
+              <label>المسمى الوظيفي (لفريق العمل)</label>
+              <input id="cmsJobTitle" class="form-control" placeholder="المسمى الوظيفي..." />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>نص المحتوى الرئيسي</label>
+            <textarea id="cmsBody" class="form-control" rows="3"></textarea>
+          </div>
+          <div class="form-group">
+            <label>وصف إضافي / نبذة</label>
+            <textarea id="cmsExtraDesc" class="form-control" rows="2"></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>فقرات إضافية (كل سطر = فقرة مستقلة)</label>
+              <textarea id="cmsParagraphs" class="form-control" rows="3" placeholder="الفقرة الأولى&#10;الفقرة الثانية"></textarea>
+            </div>
+            <div class="form-group">
+              <label>عناوين فرعية داخل الصفحة (كل سطر = عنوان فرعي)</label>
+              <textarea id="cmsSubheadings" class="form-control" rows="3" placeholder="عنوان فرعي 1&#10;عنوان فرعي 2"></textarea>
+            </div>
+            <div class="form-group">
+              <label>قوائم ونقاط (كل سطر = نقطة)</label>
+              <textarea id="cmsBullets" class="form-control" rows="3" placeholder="نقطة أولى&#10;نقطة ثانية"></textarea>
+            </div>
+            <div class="form-group">
+              <label>روابط خارجية (صيغة: الاسم | الرابط في كل سطر)</label>
+              <textarea id="cmsLinks" class="form-control" rows="3" placeholder="الموقع الرسمي | https://example.com"></textarea>
+            </div>
+          </div>
+
+          <!-- Optional Multi-Image Upload System (JPG, PNG, WebP -> cms-media) -->
+          <div class="card" style="margin:12px 0;background:var(--surface-alt, var(--surface));">
+            <div class="card-header"><span class="card-title">🖼️ الصور والمرفقات (اختياري — JPG, PNG, WebP)</span></div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>إضافة صور (من الهاتف أو الكمبيوتر)</label>
+                <input id="cmsImageFiles" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple class="form-control" onchange="handleCmsFilesSelection(this.files)" />
+              </div>
+              <div class="form-group">
+                <label>وصف للصورة الجديدة (اختياري)</label>
+                <input id="cmsNewImageCaption" class="form-control" placeholder="اكتب وصفاً موجزاً للصورة..." />
+              </div>
+              <div class="form-group">
+                <label>مكان ظهور الصورة بالنسبة للنص</label>
+                <select id="cmsImagePosition" class="form-control">
+                  <option value="top">أعلى النص</option>
+                  <option value="bottom">أسفل النص</option>
+                  <option value="none">بدون عرض صورة</option>
+                </select>
+              </div>
+            </div>
+            <div id="cmsMediaPreviewBox" class="grid-3" style="margin-top:10px;"></div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+            <button type="submit" class="btn btn-primary">💾 حفظ التعديلات</button>
+            <button type="button" class="btn btn-gold" onclick="saveCmsWithStatus('published')">🚀 حفظ ونشر</button>
+            <button type="button" class="btn btn-outline" onclick="previewCurrentCmsForm()">👁️ معاينة قبل النشر</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span id="cmsListTitle" class="card-title">عناصر الصفحة المختارة</span></div>
+        <div id="cmsBlocksList"></div>
+      </div>
+    </section>
+
+    <!-- AUDIT LOGS & MESSAGES -->
+    <section id="tab-audit" class="tab-section">
+      <div class="card">
+        <div class="card-header"><span class="card-title">💬 الرسائل الواردة للإدارة</span></div>
+        <div id="adminMessagesList"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">🛡️ سجل التدقيق والعمليات (Audit Log)</span></div>
+        <div id="adminAuditTable"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- RECEIPT IMAGE PREVIEW MODAL -->
+  <div id="receiptModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>معاينة إيصال الدفع المرفق</h3>
+        <button class="drawer-close" onclick="BRISK.closeModal('receiptModal')">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <img id="receiptPreviewImg" src="" alt="إيصال الدفع" style="max-width:100%;max-height:65vh;border-radius:12px;border:1px solid var(--border);" />
+        <p id="receiptPreviewNote" class="course-desc" style="margin-top:10px;"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CMS LIVE PREVIEW MODAL -->
+  <div id="cmsPreviewModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>👁️ معاينة المحتوى قبل النشر</h3>
+        <button class="drawer-close" onclick="BRISK.closeModal('cmsPreviewModal')">✕</button>
+      </div>
+      <div id="cmsPreviewModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
+  <script src="./brisk-shell.js"></script>
+  <script>
+    let ctx = null;
+    let profiles = [];
+    let courses = [];
+    let cmsPages = [];
+    let cmsBlocks = [];
+    let activeCmsPageSlug = "about";
+    let cmsDraftMedia = []; // { path, url, caption, file?, previewUrl? }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".portal-tabs .portal-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".tab-section").forEach(s => s.classList.toggle("active", s.id === "tab-" + tab));
+      if (tab === "cms") loadCmsAdminAll();
+    }
+
+    async function loadAdminAll() {
+      const [uRes, cRes, eRes, tRes, tsRes, mRes, rRes, ctRes, msgRes, audRes] = await Promise.all([
+        window.sb.from("profiles").select("*").order("created_at", { ascending: false }),
+        window.sb.from("courses").select("*").order("created_at", { ascending: false }),
+        window.sb.from("enrollments").select("*").order("created_at", { ascending: false }),
+        window.sb.from("tasks").select("*").order("created_at", { ascending: false }),
+        window.sb.from("task_submissions").select("*").eq("is_active", true),
+        window.sb.from("meetings").select("*").order("meeting_date", { ascending: false }),
+        window.sb.from("employee_reports").select("*").order("created_at", { ascending: false }),
+        window.sb.from("certificates").select("*").order("created_at", { ascending: false }),
+        window.sb.from("messages").select("*").order("created_at", { ascending: false }).limit(30),
+        window.sb.from("audit_logs").select("*").order("created_at", { ascending: false }).limit(50)
+      ]);
+
+      profiles = uRes.data || [];
+      courses = cRes.data || [];
+      const enrollments = eRes.data || [];
+      const tasks = tRes.data || [];
+      const taskSubs = tsRes.data || [];
+      const meetings = mRes.data || [];
+      const reports = rRes.data || [];
+      const certs = ctRes.data || [];
+      const msgs = msgRes.data || [];
+      const audits = audRes.data || [];
+
+      const pMap = Object.fromEntries(profiles.map(p => [p.id, p]));
+      const cMap = Object.fromEntries(courses.map(c => [c.id, c]));
+      const trainers = profiles.filter(p => p.role === "trainer");
+      const employees = profiles.filter(p => p.role === "employee");
+
+      // Populate dropdowns
+      document.getElementById("cTrainer").innerHTML = `<option value="">بدون مدرب حالياً</option>` + trainers.map(t => `<option value="${t.id}">${BRISK.escapeHtml(t.full_name || t.email)}</option>`).join("");
+      const empOpts = employees.map(e => `<option value="${e.id}">${BRISK.escapeHtml(e.full_name || e.email)} (${BRISK.escapeHtml(e.department || 'موظف')})</option>`).join("");
+      document.getElementById("tAssignee").innerHTML = empOpts || `<option value="">لا يوجد موظفون</option>`;
+      document.getElementById("evEmp").innerHTML = empOpts || `<option value="">لا يوجد موظفون</option>`;
+
+      // KPIs
+      document.getElementById("kUsers").textContent = profiles.length;
+      document.getElementById("kPendEnr").textContent = enrollments.filter(e => e.status === "pending").length;
+      document.getElementById("kCourses").textContent = courses.length;
+      document.getElementById("kPendTasks").textContent = tasks.filter(t => t.status === "pending_review").length;
+      document.getElementById("kPendCerts").textContent = certs.filter(c => c.status === "pending_admin").length;
+
+      // Department Performance
+      const depts = {};
+      tasks.forEach(t => {
+        const d = t.department || pMap[t.assigned_to]?.department || "عام";
+        if (!depts[d]) depts[d] = { total: 0, done: 0 };
+        depts[d].total++;
+        if (t.status === "completed") depts[d].done++;
+      });
+      const deptEntries = Object.entries(depts);
+      document.getElementById("deptStatsBox").innerHTML = deptEntries.length ? deptEntries.map(([d, st]) => {
+        const pct = Math.round((st.done / st.total) * 100);
+        return `<div class="list-item"><strong>${BRISK.escapeHtml(d)}</strong><span>${st.done} / ${st.total} مهمة مكتملة (${pct}%)</span></div>`;
+      }).join("") : `<div class="empty-state">لا توجد مهام موزعة على الأقسام بعد.</div>`;
+
+      // Users Table
+      document.getElementById("adminUsersTable").innerHTML = `
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>القسم</th><th>المسمى</th><th>حفظ</th></tr></thead>
+          <tbody>
+            ${profiles.map(p => `
+              <tr>
+                <td><strong>${BRISK.escapeHtml(p.full_name || "—")}</strong></td>
+                <td dir="ltr">${BRISK.escapeHtml(p.email || "—")}</td>
+                <td>
+                  <select id="role_${p.id}" class="form-control" style="min-width:110px;">
+                    <option value="student" ${p.role==='student'?'selected':''}>طالب</option>
+                    <option value="trainer" ${p.role==='trainer'?'selected':''}>مدرب</option>
+                    <option value="employee" ${p.role==='employee'?'selected':''}>موظف</option>
+                    <option value="admin" ${p.role==='admin'?'selected':''}>مدير</option>
+                  </select>
+                </td>
+                <td><input id="dept_${p.id}" class="form-control" value="${BRISK.escapeHtml(p.department || '')}" placeholder="القسم" /></td>
+                <td><input id="job_${p.id}" class="form-control" value="${BRISK.escapeHtml(p.job_title || '')}" placeholder="المسمى" /></td>
+                <td><button class="btn btn-primary btn-sm" onclick="updateUserProfile('${p.id}')">حفظ</button></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table></div>
+      `;
+
+      // Courses Table with Trainer Re-assignment
+      document.getElementById("adminCoursesTable").innerHTML = `
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>الدورة</th><th>النوع</th><th>المدرب المعين</th><th>إجراءات</th></tr></thead>
+          <tbody>
+            ${courses.map(c => `
+              <tr>
+                <td><strong>${BRISK.escapeHtml(c.title)}</strong><div class="course-desc">${c.hours || 0} ساعة</div></td>
+                <td>${c.is_paid ? `<span class="badge badge-gold">مدفوعة (${c.price}$)</span>` : `<span class="badge badge-green">مجانية</span>`}</td>
+                <td>
+                  <select id="ct_${c.id}" class="form-control" style="min-width:170px;">
+                    <option value="">بدون مدرب</option>
+                    ${trainers.map(tr => `<option value="${tr.id}" ${c.trainer_id === tr.id ? 'selected' : ''}>${BRISK.escapeHtml(tr.full_name || tr.email)}</option>`).join("")}
+                  </select>
+                </td>
+                <td style="white-space:nowrap;">
+                  <button class="btn btn-primary btn-sm" onclick="assignTrainer('${c.id}')">حفظ المدرب</button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteCourse('${c.id}')">حذف</button>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table></div>
+      `;
+
+      // Enrollments & Payment Receipts Table
+      document.getElementById("adminEnrollmentsTable").innerHTML = enrollments.length ? `
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>الطالب</th><th>الدورة</th><th>الحالة</th><th>إيصال الدفع</th><th>إجراء الإدارة</th></tr></thead>
+          <tbody>
+            ${enrollments.map(e => {
+              const s = pMap[e.student_id] || {};
+              const c = cMap[e.course_id] || {};
+              return `
+                <tr>
+                  <td><strong>${BRISK.escapeHtml(s.full_name || s.email || "—")}</strong></td>
+                  <td>${BRISK.escapeHtml(c.title || "—")} ${c.is_paid ? '<span class="badge badge-gold">مدفوعة</span>' : '<span class="badge badge-green">مجانية</span>'}</td>
+                  <td>${BRISK.statusBadge(e.status)}</td>
+                  <td>
+                    ${e.receipt_path ? `<button class="btn btn-outline btn-sm" onclick="previewReceipt('${e.receipt_path}', '${BRISK.escapeHtml(e.receipt_notes || '')}')">🖼️ عرض الإيصال</button>` : "—"}
+                  </td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn btn-success btn-sm" onclick="decideEnrollment('${e.id}', 'approved')">قبول</button>
+                    <button class="btn btn-danger btn-sm" onclick="rejectEnrollment('${e.id}')">رفض</button>
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table></div>
+      ` : `<div class="empty-state">لا توجد طلبات تسجيل حالياً.</div>`;
+
+      // Tasks & Submissions Review
+      document.getElementById("adminTasksList").innerHTML = tasks.length ? tasks.map(t => {
+        const emp = pMap[t.assigned_to] || {};
+        const subs = taskSubs.filter(s => s.task_id === t.id);
+        return `
+          <div class="list-item" style="display:block;">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+              <div>
+                <strong>${BRISK.escapeHtml(t.title)}</strong> — <span class="badge badge-purple">${BRISK.escapeHtml(emp.full_name || emp.email || "")}</span>
+                ${BRISK.priorityBadge(t.priority)} ${BRISK.statusBadge(t.status)}
+              </div>
+              <small>التسليم: ${BRISK.formatDateTime(t.due_date)}</small>
+            </div>
+            ${subs.length ? `<div style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap;">
+              ${subs.map(s => s.file_path
+                ? `<button class="btn btn-outline btn-sm" onclick="openAdminEmpFile('${s.file_path}')">📎 ${BRISK.escapeHtml(s.file_name || 'ملف')}</button>`
+                : `<a href="${BRISK.escapeHtml(s.external_link)}" target="_blank" class="btn btn-outline btn-sm">🔗 رابط عمل</a>`
+              ).join("")}
+            </div>` : ""}
+            ${t.extension_status === "pending" ? `
+              <div style="margin:8px 0;padding:8px;border-radius:8px;background:rgba(230,176,54,0.16);font-size:13px;">
+                <strong>طلب تمديد حتى ${BRISK.formatDateTime(t.extension_requested_date)}:</strong> ${BRISK.escapeHtml(t.extension_reason || "")}
+                <button class="btn btn-success btn-sm" style="margin-right:8px;" onclick="decideExtension('${t.id}', 'approved', '${t.extension_requested_date}')">قبول التمديد</button>
+                <button class="btn btn-danger btn-sm" onclick="decideExtension('${t.id}', 'rejected', '')">رفض</button>
+              </div>
+            ` : ""}
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <button class="btn btn-success btn-sm" onclick="reviewTask('${t.id}', 'completed')">✅ اعتماد كمكتملة</button>
+              <button class="btn btn-gold btn-sm" onclick="returnTaskForRevision('${t.id}')">🔄 إعادة للتعديل</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="empty-state">لا توجد مهام مسندة بعد.</div>`;
+
+      // Meetings
+      document.getElementById("adminMeetingsList").innerHTML = meetings.length ? meetings.map(m => `
+        <div class="list-item" style="display:block;">
+          <div style="display:flex;justify-content:space-between;">
+            <strong>${BRISK.escapeHtml(m.title)}</strong>
+            ${BRISK.statusBadge(m.status)}
+          </div>
+          <div class="course-desc">📅 ${m.meeting_date} | 🕒 ${BRISK.escapeHtml(m.meeting_time)} | ${BRISK.escapeHtml(m.location_or_link || "")}</div>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+            <input id="min_${m.id}" class="form-control" style="flex:1;" placeholder="محضر الاجتماع..." value="${BRISK.escapeHtml(m.minutes || '')}" />
+            <input id="dec_${m.id}" class="form-control" style="flex:1;" placeholder="القرارات والتكليفات..." value="${BRISK.escapeHtml(m.decisions || '')}" />
+            <button class="btn btn-primary btn-sm" onclick="saveMeetingMinutes('${m.id}')">حفظ المحضر وإغلاق</button>
+          </div>
+        </div>
+      `).join("") : `<div class="empty-state">لا توجد اجتماعات مجدولة.</div>`;
+
+      // Employee Reports
+      document.getElementById("adminReportsList").innerHTML = reports.length ? reports.map(r => {
+        const emp = pMap[r.employee_id] || {};
+        return `
+          <div class="list-item" style="display:block;">
+            <div style="display:flex;justify-content:space-between;">
+              <strong>${BRISK.escapeHtml(emp.full_name || "")} — ${BRISK.escapeHtml(r.period_label)}</strong>
+              ${BRISK.statusBadge(r.status)}
+            </div>
+            <p class="course-desc"><strong>المنجز:</strong> ${BRISK.escapeHtml(r.completed_tasks || "")} | <strong>الصعوبات:</strong> ${BRISK.escapeHtml(r.challenges || "—")}</p>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <input id="rfb_${r.id}" class="form-control" placeholder="ملاحظة الإدارة..." value="${BRISK.escapeHtml(r.admin_feedback || '')}" />
+              <button class="btn btn-success btn-sm" onclick="reviewEmpReport('${r.id}')">اعتماد المراجعة</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="empty-state">لا توجد تقارير مرسلة بعد.</div>`;
+
+      // Certificates
+      document.getElementById("adminCertsList").innerHTML = certs.length ? certs.map(ct => {
+        const s = pMap[ct.student_id] || {};
+        const c = cMap[ct.course_id] || {};
+        return `
+          <div class="list-item">
+            <div>
+              <strong>${BRISK.escapeHtml(s.full_name || "طالب")}</strong> — ${BRISK.escapeHtml(c.title || "")}
+              <div class="course-desc">الرمز: ${BRISK.escapeHtml(ct.certificate_code)} | ${BRISK.statusBadge(ct.status)}</div>
+            </div>
+            ${ct.status === "pending_admin" ? `<button class="btn btn-success btn-sm" onclick="approveCert('${ct.id}')">✅ اعتماد وإصدار</button>` : ""}
+          </div>
+        `;
+      }).join("") : `<div class="empty-state">لا توجد طلبات شهادات حالياً.</div>`;
+
+      // Messages
+      document.getElementById("adminMessagesList").innerHTML = msgs.length ? msgs.map(m => {
+        const snd = pMap[m.sender_id] || {};
+        return `
+          <div class="list-item" style="display:block;">
+            <strong>${BRISK.escapeHtml(snd.full_name || snd.email || "")}: ${BRISK.escapeHtml(m.subject)}</strong>
+            <p class="course-desc">${BRISK.escapeHtml(m.body)}</p>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <input id="arep_${m.id}" class="form-control" placeholder="رد الإدارة..." value="${BRISK.escapeHtml(m.reply_text || '')}" />
+              <button class="btn btn-primary btn-sm" onclick="replyAdminMsg('${m.id}')">إرسال الرد</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="empty-state">لا توجد رسائل.</div>`;
+
+      // Audit Logs
+      document.getElementById("adminAuditTable").innerHTML = `
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>التاريخ</th><th>المستخدم</th><th>العملية</th><th>الجدول</th></tr></thead>
+          <tbody>
+            ${audits.map(a => `
+              <tr>
+                <td>${BRISK.formatDateTime(a.created_at)}</td>
+                <td dir="ltr">${BRISK.escapeHtml(a.actor_email || "النظام")}</td>
+                <td><span class="badge badge-purple">${BRISK.escapeHtml(a.action)}</span></td>
+                <td>${BRISK.escapeHtml(a.target_table)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table></div>
+      `;
+    }
+
+    // =====================================================================
+    // CMS MANAGER LOGIC
+    // =====================================================================
+    async function loadCmsAdminAll() {
+      cmsPages = await BRISK.getCmsPages();
+      const { data, error } = await window.sb
+        .from("cms_blocks")
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false });
+      if (error) {
+        BRISK.toast("تعذر تحميل محتوى CMS: " + error.message, "error");
+        return;
+      }
+      cmsBlocks = data || [];
+      renderCmsPageSelector();
+      renderCmsBlocksList();
+    }
+
+    function renderCmsPageSelector() {
+      const selectEl = document.getElementById("cmsPageSlug");
+      if (selectEl) {
+        selectEl.innerHTML = cmsPages.map(p =>
+          `<option value="${BRISK.escapeHtml(p.slug)}" ${p.slug === activeCmsPageSlug ? "selected" : ""}>${BRISK.escapeHtml(p.icon || "📄")} ${BRISK.escapeHtml(p.title_ar)}</option>`
+        ).join("");
+      }
+
+      const cardsBox = document.getElementById("cmsPagesCards");
+      if (cardsBox) {
+        cardsBox.innerHTML = cmsPages.map(p => {
+          const count = cmsBlocks.filter(b => b.page_slug === p.slug && b.publish_status !== "archived").length;
+          const isSelected = p.slug === activeCmsPageSlug;
+          return `
+            <div class="partner-card" style="margin:0;cursor:pointer;border-color:${isSelected ? "var(--purple)" : "var(--border)"};" onclick="selectCmsPage('${BRISK.escapeHtml(p.slug)}')">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>${BRISK.escapeHtml(p.icon || "📄")} ${BRISK.escapeHtml(p.title_ar)}</strong>
+                <span class="badge ${isSelected ? "badge-purple" : "badge-gray"}">${count} عنصر</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="event.stopPropagation();selectCmsPage('${BRISK.escapeHtml(p.slug)}');startNewCmsBlock();">إضافة محتوى</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation();selectCmsPage('${BRISK.escapeHtml(p.slug)}');">تعديل / عرض</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function selectCmsPage(slug) {
+      activeCmsPageSlug = slug;
+      const selectEl = document.getElementById("cmsPageSlug");
+      if (selectEl) selectEl.value = slug;
+      renderCmsPageSelector();
+      renderCmsBlocksList();
+    }
+
+    function onCmsPageSelectChange() {
+      const val = document.getElementById("cmsPageSlug").value;
+      activeCmsPageSlug = val;
+      renderCmsPageSelector();
+      renderCmsBlocksList();
+    }
+
+    function startNewCmsBlock() {
+      resetCmsForm();
+      document.getElementById("cmsPageSlug").value = activeCmsPageSlug;
+      document.getElementById("cmsFormHeading").textContent = "إضافة محتوى جديد للصفحة";
+      document.getElementById("cmsEditorCard").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function resetCmsForm() {
+      document.getElementById("cmsBlockForm").reset();
+      document.getElementById("cmsEditId").value = "";
+      document.getElementById("cmsPageSlug").value = activeCmsPageSlug;
+      document.getElementById("cmsFormHeading").textContent = "إضافة محتوى جديد للصفحة";
+      document.querySelectorAll(".cms-target-cb").forEach(cb => {
+        cb.checked = (cb.value === "website");
+      });
+      cmsDraftMedia = [];
+      renderCmsMediaPreview();
+    }
+
+    function parseLines(textareaId) {
+      const raw = document.getElementById(textareaId)?.value || "";
+      return raw.split("\n").map(s => s.trim()).filter(Boolean);
+    }
+
+    function parseLinks(textareaId) {
+      return parseLines(textareaId).map(line => {
+        const parts = line.split("|");
+        if (parts.length >= 2) {
+          return { label: parts[0].trim(), url: parts.slice(1).join("|").trim() };
+        }
+        return { label: line, url: line };
+      }).filter(l => l.url);
+    }
+
+    function handleCmsFilesSelection(fileList) {
+      if (!fileList || !fileList.length) return;
+      const caption = document.getElementById("cmsNewImageCaption").value.trim();
+      for (const file of Array.from(fileList)) {
+        const check = BRISK.validateFile(file, BRISK.CMS_IMAGE_EXTS, 15);
+        if (!check.ok) {
+          BRISK.toast(check.error, "error");
+          continue;
+        }
+        cmsDraftMedia.push({
+          path: null,
+          url: null,
+          previewUrl: URL.createObjectURL(file),
+          file,
+          caption
+        });
+      }
+      document.getElementById("cmsImageFiles").value = "";
+      document.getElementById("cmsNewImageCaption").value = "";
+      renderCmsMediaPreview();
+    }
+
+    function removeCmsMediaItem(idx) {
+      const item = cmsDraftMedia[idx];
+      if (item?.previewUrl) URL.revokeObjectURL(item.previewUrl);
+      cmsDraftMedia.splice(idx, 1);
+      renderCmsMediaPreview();
+    }
+
+    function renderCmsMediaPreview() {
+      const box = document.getElementById("cmsMediaPreviewBox");
+      if (!box) return;
+      if (!cmsDraftMedia.length) {
+        box.innerHTML = `<div class="course-desc" style="grid-column:1/-1;">لا توجد صور مرفقة حالياً (إرفاق الصور اختياري).</div>`;
+        return;
+      }
+      box.innerHTML = cmsDraftMedia.map((m, idx) => {
+        const src = m.previewUrl || BRISK.getPublicUrl(BRISK.CMS_STORAGE_BUCKET, m.path || m.url);
+        return `
+          <div class="partner-card" style="margin:0;padding:8px;">
+            <img src="${BRISK.escapeHtml(src)}" alt="معاينة" style="width:100%;height:120px;object-fit:cover;border-radius:8px;display:block;" />
+            <input class="form-control" style="margin-top:6px;font-size:12px;" placeholder="وصف الصورة..." value="${BRISK.escapeHtml(m.caption || "")}" onchange="cmsDraftMedia[${idx}].caption=this.value" />
+            <button type="button" class="btn btn-danger btn-sm" style="margin-top:6px;width:100%;" onclick="removeCmsMediaItem(${idx})">حذف الصورة</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function uploadPendingCmsMedia() {
+      const finalMedia = [];
+      for (let i = 0; i < cmsDraftMedia.length; i++) {
+        const item = cmsDraftMedia[i];
+        if (item.file) {
+          const ext = (item.file.name.split(".").pop() || "jpg").toLowerCase();
+          const filePath = `${activeCmsPageSlug}/${Date.now()}_${i}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
+          await BRISK.uploadFile(BRISK.CMS_STORAGE_BUCKET, filePath, item.file);
+          const pubUrl = BRISK.getPublicUrl(BRISK.CMS_STORAGE_BUCKET, filePath);
+          finalMedia.push({ path: filePath, url: pubUrl, caption: item.caption || "" });
+        } else if (item.path || item.url) {
+          finalMedia.push({
+            path: item.path || null,
+            url: item.url || BRISK.getPublicUrl(BRISK.CMS_STORAGE_BUCKET, item.path),
+            caption: item.caption || ""
+          });
+        }
+      }
+      return finalMedia;
+    }
+
+    function collectCmsPayload(overrideStatus = null, mediaItems = []) {
+      const targets = Array.from(document.querySelectorAll(".cms-target-cb:checked")).map(cb => cb.value);
+      return {
+        page_slug: document.getElementById("cmsPageSlug").value,
+        title: document.getElementById("cmsTitle").value.trim(),
+        subtitle: document.getElementById("cmsSubtitle").value.trim() || null,
+        body: document.getElementById("cmsBody").value.trim() || null,
+        extra_description: document.getElementById("cmsExtraDesc").value.trim() || null,
+        paragraphs: parseLines("cmsParagraphs"),
+        subheadings: parseLines("cmsSubheadings"),
+        bullet_items: parseLines("cmsBullets"),
+        external_links: parseLinks("cmsLinks"),
+        media_items: mediaItems,
+        image_position: document.getElementById("cmsImagePosition").value || "top",
+        display_targets: targets.length ? targets : ["website"],
+        category: document.getElementById("cmsCategory").value.trim() || null,
+        event_date: document.getElementById("cmsEventDate").value || null,
+        partner_type: document.getElementById("cmsPartnerOrDept").value.trim() || null,
+        department: document.getElementById("cmsPartnerOrDept").value.trim() || null,
+        job_title: document.getElementById("cmsJobTitle").value.trim() || null,
+        publish_status: overrideStatus || document.getElementById("cmsPublishStatus").value || "draft",
+        sort_order: Number(document.getElementById("cmsSortOrder").value || 0),
+        updated_by: ctx.user.id,
+        updated_at: new Date().toISOString()
+      };
+    }
+
+    async function saveCmsWithStatus(statusOverride) {
+      const titleVal = document.getElementById("cmsTitle").value.trim();
+      if (!titleVal) {
+        BRISK.toast("يرجى إدخال عنوان المحتوى أولاً.", "error");
+        return;
+      }
+      try {
+        const uploadedMedia = await uploadPendingCmsMedia();
+        const editId = document.getElementById("cmsEditId").value;
+        const payload = collectCmsPayload(statusOverride, uploadedMedia);
+
+        if (editId) {
+          const { error } = await window.sb.from("cms_blocks").update(payload).eq("id", editId);
+          if (error) throw error;
+          await BRISK.logAudit("cms_block_updated", "cms_blocks", editId, { page_slug: payload.page_slug, status: payload.publish_status });
+          BRISK.toast("تم تحديث المحتوى في قاعدة البيانات!", "success");
+        } else {
+          payload.created_by = ctx.user.id;
+          const { data, error } = await window.sb.from("cms_blocks").insert(payload).select().single();
+          if (error) throw error;
+          await BRISK.logAudit("cms_block_created", "cms_blocks", data?.id || "", { page_slug: payload.page_slug, status: payload.publish_status });
+          BRISK.toast("تم حفظ المحتوى الجديد بنجاح!", "success");
+        }
+
+        resetCmsForm();
+        await loadCmsAdminAll();
+      } catch (err) {
+        BRISK.toast("حدث خطأ أثناء حفظ المحتوى: " + (err.message || err), "error");
+      }
+    }
+
+    document.getElementById("cmsBlockForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await saveCmsWithStatus(null);
+    });
+
+    function previewCurrentCmsForm() {
+      const slug = document.getElementById("cmsPageSlug").value;
+      const pageMeta = cmsPages.find(p => p.slug === slug) || { title_ar: slug };
+      const previewMedia = cmsDraftMedia.map(m => ({
+        path: m.path || null,
+        url: m.previewUrl || m.url || BRISK.getPublicUrl(BRISK.CMS_STORAGE_BUCKET, m.path),
+        caption: m.caption || ""
+      }));
+      const draftBlock = collectCmsPayload(null, previewMedia);
+      document.getElementById("cmsPreviewModalBody").innerHTML = BRISK.renderCmsBlocksHTML(pageMeta, [draftBlock], "معاينة");
+      BRISK.openModal("cmsPreviewModal");
+    }
+
+    function previewSavedCmsBlock(blockId) {
+      const blk = cmsBlocks.find(b => b.id === blockId);
+      if (!blk) return;
+      const pageMeta = cmsPages.find(p => p.slug === blk.page_slug) || { title_ar: blk.page_slug };
+      document.getElementById("cmsPreviewModalBody").innerHTML = BRISK.renderCmsBlocksHTML(pageMeta, [blk], "معاينة");
+      BRISK.openModal("cmsPreviewModal");
+    }
+
+    function editCmsBlock(blockId) {
+      const blk = cmsBlocks.find(b => b.id === blockId);
+      if (!blk) return;
+      activeCmsPageSlug = blk.page_slug;
+      renderCmsPageSelector();
+
+      document.getElementById("cmsEditId").value = blk.id;
+      document.getElementById("cmsPageSlug").value = blk.page_slug;
+      document.getElementById("cmsTitle").value = blk.title || "";
+      document.getElementById("cmsSubtitle").value = blk.subtitle || "";
+      document.getElementById("cmsSortOrder").value = blk.sort_order ?? 0;
+      document.getElementById("cmsPublishStatus").value = blk.publish_status || "draft";
+      document.getElementById("cmsCategory").value = blk.category || "";
+      document.getElementById("cmsEventDate").value = blk.event_date || "";
+      document.getElementById("cmsPartnerOrDept").value = blk.partner_type || blk.department || "";
+      document.getElementById("cmsJobTitle").value = blk.job_title || "";
+      document.getElementById("cmsBody").value = blk.body || "";
+      document.getElementById("cmsExtraDesc").value = blk.extra_description || blk.bio || "";
+      document.getElementById("cmsImagePosition").value = blk.image_position || "top";
+
+      const pList = Array.isArray(blk.paragraphs) ? blk.paragraphs.map(x => typeof x === "string" ? x : (x.text || "")) : [];
+      const sList = Array.isArray(blk.subheadings) ? blk.subheadings.map(x => typeof x === "string" ? x : (x.title || "")) : [];
+      const bList = Array.isArray(blk.bullet_items) ? blk.bullet_items.map(x => typeof x === "string" ? x : (x.text || "")) : [];
+      const lList = Array.isArray(blk.external_links) ? blk.external_links.map(x => `${x.label || x.title || "رابط"} | ${x.url || x.href || ""}`) : [];
+
+      document.getElementById("cmsParagraphs").value = pList.join("\n");
+      document.getElementById("cmsSubheadings").value = sList.join("\n");
+      document.getElementById("cmsBullets").value = bList.join("\n");
+      document.getElementById("cmsLinks").value = lList.join("\n");
+
+      const activeTargets = Array.isArray(blk.display_targets) ? blk.display_targets : ["website"];
+      document.querySelectorAll(".cms-target-cb").forEach(cb => {
+        cb.checked = activeTargets.includes(cb.value);
+      });
+
+      cmsDraftMedia = Array.isArray(blk.media_items) ? blk.media_items.map(m => ({
+        path: m.path || null,
+        url: m.url || BRISK.getPublicUrl(BRISK.CMS_STORAGE_BUCKET, m.path),
+        caption: m.caption || ""
+      })) : [];
+      renderCmsMediaPreview();
+
+      document.getElementById("cmsFormHeading").textContent = "تعديل محتوى: " + (blk.title || "");
+      document.getElementById("cmsEditorCard").scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function setCmsBlockStatus(blockId, newStatus) {
+      const { error } = await window.sb.from("cms_blocks").update({
+        publish_status: newStatus,
+        updated_by: ctx.user.id,
+        updated_at: new Date().toISOString()
+      }).eq("id", blockId);
+      if (error) return BRISK.toast(error.message, "error");
+      await BRISK.logAudit("cms_block_status_" + newStatus, "cms_blocks", blockId, { publish_status: newStatus });
+      BRISK.toast("تم تحديث حالة المحتوى بنجاح.", "success");
+      await loadCmsAdminAll();
+    }
+
+    async function deleteCmsBlock(blockId) {
+      if (!confirm("هل أنت متأكد من حذف هذا المحتوى نهائياً؟")) return;
+      const { error } = await window.sb.from("cms_blocks").delete().eq("id", blockId);
+      if (error) return BRISK.toast(error.message, "error");
+      await BRISK.logAudit("cms_block_deleted", "cms_blocks", blockId, {});
+      BRISK.toast("تم حذف المحتوى.", "success");
+      await loadCmsAdminAll();
+    }
+
+    function cmsStatusBadge(st) {
+      const map = {
+        published: { label: "منشور", cls: "badge-green" },
+        draft: { label: "مسودة", cls: "badge-gold" },
+        hidden: { label: "مخفي", cls: "badge-gray" },
+        archived: { label: "مؤرشف", cls: "badge-red" }
+      };
+      const item = map[st] || { label: st, cls: "badge-gray" };
+      return `<span class="badge ${item.cls}">${BRISK.escapeHtml(item.label)}</span>`;
+    }
+
+    function renderCmsBlocksList() {
+      const pageMeta = cmsPages.find(p => p.slug === activeCmsPageSlug) || { title_ar: activeCmsPageSlug };
+      const statusFilter = document.getElementById("cmsStatusFilter")?.value || "all";
+      document.getElementById("cmsListTitle").textContent = `محتوى صفحة: ${pageMeta.title_ar}`;
+
+      const filtered = cmsBlocks.filter(b => {
+        if (b.page_slug !== activeCmsPageSlug) return false;
+        if (statusFilter === "all") return b.publish_status !== "archived";
+        return b.publish_status === statusFilter;
+      });
+
+      const listEl = document.getElementById("cmsBlocksList");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-state">لا توجد عناصر مطابقة في هذا القسم حالياً. اضغط "إضافة محتوى" للبدء.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(b => {
+        const targets = Array.isArray(b.display_targets) ? b.display_targets.join("، ") : "website";
+        const mediaCount = Array.isArray(b.media_items) ? b.media_items.length : 0;
+        return `
+          <div class="list-item" style="display:block;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+              <div>
+                <strong>${BRISK.escapeHtml(b.title)}</strong>
+                ${cmsStatusBadge(b.publish_status)}
+                <span class="badge badge-purple">ترتيب: ${b.sort_order ?? 0}</span>
+                <span class="badge badge-blue">صور: ${mediaCount}</span>
+              </div>
+              <small>الأماكن: ${BRISK.escapeHtml(targets)}</small>
+            </div>
+            ${b.subtitle ? `<div class="course-desc" style="margin-top:4px;">${BRISK.escapeHtml(b.subtitle)}</div>` : ""}
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="editCmsBlock('${b.id}')">تعديل</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="previewSavedCmsBlock('${b.id}')">معاينة</button>
+              ${b.publish_status !== "published"
+                ? `<button type="button" class="btn btn-success btn-sm" onclick="setCmsBlockStatus('${b.id}', 'published')">نشر</button>`
+                : `<button type="button" class="btn btn-gold btn-sm" onclick="setCmsBlockStatus('${b.id}', 'draft')">إلغاء النشر</button>`
+              }
+              <button type="button" class="btn btn-outline btn-sm" onclick="setCmsBlockStatus('${b.id}', 'hidden')">إخفاء</button>
+              ${b.publish_status !== "archived"
+                ? `<button type="button" class="btn btn-danger btn-sm" onclick="setCmsBlockStatus('${b.id}', 'archived')">أرشفة</button>`
+                : `<button type="button" class="btn btn-success btn-sm" onclick="setCmsBlockStatus('${b.id}', 'draft')">استعادة</button>`
+              }
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteCmsBlock('${b.id}')">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function updateUserProfile(uid) {
+      const role = document.getElementById("role_" + uid).value;
+      const department = document.getElementById("dept_" + uid).value.trim();
+      const job_title = document.getElementById("job_" + uid).value.trim();
+      const { error } = await window.sb.from("profiles").update({ role, department, job_title }).eq("id", uid);
+      if (error) return BRISK.toast(error.message, "error");
+      await BRISK.logAudit("user_role_updated", "profiles", uid, { role, department });
+      BRISK.toast("تم تحديث صلاحيات وبيانات الحساب!", "success");
+      await loadAdminAll();
+    }
+
+    document.getElementById("createCourseForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const trainerId = document.getElementById("cTrainer").value || null;
+      const isPaid = document.getElementById("cIsPaid").value === "true";
+      const { data, error } = await window.sb.from("courses").insert({
+        title: document.getElementById("cTitle").value.trim(),
+        trainer_id: trainerId,
+        hours: Number(document.getElementById("cHours").value || 0),
+        max_seats: Number(document.getElementById("cSeats").value || 0) || null,
+        start_date: document.getElementById("cStart").value || null,
+        end_date: document.getElementById("cEnd").value || null,
+        is_paid: isPaid,
+        price: isPaid ? Number(document.getElementById("cPrice").value || 0) : 0,
+        description: document.getElementById("cDesc").value.trim(),
+        payment_instructions: document.getElementById("cPayInst").value.trim() || null,
+        image_url: "./brisk-logo.png",
+        created_by: ctx.user.id
+      }).select().single();
+      if (error) return BRISK.toast(error.message, "error");
+      if (trainerId && data) {
+        await window.sb.from("course_trainers").upsert({ course_id: data.id, trainer_id: trainerId, assigned_by: ctx.user.id });
+      }
+      e.target.reset();
+      BRISK.toast("تم إنشاء الدورة بنجاح!", "success");
+      await loadAdminAll();
+    });
+
+    async function assignTrainer(courseId) {
+      const trainerId = document.getElementById("ct_" + courseId).value || null;
+      const { error } = await window.sb.from("courses").update({ trainer_id: trainerId }).eq("id", courseId);
+      if (error) return BRISK.toast(error.message, "error");
+      await window.sb.from("course_trainers").delete().eq("course_id", courseId);
+      if (trainerId) {
+        await window.sb.from("course_trainers").insert({ course_id: courseId, trainer_id: trainerId, assigned_by: ctx.user.id });
+      }
+      await BRISK.logAudit("course_trainer_assigned", "courses", courseId, { trainerId });
+      BRISK.toast("تم تحديث المدرب المسؤول عن الدورة بنجاح!", "success");
+      await loadAdminAll();
+    }
+
+    async function deleteCourse(id) {
+      if (!confirm("هل أنت متأكد من حذف هذه الدورة؟")) return;
+      await window.sb.from("courses").delete().eq("id", id);
+      BRISK.toast("تم حذف الدورة.", "success");
+      await loadAdminAll();
+    }
+
+    async function previewReceipt(path, note) {
+      try {
+        const url = await BRISK.getSignedUrl("payment-receipts", path);
+        document.getElementById("receiptPreviewImg").src = url;
+        document.getElementById("receiptPreviewNote").textContent = note ? "ملاحظة الطالب: " + note : "";
+        BRISK.openModal("receiptModal");
+      } catch (err) { BRISK.toast("تعذر فتح صورة الإيصال: " + err.message, "error"); }
+    }
+
+    async function decideEnrollment(id, status) {
+      const { error } = await window.sb.from("enrollments").update({
+        status, reviewed_by: ctx.user.id, reviewed_at: new Date().toISOString()
+      }).eq("id", id);
+      if (error) return BRISK.toast(error.message, "error");
+      BRISK.toast("تم قبول التسجيل وإشعار الطالب والمدرب!", "success");
+      await loadAdminAll();
+    }
+
+    async function rejectEnrollment(id) {
+      const reason = prompt("أدخل سبب الرفض (سيظهر للطالب):");
+      if (reason === null) return;
+      const { error } = await window.sb.from("enrollments").update({
+        status: "rejected", rejection_reason: reason.trim() || "يرجى مراجعة بيانات الدفع وإعادة المحاولة.",
+        reviewed_by: ctx.user.id, reviewed_at: new Date().toISOString()
+      }).eq("id", id);
+      if (error) return BRISK.toast(error.message, "error");
+      BRISK.toast("تم رفض الطلب وإشعار الطالب بالسبب.", "success");
+      await loadAdminAll();
+    }
+
+    document.getElementById("createTaskForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { error } = await window.sb.from("tasks").insert({
+        title: document.getElementById("tTitle").value.trim(),
+        assigned_to: document.getElementById("tAssignee").value,
+        assigned_by: ctx.user.id,
+        department: document.getElementById("tDept").value.trim(),
+        priority: document.getElementById("tPrio").value,
+        due_date: document.getElementById("tDue").value,
+        description: document.getElementById("tDesc").value.trim()
+      });
+      if (error) return BRISK.toast(error.message, "error");
+      e.target.reset();
+      BRISK.toast("تم إسناد المهمة وإشعار الموظف!", "success");
+      await loadAdminAll();
+    });
+
+    async function openAdminEmpFile(path) {
+      try { window.open(await BRISK.getSignedUrl("employee-files", path), "_blank"); }
+      catch (err) { BRISK.toast(err.message, "error"); }
+    }
+
+    async function reviewTask(id, status) {
+      const { error } = await window.sb.from("tasks").update({ status }).eq("id", id);
+      if (error) return BRISK.toast(error.message, "error");
+      BRISK.toast("تم اعتماد المهمة!", "success");
+      await loadAdminAll();
+    }
+
+    async function returnTaskForRevision(id) {
+      const note = prompt("اكتب ملاحظات التعديل المطلوبة من الموظف:");
+      if (note === null) return;
+      const { error } = await window.sb.from("tasks").update({ status: "needs_revision", review_notes: note.trim() }).eq("id", id);
+      if (error) return BRISK.toast(error.message, "error");
+      BRISK.toast("تمت إعادة المهمة للتعديل وإشعار الموظف.", "success");
+      await loadAdminAll();
+    }
+
+    async function decideExtension(taskId, decision, newDue) {
+      const upd = { extension_status: decision };
+      if (decision === "approved" && newDue) upd.due_date = newDue;
+      const { error } = await window.sb.from("tasks").update(upd).eq("id", taskId);
+      if (error) return BRISK.toast(error.message, "error");
+      BRISK.toast("تم تحديث طلب التمديد!", "success");
+      await loadAdminAll();
+    }
+
+    document.getElementById("createMeetingForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { data: m, error } = await window.sb.from("meetings").insert({
+        title: document.getElementById("mTitle").value.trim(),
+        meeting_date: document.getElementById("mDate").value,
+        meeting_time: document.getElementById("mTime").value.trim(),
+        location_or_link: document.getElementById("mLoc").value.trim(),
+        topic: document.getElementById("mTopic").value.trim(),
+        created_by: ctx.user.id
+      }).select().single();
+      if (error) return BRISK.toast(error.message, "error");
+
+      const emps = profiles.filter(p => p.role === "employee");
+      if (emps.length && m) {
+        await window.sb.from("meeting_attendees").insert(emps.map(emp => ({ meeting_id: m.id, employee_id: emp.id })));
+        await window.sb.from("notifications").insert(emps.map(emp => ({
+          user_id: emp.id, title: "دعوة لاجتماع جديد", body: `${m.title} — بتاريخ ${m.meeting_date} الساعة ${m.meeting_time}`, category: "meeting"
+        })));
+      }
+      e.target.reset();
+      BRISK.toast("تمت جدولة الاجتماع وإرسال الدعوات للموظفين!", "success");
+      await loadAdminAll();
+    });
+
+    async function saveMeetingMinutes(id) {
+      const minutes = document.getElementById("min_" + id).value.trim();
+      const decisions = document.getElementById("dec_" + id).value.trim();
+      await window.sb.from("meetings").update({ minutes, decisions, status: "completed" }).eq("id", id);
+      BRISK.toast("تم حفظ محضر وقرارات الاجتماع!", "success");
+      await loadAdminAll();
+    }
+
+    document.getElementById("createEvalForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const c = Number(document.getElementById("evCommit").value);
+      const q = Number(document.getElementById("evQual").value);
+      const t = Number(document.getElementById("evTime").value);
+      const m = Number(document.getElementById("evMeet").value);
+      const overall = Math.round((c + q + t + m) / 4);
+      const { error } = await window.sb.from("employee_evaluations").insert({
+        employee_id: document.getElementById("evEmp").value,
+        evaluator_id: ctx.user.id,
+        period_label: document.getElementById("evPeriod").value.trim(),
+        overall_score: overall,
+        task_commitment: c, work_quality: q, deadline_adherence: t, meeting_participation: m,
+        admin_notes: document.getElementById("evNotes").value.trim()
+      });
+      if (error) return BRISK.toast(error.message, "error");
+      e.target.reset();
+      BRISK.toast("تم اعتماد التقييم بنجاح!", "success");
+      await loadAdminAll();
+    });
+
+    async function reviewEmpReport(id) {
+      const fb = document.getElementById("rfb_" + id).value.trim();
+      await window.sb.from("employee_reports").update({ admin_feedback: fb, status: "reviewed" }).eq("id", id);
+      BRISK.toast("تمت مراجعة التقرير!", "success");
+      await loadAdminAll();
+    }
+
+    async function approveCert(id) {
+      const { error } = await window.sb.from("certificates").update({
+        status: "approved", approved_by: ctx.user.id, issued_at: new Date().toISOString()
+      }).eq("id", id);
+      if (error) return BRISK.toast(error.message, "error");
+      BRISK.toast("تم اعتماد الشهادة وإتاحتها للطالب!", "success");
+      await loadAdminAll();
+    }
+
+    document.getElementById("adminAnnForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { error } = await window.sb.from("announcements").insert({
+        title: document.getElementById("aAnnTitle").value.trim(),
+        target_scope: document.getElementById("aAnnScope").value,
+        body: document.getElementById("aAnnBody").value.trim(),
+        created_by: ctx.user.id
+      });
+      if (error) return BRISK.toast(error.message, "error");
+      e.target.reset();
+      BRISK.toast("تم نشر الإعلان!", "success");
+    });
+
+    async function replyAdminMsg(id) {
+      const reply_text = document.getElementById("arep_" + id).value.trim();
+      if (!reply_text) return;
+      await window.sb.from("messages").update({ reply_text, replied_by: ctx.user.id, replied_at: new Date().toISOString(), is_read: true }).eq("id", id);
+      BRISK.toast("تم إرسال الرد!", "success");
+      await loadAdminAll();
+    }
+
+    (async () => {
+      ctx = await BRISK.initPortal(["admin"], "لوحة المدير العام");
+      if (!ctx) return;
+      document.getElementById("portalMainContent").style.display = "block";
+      await loadAdminAll();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بوابة الموظف | منصة BRISK 1.0</title>
+  <link rel="icon" href="./brisk-logo.png" type="image/png" />
+  <link rel="stylesheet" href="./portal-styles.css" />
+</head>
+<body>
+  <main id="portalMainContent" class="portal-container" style="display:none;">
+    <div class="welcome-banner">
+      <div>
+        <h1 id="empWelcome">مرحباً بك في بوابة الموظف</h1>
+        <p id="empRoleInfo">القسم: — | المسمى الوظيفي: —</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-gold" onclick="switchTab('tasks')">📋 مهامي وتسليم الأعمال</button>
+        <button class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.4);" onclick="switchTab('reports')">📝 رفع تقرير جديد</button>
+      </div>
+    </div>
+
+    <div class="portal-tabs">
+      <button class="portal-tab active" data-tab="overview" onclick="switchTab('overview')">🏠 الرئيسية</button>
+      <button class="portal-tab" data-tab="tasks" onclick="switchTab('tasks')">📋 إدارة المهام والتسليم</button>
+      <button class="portal-tab" data-tab="meetings" onclick="switchTab('meetings')">📅 الاجتماعات</button>
+      <button class="portal-tab" data-tab="reports" onclick="switchTab('reports')">📊 التقارير الدورية</button>
+      <button class="portal-tab" data-tab="evaluation" onclick="switchTab('evaluation')">⭐ التقييم والإنجازات</button>
+      <button class="portal-tab" data-tab="messages" onclick="switchTab('messages')">💬 التواصل الإداري</button>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section id="tab-overview" class="tab-section active">
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">المهام الجديدة</div><div id="kpiNew" class="kpi-value">0</div></div>
+        <div class="kpi-card gold"><div class="kpi-label">قيد التنفيذ / المراجعة</div><div id="kpiProg" class="kpi-value">0</div></div>
+        <div class="kpi-card green"><div class="kpi-label">المهام المكتملة</div><div id="kpiDone" class="kpi-value">0</div></div>
+        <div class="kpi-card red"><div class="kpi-label">المهام المتأخرة</div><div id="kpiLate" class="kpi-value">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">نسبة إنجاز المهام</div><div id="kpiPct" class="kpi-value">0%</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">📅 الاجتماعات القادمة</span></div>
+          <div id="ovMeetings"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">📢 الإعلانات والتوجيهات الإدارية</span></div>
+          <div id="ovAnnouncements"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TASKS & DELIVERABLES -->
+    <section id="tab-tasks" class="tab-section">
+      <div class="filter-bar">
+        <button class="filter-pill active" onclick="filterEmpTasks('all', this)">الكل</button>
+        <button class="filter-pill" onclick="filterEmpTasks('new', this)">جديدة</button>
+        <button class="filter-pill" onclick="filterEmpTasks('in_progress', this)">قيد التنفيذ</button>
+        <button class="filter-pill" onclick="filterEmpTasks('pending_review', this)">بانتظار المراجعة</button>
+        <button class="filter-pill" onclick="filterEmpTasks('needs_revision', this)">تحتاج إلى تعديل</button>
+        <button class="filter-pill" onclick="filterEmpTasks('completed', this)">مكتملة</button>
+        <button class="filter-pill" onclick="filterEmpTasks('overdue', this)">متأخرة</button>
+      </div>
+      <div id="empTasksList"></div>
+    </section>
+
+    <!-- MEETINGS -->
+    <section id="tab-meetings" class="tab-section">
+      <div class="card">
+        <div class="card-header"><span class="card-title">📅 الاجتماعات القادمة</span></div>
+        <div id="upcomingMeetingsList"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">📁 سجل الاجتماعات السابقة والمحاضر والقرارات</span></div>
+        <div id="pastMeetingsList"></div>
+      </div>
+    </section>
+
+    <!-- WEEKLY / MONTHLY REPORTS -->
+    <section id="tab-reports" class="tab-section">
+      <div class="card">
+        <div class="card-header"><span class="card-title">إرسال تقرير أسبوعي / شهري للإدارة</span></div>
+        <form id="empReportForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label>نوع التقرير</label>
+              <select id="repType" class="form-control">
+                <option value="weekly">تقرير أسبوعي</option>
+                <option value="monthly">تقرير شهري</option>
+              </select>
+            </div>
+            <div class="form-group"><label>الفترة الزمنية</label><input id="repPeriod" class="form-control" required placeholder="مثال: الأسبوع الأول - ديسمبر 2026" /></div>
+            <div class="form-group"><label>مرفق إضافي (اختياري)</label><input id="repFile" type="file" class="form-control" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.png,.jpg" /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>المهام المنجزة</label><textarea id="repCompleted" class="form-control" required></textarea></div>
+            <div class="form-group"><label>المهام الجارية حالياً</label><textarea id="repOngoing" class="form-control"></textarea></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>الأعمال التي تم تسليمها</label><textarea id="repDelivered" class="form-control"></textarea></div>
+            <div class="form-group"><label>الإنجازات الجديدة</label><textarea id="repAchievements" class="form-control"></textarea></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>الصعوبات التي واجهتك</label><textarea id="repChallenges" class="form-control"></textarea></div>
+            <div class="form-group"><label>خطة العمل القادمة</label><textarea id="repNextPlan" class="form-control"></textarea></div>
+          </div>
+          <div class="form-group"><label>احتياجاتك من الإدارة</label><textarea id="repNeeds" class="form-control"></textarea></div>
+          <button type="submit" id="repBtn" class="btn btn-primary">📤 إرسال التقرير للإدارة</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">تقاريرك المرسلة</span></div>
+        <div id="empReportsHistory"></div>
+      </div>
+    </section>
+
+    <!-- EVALUATION & ACHIEVEMENTS -->
+    <section id="tab-evaluation" class="tab-section">
+      <div class="card">
+        <div class="card-header"><span class="card-title">⭐ تقييم الأداء والملاحظات الإدارية</span></div>
+        <div id="empEvaluationsList"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">🏆 سجل المهام المكتملة والإنجازات</span></div>
+        <div id="empCompletedHistory"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN MESSAGING -->
+    <section id="tab-messages" class="tab-section">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">إرسال استفسار أو طلب للإدارة</span></div>
+          <form id="empMsgForm">
+            <div class="form-group"><label>القسم المختص</label><input id="eMsgDept" class="form-control" value="الإدارة العامة" required /></div>
+            <div class="form-group"><label>الموضوع</label><input id="eMsgSubj" class="form-control" required /></div>
+            <div class="form-group"><label>نص الرسالة</label><textarea id="eMsgBody" class="form-control" required></textarea></div>
+            <button type="submit" class="btn btn-primary">إرسال للإدارة</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">صندوق الرسائل والردود</span></div>
+          <div id="empMessagesList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- TASK DETAILS & MULTI-FILE SUBMISSION MODAL -->
+  <div id="taskWorkModal" class="modal-overlay">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <h3 id="twTitle">تفاصيل المهمة وتسليم الملفات</h3>
+        <button class="drawer-close" onclick="BRISK.closeModal('taskWorkModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="twInfoBox" class="partner-card" style="margin-bottom:14px;"></div>
+
+        <div class="grid-2">
+          <!-- Upload multiple deliverables -->
+          <div class="card" style="margin:0;">
+            <h4 style="color:var(--purple);margin-bottom:10px;">📤 رفع ملفات العمل والإنجازات</h4>
+            <form id="taskDeliverableForm">
+              <input type="hidden" id="twTaskId" />
+              <div class="form-group">
+                <label>اختر ملفاً أو أكثر (PDF, Word, Excel, PPT, صور, ZIP)</label>
+                <input id="twFiles" type="file" class="form-control" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.webp,.zip,.rar" />
+              </div>
+              <div class="form-group">
+                <label>أو رابط العمل المنجز (اختياري)</label>
+                <input id="twLink" type="url" class="form-control" dir="ltr" placeholder="https://..." />
+              </div>
+              <div class="form-group">
+                <label>شرح الملفات / ملاحظات التسليم</label>
+                <textarea id="twFileDesc" class="form-control" placeholder="وصف مختصر لما تم إنجازه في هذا الملف..." required></textarea>
+              </div>
+              <button type="submit" id="twUploadBtn" class="btn btn-primary" style="width:100%;">رفع وإرفاق بالمهمة</button>
+            </form>
+            <div style="margin-top:14px;">
+              <strong>الملفات المرفقة حالياً:</strong>
+              <div id="twExistingFiles" style="margin-top:8px;"></div>
+            </div>
+          </div>
+
+          <!-- Updates & Extension -->
+          <div>
+            <div class="card">
+              <h4 style="color:var(--purple);margin-bottom:10px;">📝 تحديث سير العمل / إرسال للمراجعة</h4>
+              <form id="taskUpdateForm">
+                <div class="form-group"><label>ملاحظة تحديث</label><textarea id="twUpdateNote" class="form-control" required placeholder="تم إنجاز 70% من التصميم..."></textarea></div>
+                <button type="submit" class="btn btn-outline btn-sm">إضافة تحديث</button>
+              </form>
+              <div id="twUpdatesList" style="margin-top:10px;max-height:140px;overflow-y:auto;"></div>
+              <hr style="margin:12px 0;border:none;border-top:1px solid var(--border);" />
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-gold btn-sm" onclick="changeTaskStatus('in_progress')">بدء التنفيذ</button>
+                <button class="btn btn-success btn-sm" onclick="changeTaskStatus('pending_review')">✅ إرسال المهمة للمراجعة</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h4 style="color:var(--purple);margin-bottom:10px;">⏳ طلب تمديد موعد التسليم</h4>
+              <form id="taskExtForm">
+                <div class="form-group"><label>الموعد المقترح</label><input id="twExtDate" type="datetime-local" class="form-control" required /></div>
+                <div class="form-group"><label>سبب طلب التمديد</label><input id="twExtReason" class="form-control" required placeholder="وضح السبب للإدارة..." /></div>
+                <button type="submit" class="btn btn-outline btn-sm">إرسال طلب التمديد</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
+  <script src="./brisk-shell.js"></script>
+  <script>
+    let ctx = null;
+    let empTasks = [];
+    let taskFilter = "all";
+    let activeTaskId = null;
+    let assignerNames = {};
+
+    function switchTab(tab) {
+      document.querySelectorAll(".portal-tabs .portal-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".tab-section").forEach(s => s.classList.toggle("active", s.id === "tab-" + tab));
+    }
+
+    function filterEmpTasks(f, btn) {
+      taskFilter = f;
+      document.querySelectorAll("#tab-tasks .filter-pill").forEach(p => p.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderEmpTasks();
+    }
+
+    async function loadEmployeePortal() {
+      const [tasksRes, meetRes, annRes, repRes, evalRes, msgRes] = await Promise.all([
+        window.sb.from("tasks").select("*").eq("assigned_to", ctx.user.id).order("due_date", { ascending: true }),
+        window.sb.from("meeting_attendees").select("*, meetings(*)").eq("employee_id", ctx.user.id),
+        window.sb.from("announcements").select("*").order("created_at", { ascending: false }).limit(8),
+        window.sb.from("employee_reports").select("*").eq("employee_id", ctx.user.id).order("created_at", { ascending: false }),
+        window.sb.from("employee_evaluations").select("*").eq("employee_id", ctx.user.id).order("created_at", { ascending: false }),
+        window.sb.from("messages").select("*").eq("sender_id", ctx.user.id).order("created_at", { ascending: false })
+      ]);
+
+      const now = Date.now();
+      empTasks = (tasksRes.data || []).map(t => {
+        const isLate = t.status !== "completed" && new Date(t.due_date).getTime() < now;
+        return { ...t, effectiveStatus: isLate && t.status !== "needs_revision" && t.status !== "pending_review" ? "overdue" : t.status };
+      });
+
+      // KPIs
+      const cntNew = empTasks.filter(t => t.effectiveStatus === "new").length;
+      const cntProg = empTasks.filter(t => ["in_progress", "pending_review", "needs_revision"].includes(t.effectiveStatus)).length;
+      const cntDone = empTasks.filter(t => t.effectiveStatus === "completed").length;
+      const cntLate = empTasks.filter(t => t.effectiveStatus === "overdue").length;
+      const pct = empTasks.length ? Math.round((cntDone / empTasks.length) * 100) : 0;
+
+      document.getElementById("kpiNew").textContent = cntNew;
+      document.getElementById("kpiProg").textContent = cntProg;
+      document.getElementById("kpiDone").textContent = cntDone;
+      document.getElementById("kpiLate").textContent = cntLate;
+      document.getElementById("kpiPct").textContent = pct + "%";
+
+      renderEmpTasks();
+
+      // Meetings
+      const attList = (meetRes.data || []).filter(m => m.meetings);
+      const upcoming = attList.filter(m => m.meetings.status === "upcoming");
+      const past = attList.filter(m => m.meetings.status !== "upcoming");
+
+      document.getElementById("ovMeetings").innerHTML = upcoming.length ? upcoming.slice(0, 4).map(m => `
+        <div class="list-item">
+          <div>
+            <strong>${BRISK.escapeHtml(m.meetings.title)}</strong>
+            <div class="course-desc">📅 ${m.meetings.meeting_date} — 🕒 ${BRISK.escapeHtml(m.meetings.meeting_time)}</div>
+          </div>
+          ${BRISK.statusBadge(m.attendance_status)}
+        </div>
+      `).join("") : `<div class="empty-state">لا توجد اجتماعات قادمة حالياً.</div>`;
+
+      document.getElementById("upcomingMeetingsList").innerHTML = upcoming.length ? upcoming.map(m => `
+        <div class="list-item">
+          <div>
+            <strong>${BRISK.escapeHtml(m.meetings.title)}</strong> (${BRISK.escapeHtml(m.meetings.organizer || "الإدارة")})
+            <div class="course-desc">${BRISK.escapeHtml(m.meetings.topic || "")}</div>
+            <div class="course-desc">📅 ${m.meetings.meeting_date} | 🕒 ${BRISK.escapeHtml(m.meetings.meeting_time)} | 📍 ${BRISK.escapeHtml(m.meetings.location_or_link || "—")}</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            ${BRISK.statusBadge(m.attendance_status)}
+            ${m.meetings.is_online && m.meetings.location_or_link ? `<a href="${BRISK.escapeHtml(m.meetings.location_or_link)}" target="_blank" class="btn btn-outline btn-sm">🔗 دخول</a>` : ""}
+            ${m.attendance_status === "invited" ? `<button class="btn btn-primary btn-sm" onclick="confirmMeeting('${m.id}')">تأكيد الحضور</button>` : ""}
+          </div>
+        </div>
+      `).join("") : `<div class="empty-state">لا توجد اجتماعات قادمة.</div>`;
+
+      document.getElementById("pastMeetingsList").innerHTML = past.length ? past.map(m => `
+        <div class="list-item" style="display:block;">
+          <div style="display:flex;justify-content:space-between;">
+            <strong>${BRISK.escapeHtml(m.meetings.title)}</strong>
+            <span>${m.meetings.meeting_date}</span>
+          </div>
+          ${m.meetings.minutes ? `<p class="course-desc" style="margin-top:6px;"><strong>المحضر:</strong> ${BRISK.escapeHtml(m.meetings.minutes)}</p>` : ""}
+          ${m.meetings.decisions ? `<p class="course-desc" style="margin-top:4px;"><strong>القرارات والتكليفات:</strong> ${BRISK.escapeHtml(m.meetings.decisions)}</p>` : ""}
+          ${m.meetings.attachment_path ? `<button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="downloadMeetingFile('${m.meetings.attachment_path}')">📥 تحميل مرفق الاجتماع</button>` : ""}
+        </div>
+      `).join("") : `<div class="empty-state">لا توجد اجتماعات سابقة مسجلة.</div>`;
+
+      // Announcements
+      const anns = annRes.data || [];
+      document.getElementById("ovAnnouncements").innerHTML = anns.length ? anns.slice(0, 5).map(a => `
+        <div class="list-item" style="display:block;">
+          <strong>${BRISK.escapeHtml(a.title)}</strong>
+          <div class="course-desc">${BRISK.escapeHtml(a.body)}</div>
+          <small style="color:var(--text-muted);">${BRISK.formatDate(a.created_at)}</small>
+        </div>
+      `).join("") : `<div class="empty-state">لا توجد إعلانات إدارية حالياً.</div>`;
+
+      // Reports history
+      const reps = repRes.data || [];
+      document.getElementById("empReportsHistory").innerHTML = reps.length ? reps.map(r => `
+        <div class="list-item" style="display:block;">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;">
+            <strong>${r.report_type === "monthly" ? "تقرير شهري" : "تقرير أسبوعي"} — ${BRISK.escapeHtml(r.period_label)}</strong>
+            ${BRISK.statusBadge(r.status)}
+          </div>
+          <p class="course-desc" style="margin-top:6px;"><strong>المنجز:</strong> ${BRISK.escapeHtml(r.completed_tasks || "")}</p>
+          ${r.admin_feedback ? `<div style="margin-top:6px;padding:8px;border-radius:8px;background:var(--surface);border-right:3px solid var(--gold);"><strong>ملاحظة الإدارة:</strong> ${BRISK.escapeHtml(r.admin_feedback)}</div>` : ""}
+        </div>
+      `).join("") : `<div class="empty-state">لم ترفع تقارير بعد.</div>`;
+
+      // Evaluations
+      const evals = evalRes.data || [];
+      document.getElementById("empEvaluationsList").innerHTML = evals.length ? evals.map(ev => `
+        <div class="partner-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>تقييم فترة: ${BRISK.escapeHtml(ev.period_label)}</strong>
+            <span class="badge badge-purple" style="font-size:14px;">النتيجة الكلية: ${ev.overall_score}%</span>
+          </div>
+          <div class="partner-meta-grid">
+            <div class="partner-meta-box"><strong>الالتزام بالمهام</strong>${ev.task_commitment}%</div>
+            <div class="partner-meta-box"><strong>جودة الأعمال</strong>${ev.work_quality}%</div>
+            <div class="partner-meta-box"><strong>الالتزام بالمواعيد</strong>${ev.deadline_adherence}%</div>
+            <div class="partner-meta-box"><strong>المشاركة بالاجتماعات</strong>${ev.meeting_participation}%</div>
+          </div>
+          ${ev.admin_notes ? `<p class="course-desc"><strong>الملاحظات الإدارية:</strong> ${BRISK.escapeHtml(ev.admin_notes)}</p>` : ""}
+        </div>
+      `).join("") : `<div class="empty-state">لا توجد تقييمات أداء مسجلة بعد.</div>`;
+
+      const doneTasks = empTasks.filter(t => t.status === "completed");
+      document.getElementById("empCompletedHistory").innerHTML = doneTasks.length ? doneTasks.map(t => `
+        <div class="list-item">
+          <div><strong>${BRISK.escapeHtml(t.title)}</strong><div class="course-desc">${BRISK.escapeHtml(t.description || "")}</div></div>
+          <span class="badge badge-green">مكتملة</span>
+        </div>
+      `).join("") : `<div class="empty-state">لا توجد مهام مكتملة بعد.</div>`;
+
+      // Messages
+      const msgs = msgRes.data || [];
+      document.getElementById("empMessagesList").innerHTML = msgs.length ? msgs.map(m => `
+        <div class="list-item" style="display:block;">
+          <strong>${BRISK.escapeHtml(m.subject)}</strong> <span class="badge badge-gray">${BRISK.escapeHtml(m.department || "")}</span>
+          <p class="course-desc">${BRISK.escapeHtml(m.body)}</p>
+          ${m.reply_text ? `<div style="margin-top:8px;padding:10px;border-radius:10px;background:var(--surface);border-right:3px solid var(--gold);"><strong>رد الإدارة:</strong> ${BRISK.escapeHtml(m.reply_text)}</div>` : `<span class="badge badge-gold" style="margin-top:6px;">بانتظار رد الإدارة</span>`}
+        </div>
+      `).join("") : `<div class="empty-state">صندوق الرسائل فارغ.</div>`;
+    }
+
+    function renderEmpTasks() {
+      const list = empTasks.filter(t => taskFilter === "all" || t.effectiveStatus === taskFilter);
+      const box = document.getElementById("empTasksList");
+      if (!list.length) {
+        box.innerHTML = `<div class="card"><div class="empty-state">لا توجد مهام ضمن هذا التصنيف.</div></div>`;
+        return;
+      }
+      box.innerHTML = list.map(t => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
+            <div>
+              <h3 style="color:var(--purple);">${BRISK.escapeHtml(t.title)}</h3>
+              <p class="course-desc" style="margin-top:4px;">${BRISK.escapeHtml(t.description || "")}</p>
+              <div class="course-meta" style="margin-top:8px;">
+                <span>📅 البداية: ${BRISK.formatDate(t.start_date)}</span>
+                <span>⏰ التسليم النهائي: ${BRISK.formatDateTime(t.due_date)}</span>
+                ${t.department ? `<span>🏢 القسم: ${BRISK.escapeHtml(t.department)}</span>` : ""}
+              </div>
+              ${t.review_notes ? `<div style="margin-top:8px;padding:8px 12px;border-radius:8px;background:rgba(220,38,38,0.1);color:var(--danger);font-size:13px;"><strong>ملاحظة الإدارة:</strong> ${BRISK.escapeHtml(t.review_notes)}</div>` : ""}
+              ${t.extension_status ? `<div style="margin-top:6px;font-size:12.5px;">حالة طلب التمديد: ${BRISK.statusBadge(t.extension_status)}</div>` : ""}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;">
+              <div style="display:flex;gap:6px;">${BRISK.priorityBadge(t.priority)} ${BRISK.statusBadge(t.effectiveStatus)}</div>
+              <button class="btn btn-primary btn-sm" onclick="openTaskModal('${t.id}')">📂 فتح المهمة وتسليم الملفات</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function openTaskModal(taskId) {
+      activeTaskId = taskId;
+      const t = empTasks.find(x => x.id === taskId);
+      if (!t) return;
+      document.getElementById("twTaskId").value = taskId;
+      document.getElementById("twTitle").textContent = t.title;
+      document.getElementById("twInfoBox").innerHTML = `
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <div><strong>الوصف:</strong> ${BRISK.escapeHtml(t.description || "—")}</div>
+          <div>${BRISK.priorityBadge(t.priority)} ${BRISK.statusBadge(t.effectiveStatus)}</div>
+        </div>
+        <div class="course-meta" style="margin-top:8px;">
+          <span>📅 البداية: ${BRISK.formatDate(t.start_date)}</span>
+          <span>⏰ الموعد النهائي: ${BRISK.formatDateTime(t.due_date)}</span>
+        </div>
+        ${t.review_notes ? `<div style="margin-top:8px;color:var(--danger);font-size:13px;"><strong>ملاحظة المراجعة:</strong> ${BRISK.escapeHtml(t.review_notes)}</div>` : ""}
+      `;
+      await loadTaskDetails(taskId);
+      BRISK.openModal("taskWorkModal");
+    }
+
+    async function loadTaskDetails(taskId) {
+      const [subsRes, updRes] = await Promise.all([
+        window.sb.from("task_submissions").select("*").eq("task_id", taskId).eq("is_active", true).order("submitted_at", { ascending: false }),
+        window.sb.from("task_updates").select("*").eq("task_id", taskId).order("created_at", { ascending: false })
+      ]);
+      const subs = subsRes.data || [];
+      document.getElementById("twExistingFiles").innerHTML = subs.length ? subs.map(s => `
+        <div class="list-item" style="padding:10px;">
+          <div style="font-size:13px;">
+            <strong>${BRISK.escapeHtml(s.file_name || "رابط عمل")}</strong>
+            <div class="course-desc">${BRISK.escapeHtml(s.description || "")}</div>
+            <small style="color:var(--text-muted);">${BRISK.formatDateTime(s.submitted_at)}</small>
+          </div>
+          <div style="display:flex;gap:6px;">
+            ${s.file_path ? `<button class="btn btn-outline btn-sm" onclick="openEmpFile('${s.file_path}')">📥</button>` : ""}
+            ${s.external_link ? `<a href="${BRISK.escapeHtml(s.external_link)}" target="_blank" class="btn btn-outline btn-sm">🔗</a>` : ""}
+            <button class="btn btn-danger btn-sm" onclick="removeTaskSub('${s.id}')" title="حذف لاستبداله">✕</button>
+          </div>
+        </div>
+      `).join("") : `<div class="course-desc">لم تُرفق ملفات بعد.</div>`;
+
+      const upds = updRes.data || [];
+      document.getElementById("twUpdatesList").innerHTML = upds.length ? upds.map(u => `
+        <div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;">
+          <div>${BRISK.escapeHtml(u.note)}</div>
+          <small style="color:var(--text-muted);">${BRISK.formatDateTime(u.created_at)}</small>
+        </div>
+      `).join("") : `<div class="course-desc">لا توجد تحديثات بعد.</div>`;
+    }
+
+    document.getElementById("taskDeliverableForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const files = [...document.getElementById("twFiles").files];
+      const link = document.getElementById("twLink").value.trim();
+      const desc = document.getElementById("twFileDesc").value.trim();
+      if (!files.length && !link) return BRISK.toast("اختر ملفاً واحداً على الأقل أو أضف رابطاً.", "error");
+
+      const btn = document.getElementById("twUploadBtn");
+      btn.disabled = true; btn.textContent = "جاري الرفع...";
+
+      try {
+        const allowed = ["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "png", "jpg", "jpeg", "webp", "zip", "rar"];
+        if (files.length) {
+          for (const f of files) {
+            const chk = BRISK.validateFile(f, allowed, 25);
+            if (!chk.ok) throw new Error(`${f.name}: ${chk.error}`);
+            const storagePath = `${ctx.user.id}/${activeTaskId}/${Date.now()}_${Math.random().toString(36).slice(2,6)}.${chk.ext}`;
+            await BRISK.uploadFile("employee-files", storagePath, f);
+            const { error } = await window.sb.from("task_submissions").insert({
+              task_id: activeTaskId,
+              employee_id: ctx.user.id,
+              file_path: storagePath,
+              file_name: f.name,
+              file_type: chk.ext,
+              external_link: link || null,
+              description: desc
+            });
+            if (error) throw error;
+          }
+        } else {
+          const { error } = await window.sb.from("task_submissions").insert({
+            task_id: activeTaskId,
+            employee_id: ctx.user.id,
+            external_link: link,
+            description: desc
+          });
+          if (error) throw error;
+        }
+        e.target.reset();
+        BRISK.toast("تم رفع وإرفاق الملفات بالمهمة بنجاح!", "success");
+        await loadTaskDetails(activeTaskId);
+      } catch (err) {
+        BRISK.toast("خطأ في الرفع: " + err.message, "error");
+      } finally {
+        btn.disabled = false; btn.textContent = "رفع وإرفاق بالمهمة";
+      }
+    });
+
+    async function removeTaskSub(subId) {
+      await window.sb.from("task_submissions").update({ is_active: false }).eq("id", subId);
+      BRISK.toast("تمت إزالة الملف، يمكنك رفع النسخة المعدلة الآن.", "success");
+      await loadTaskDetails(activeTaskId);
+    }
+
+    async function openEmpFile(path) {
+      try { window.open(await BRISK.getSignedUrl("employee-files", path), "_blank"); }
+      catch (err) { BRISK.toast(err.message, "error"); }
+    }
+
+    async function downloadMeetingFile(path) {
+      try { window.open(await BRISK.getSignedUrl("meeting-files", path), "_blank"); }
+      catch (err) { BRISK.toast(err.message, "error"); }
+    }
+
+    document.getElementById("taskUpdateForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const note = document.getElementById("twUpdateNote").value.trim();
+      const { error } = await window.sb.from("task_updates").insert({ task_id: activeTaskId, author_id: ctx.user.id, note });
+      if (error) return BRISK.toast(error.message, "error");
+      e.target.reset();
+      BRISK.toast("تمت إضافة التحديث!", "success");
+      await loadTaskDetails(activeTaskId);
+    });
+
+    async function changeTaskStatus(newStatus) {
+      const { error } = await window.sb.from("tasks").update({ status: newStatus }).eq("id", activeTaskId);
+      if (error) return BRISK.toast(error.message, "error");
+      BRISK.toast(newStatus === "pending_review" ? "تم إرسال المهمة للمراجعة وإشعار الإدارة!" : "تم تحديث حالة المهمة!", "success");
+      BRISK.closeModal("taskWorkModal");
+      await loadEmployeePortal();
+    }
+
+    document.getElementById("taskExtForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { error } = await window.sb.from("tasks").update({
+        extension_requested_date: document.getElementById("twExtDate").value,
+        extension_reason: document.getElementById("twExtReason").value.trim(),
+        extension_status: "pending"
+      }).eq("id", activeTaskId);
+      if (error) return BRISK.toast(error.message, "error");
+      e.target.reset();
+      BRISK.toast("تم إرسال طلب تمديد الموعد للإدارة!", "success");
+      await loadEmployeePortal();
+    });
+
+    async function confirmMeeting(attId) {
+      await window.sb.from("meeting_attendees").update({ attendance_status: "confirmed" }).eq("id", attId);
+      BRISK.toast("تم تأكيد حضورك للاجتماع!", "success");
+      await loadEmployeePortal();
+    }
+
+    document.getElementById("empReportForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("repBtn");
+      btn.disabled = true; btn.textContent = "جاري الإرسال...";
+      try {
+        const f = document.getElementById("repFile").files[0];
+        let filePath = null, fileName = null;
+        if (f) {
+          const chk = BRISK.validateFile(f, ["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "zip", "png", "jpg"], 20);
+          if (!chk.ok) throw new Error(chk.error);
+          filePath = `${ctx.user.id}/reports/${Date.now()}.${chk.ext}`;
+          fileName = f.name;
+          await BRISK.uploadFile("employee-files", filePath, f);
+        }
+        const { error } = await window.sb.from("employee_reports").insert({
+          employee_id: ctx.user.id,
+          report_type: document.getElementById("repType").value,
+          period_label: document.getElementById("repPeriod").value.trim(),
+          completed_tasks: document.getElementById("repCompleted").value.trim(),
+          ongoing_tasks: document.getElementById("repOngoing").value.trim(),
+          delivered_work: document.getElementById("repDelivered").value.trim(),
+          achievements: document.getElementById("repAchievements").value.trim(),
+          challenges: document.getElementById("repChallenges").value.trim(),
+          next_plan: document.getElementById("repNextPlan").value.trim(),
+          management_needs: document.getElementById("repNeeds").value.trim(),
+          attachment_path: filePath,
+          attachment_name: fileName
+        });
+        if (error) throw error;
+        e.target.reset();
+        BRISK.toast("تم إرسال تقريرك بنجاح!", "success");
+        await loadEmployeePortal();
+      } catch (err) {
+        BRISK.toast("خطأ: " + err.message, "error");
+      } finally {
+        btn.disabled = false; btn.textContent = "📤 إرسال التقرير للإدارة";
+      }
+    });
+
+    document.getElementById("empMsgForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { error } = await window.sb.from("messages").insert({
+        sender_id: ctx.user.id,
+        department: document.getElementById("eMsgDept").value.trim(),
+        subject: document.getElementById("eMsgSubj").value.trim(),
+        body: document.getElementById("eMsgBody").value.trim()
+      });
+      if (error) return BRISK.toast(error.message, "error");
+      e.target.reset();
+      BRISK.toast("تم إرسال رسالتك إلى الإدارة!", "success");
+      await loadEmployeePortal();
+    });
+
+    (async () => {
+      ctx = await BRISK.initPortal(["employee"], "بوابة الموظف");
+      if (!ctx) return;
+      document.getElementById("empWelcome").textContent = `أهلاً بك، ${ctx.profile.full_name || "زميلنا العزيز"} 👋`;
+      document.getElementById("empRoleInfo").textContent = `القسم: ${ctx.profile.department || "غير محدد"} | المسمى الوظيفي: ${ctx.profile.job_title || "موظف"}`;
+      document.getElementById("portalMainContent").style.display = "block";
+      await loadEmployeePortal();
+    })();
+  </script>
+</body>
+</html>
