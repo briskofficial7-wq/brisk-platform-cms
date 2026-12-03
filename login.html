@@ -40,20 +40,52 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-config.js"></script>
   <script>
+const ROLE_DESTINATIONS = {
+  student: "./student-portal.html",
+  trainer: "./trainer-portal.html",
+  employee: "./employee-portal.html",
+  admin: "./admin-dashboard.html"
+};
+
 document.getElementById("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const btn = document.getElementById("loginBtn");
-  btn.disabled = true; btn.textContent = "جاري التحقق...";
+  btn.disabled = true;
+  btn.textContent = "جاري التحقق...";
+
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
 
   const { data, error } = await window.sb.auth.signInWithPassword({ email, password });
-  if (error) {
+  if (error || !data?.user) {
     showAlert("loginAlert", "يوجد خطأ في البريد الإلكتروني أو كلمة المرور (أو لم يتم تفعيل الحساب بعد).");
-    btn.disabled = false; btn.textContent = "تسجيل الدخول";
+    btn.disabled = false;
+    btn.textContent = "تسجيل الدخول";
     return;
   }
-  window.location.href = "./dashboard.html";
+
+  const { data: profile, error: profErr } = await window.sb
+    .from("profiles")
+    .select("role, is_active")
+    .eq("id", data.user.id)
+    .maybeSingle();
+
+  if (profErr || !profile) {
+    showAlert("loginAlert", "تعذر قراءة ملف الحساب من قاعدة البيانات.");
+    btn.disabled = false;
+    btn.textContent = "تسجيل الدخول";
+    return;
+  }
+
+  if (profile.is_active === false) {
+    await window.sb.auth.signOut();
+    showAlert("loginAlert", "حسابك غير مفعّل حالياً. يرجى التواصل مع الإدارة.");
+    btn.disabled = false;
+    btn.textContent = "تسجيل الدخول";
+    return;
+  }
+
+  window.location.href = ROLE_DESTINATIONS[profile.role] || "./dashboard.html";
 });
 </script>
 </body>
