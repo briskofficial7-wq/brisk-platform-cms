@@ -1,5 +1,5 @@
 const SUPABASE_URL = "https://ekdrfjroglrmbtosdfrz.supabase.co";
-const SUPABASE_ANON_KEY = "ضع_هنا_مفتاح_anon_public_من_Supabase";
+const SUPABASE_ANON_KEY = "sb_publishable_UyCTVLRlpIN1prWb2EEAsg_H4-MlYam";
 
 window.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
