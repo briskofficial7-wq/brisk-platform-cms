@@ -1,5 +1,6 @@
 /* ==========================================================================
-   BRISK Platform 1.0 - Shared Portal Shell, Auth Guard, Drawer, i18n & CMS
+   BRISK Platform 2.0 - Shared Portal Shell, Auth Guard, Membership Card (QR),
+   Avatar Upload, Dynamic 14-Section CMS & Bilingual (AR/EN) Support
    ========================================================================== */
 window.BRISK = (function () {
   let currentUser = null;
@@ -10,11 +11,12 @@ window.BRISK = (function () {
   let currentOverlayPage = null;
 
   const CMS_STORAGE_BUCKET = "cms-media";
+  const AVATAR_BUCKET = "avatars";
   const CMS_IMAGE_EXTS = ["jpg", "jpeg", "png", "webp"];
 
   const ROLE_LABELS = {
-    student: "طالب",
-    trainer: "مدرب",
+    student: "طالب / متدرب",
+    trainer: "مدرب معتمد",
     employee: "موظف",
     admin: "مدير المنصة"
   };
@@ -27,17 +29,20 @@ window.BRISK = (function () {
   };
 
   const DEFAULT_CMS_PAGES = [
-    { slug: "about", title_ar: "من نحن", title_en: "About Us", icon: "🏢", sort_order: 1 },
-    { slug: "mission", title_ar: "رسالتنا", title_en: "Our Mission", icon: "🎯", sort_order: 2 },
-    { slug: "vision", title_ar: "رؤيتنا", title_en: "Our Vision", icon: "👁️", sort_order: 3 },
-    { slug: "goals", title_ar: "أهدافنا", title_en: "Our Goals", icon: "📌", sort_order: 4 },
-    { slug: "achievements", title_ar: "إنجازاتنا", title_en: "Our Achievements", icon: "🏆", sort_order: 5 },
-    { slug: "partnerships", title_ar: "التعاون والشراكات", title_en: "Partnerships & Collaboration", icon: "🤝", sort_order: 6 },
-    { slug: "why-brisk", title_ar: "لماذا BRISK؟", title_en: "Why BRISK?", icon: "⭐", sort_order: 7 },
-    { slug: "domains", title_ar: "مجالات عملنا", title_en: "Our Domains", icon: "💻", sort_order: 8 },
-    { slug: "services", title_ar: "خدماتنا", title_en: "Our Services", icon: "🛠️", sort_order: 9 },
-    { slug: "team", title_ar: "فريق العمل", title_en: "Our Team", icon: "👥", sort_order: 10 },
-    { slug: "contact", title_ar: "تواصل معنا", title_en: "Contact Us", icon: "📞", sort_order: 11 }
+    { slug: "about",        title_ar: "من نحن",               title_en: "About Us",                    icon: "🏢", sort_order: 1,  is_visible: true },
+    { slug: "why-brisk",    title_ar: "لماذا BRISK؟",         title_en: "Why BRISK?",                  icon: "⭐", sort_order: 2,  is_visible: true },
+    { slug: "vision",       title_ar: "رؤيتنا",               title_en: "Our Vision",                  icon: "👁️", sort_order: 3,  is_visible: true },
+    { slug: "mission",      title_ar: "رسالتنا",              title_en: "Our Mission",                 icon: "🎯", sort_order: 4,  is_visible: true },
+    { slug: "goals",        title_ar: "أهدافنا",              title_en: "Our Goals",                   icon: "📌", sort_order: 5,  is_visible: true },
+    { slug: "values",       title_ar: "قيمنا ومبادئنا",       title_en: "Our Values & Principles",     icon: "💎", sort_order: 6,  is_visible: true },
+    { slug: "domains",      title_ar: "مجالات عملنا",         title_en: "Our Domains",                 icon: "💻", sort_order: 7,  is_visible: true },
+    { slug: "services",     title_ar: "خدماتنا وحلولنا",      title_en: "Our Services & Solutions",    icon: "🛠️", sort_order: 8,  is_visible: true },
+    { slug: "academy",      title_ar: "الأكاديمية التدريبية", title_en: "Training Academy",            icon: "🎓", sort_order: 9,  is_visible: true },
+    { slug: "achievements", title_ar: "المشاريع والإنجازات",  title_en: "Projects & Achievements",     icon: "🏆", sort_order: 10, is_visible: true },
+    { slug: "initiatives",  title_ar: "المبادرات المجتمعية",  title_en: "Community Initiatives",       icon: "🌱", sort_order: 11, is_visible: true },
+    { slug: "partnerships", title_ar: "الشراكات والتعاون",    title_en: "Partnerships & Collaboration",icon: "🤝", sort_order: 12, is_visible: true },
+    { slug: "team",         title_ar: "فريق العمل",           title_en: "Our Team",                    icon: "👥", sort_order: 13, is_visible: true },
+    { slug: "contact",      title_ar: "تواصل معنا",           title_en: "Contact Us",                  icon: "📞", sort_order: 14, is_visible: true }
   ];
 
   const SLUG_ALIASES = {
@@ -52,7 +57,9 @@ window.BRISK = (function () {
     rejected: { label: "مرفوض", cls: "badge-red" },
     completed: { label: "مكتمل", cls: "badge-purple" },
     new: { label: "جديدة", cls: "badge-blue" },
+    planning: { label: "قيد التخطيط", cls: "badge-blue" },
     in_progress: { label: "قيد التنفيذ", cls: "badge-gold" },
+    on_hold: { label: "متوقف مؤقتاً", cls: "badge-gray" },
     pending_review: { label: "بانتظار المراجعة", cls: "badge-purple" },
     needs_revision: { label: "تحتاج إلى تعديل", cls: "badge-red" },
     overdue: { label: "متأخرة", cls: "badge-red" },
@@ -70,6 +77,7 @@ window.BRISK = (function () {
     late: { label: "متأخر", cls: "badge-gold" },
     excused: { label: "بعذر", cls: "badge-blue" },
     active: { label: "نشطة", cls: "badge-green" },
+    suspended: { label: "موقوفة", cls: "badge-red" },
     ended: { label: "منتهية", cls: "badge-gray" }
   };
 
@@ -148,7 +156,6 @@ window.BRISK = (function () {
     localStorage.setItem("brisk_lang", currentLang);
     const btn = document.getElementById("briskLangBtn");
     if (btn) btn.textContent = currentLang === "en" ? "عربي" : "EN";
-    // Refresh drawer CMS labels
     document.querySelectorAll(".drawer-cms-item").forEach(el => {
       const slug = el.dataset.slug;
       const p = (cmsPagesCache || DEFAULT_CMS_PAGES).find(x => x.slug === slug);
@@ -156,7 +163,7 @@ window.BRISK = (function () {
         el.textContent = `${p.icon || "📄"} ${currentLang === "en" ? (p.title_en || p.title_ar) : p.title_ar}`;
       }
     });
-    if (currentOverlayPage && currentOverlayPage !== "home" && currentOverlayPage !== "profile") {
+    if (currentOverlayPage && !["home", "profile", "card"].includes(currentOverlayPage)) {
       showInfoPage(currentOverlayPage);
     }
   }
@@ -201,12 +208,32 @@ window.BRISK = (function () {
     return data?.publicUrl || null;
   }
 
+  function getAvatarUrl(path) {
+    return getPublicUrl(AVATAR_BUCKET, path);
+  }
+
+  function getVerifyUrl(type, code) {
+    const base = new URL("./verify.html", window.location.href).href;
+    return `${base}?type=${encodeURIComponent(type)}&code=${encodeURIComponent(code || "")}`;
+  }
+
+  function getQrUrl(type, code, size = 180) {
+    const verifyUrl = getVerifyUrl(type, code);
+    return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&color=4C2481&bgcolor=FFFFFF&margin=4&data=${encodeURIComponent(verifyUrl)}`;
+  }
+
+  function getYouTubeEmbed(url) {
+    if (!url) return null;
+    const m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/);
+    return m ? `https://www.youtube.com/embed/${m[1]}` : null;
+  }
+
   function exportCSV(filename, headers, rows) {
     const csvRows = [headers.join(",")];
     rows.forEach(r => {
       csvRows.push(r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
     });
-    const blob = new Blob(["﻿" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = filename;
@@ -241,8 +268,8 @@ window.BRISK = (function () {
     return SLUG_ALIASES[slug] || slug;
   }
 
-  async function getCmsPages() {
-    if (cmsPagesCache) return cmsPagesCache;
+  async function getCmsPages(forceRefresh = false) {
+    if (cmsPagesCache && !forceRefresh) return cmsPagesCache;
     try {
       const { data, error } = await window.sb
         .from("cms_pages")
@@ -250,7 +277,7 @@ window.BRISK = (function () {
         .order("sort_order", { ascending: true });
       if (!error && Array.isArray(data) && data.length) {
         const iconMap = Object.fromEntries(DEFAULT_CMS_PAGES.map(p => [p.slug, p.icon]));
-        cmsPagesCache = data.map(p => ({ ...p, icon: iconMap[p.slug] || "📄" }));
+        cmsPagesCache = data.map(p => ({ ...p, icon: p.icon || iconMap[p.slug] || "📄" }));
         return cmsPagesCache;
       }
     } catch (_) {}
@@ -300,6 +327,14 @@ window.BRISK = (function () {
       const mediaHTML = renderMediaGallery(b.media_items, b.image_position || "top");
       const pos = b.image_position || "top";
 
+      let videoHTML = "";
+      if (b.video_url) {
+        const yt = getYouTubeEmbed(b.video_url);
+        videoHTML = yt
+          ? `<div style="margin:12px 0;border-radius:12px;overflow:hidden;border:1px solid var(--border);"><iframe src="${escapeHtml(yt)}" style="width:100%;height:280px;border:0;display:block;" allowfullscreen></iframe></div>`
+          : `<div style="margin:10px 0;"><a href="${escapeHtml(b.video_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm">🎬 مشاهدة الفيديو ↗</a></div>`;
+      }
+
       const metaBadges = [
         b.category ? `<span class="badge badge-purple">${escapeHtml(b.category)}</span>` : "",
         b.partner_type && b.page_slug === "partnerships" ? `<span class="badge badge-gold">${escapeHtml(b.partner_type)}</span>` : "",
@@ -316,6 +351,7 @@ window.BRISK = (function () {
         ${paragraphs.map(p => `<p style="line-height:1.85;margin-bottom:10px;">${escapeHtml(typeof p === "string" ? p : (p.text || ""))}</p>`).join("")}
         ${subheadings.map(sh => `<h4 style="color:var(--purple);margin:14px 0 6px;">${escapeHtml(typeof sh === "string" ? sh : (sh.title || ""))}</h4>`).join("")}
         ${bullets.length ? `<ul style="padding-inline-start:20px;margin:10px 0;line-height:1.8;">${bullets.map(item => `<li>${escapeHtml(typeof item === "string" ? item : (item.text || ""))}</li>`).join("")}</ul>` : ""}
+        ${videoHTML}
         ${links.length ? `
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
             ${links.map(l => `<a href="${escapeHtml(l.url || l.href)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">${escapeHtml(l.label || l.title || (currentLang === "en" ? "Open Link" : "فتح الرابط"))} ↗</a>`).join("")}
@@ -355,6 +391,51 @@ window.BRISK = (function () {
     const pages = await getCmsPages();
     const pageMeta = pages.find(p => p.slug === cleanSlug) || { slug: cleanSlug, title_ar: cleanSlug };
 
+    if (cleanSlug === "team") {
+      try {
+        const { data, error } = await window.sb
+          .from("team_members")
+          .select("*")
+          .eq("is_active", true)
+          .order("hierarchy_level", { ascending: true })
+          .order("sort_order", { ascending: true });
+        if (error) throw error;
+        const list = data || [];
+        if (!list.length) {
+          return `
+            <div class="card">
+              <div class="card-header"><span class="card-title">👥 فريق عمل BRISK</span></div>
+              <div class="empty-state" style="padding:28px;">لم يتم إضافة أعضاء فريق العمل بعد. يمكن للإدارة إضافتهم من قسم «إدارة فريق العمل» في لوحة المدير.</div>
+            </div>
+          `;
+        }
+        return `
+          <div class="card">
+            <div class="card-header"><span class="card-title">👥 فريق عمل BRISK</span></div>
+            <div class="grid-3">
+              ${list.map(m => {
+                const av = getAvatarUrl(m.avatar_path);
+                const init = (m.full_name || "B").trim().charAt(0);
+                return `
+                  <div class="partner-card" style="text-align:center;margin:0;">
+                    <div class="profile-avatar-preview" style="margin:0 auto 10px;">
+                      ${av ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(m.full_name)}" />` : escapeHtml(init)}
+                    </div>
+                    <h3 style="color:var(--purple);margin-bottom:4px;">${escapeHtml(m.full_name)}</h3>
+                    <div style="font-weight:700;font-size:13.5px;margin-bottom:6px;">${escapeHtml(m.job_title)}</div>
+                    <span class="badge badge-gold">${escapeHtml(m.department)}</span>
+                    ${m.bio ? `<p class="course-desc" style="margin-top:8px;">${escapeHtml(m.bio)}</p>` : ""}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        return `<div class="card"><div class="empty-state">تعذر تحميل فريق العمل: ${escapeHtml(err.message)}</div></div>`;
+      }
+    }
+
     try {
       let query = window.sb
         .from("cms_blocks")
@@ -381,6 +462,66 @@ window.BRISK = (function () {
     }
   }
 
+  function renderMembershipCardHTML(prof) {
+    const p = prof || currentProfile || {};
+    const code = p.membership_code || "BRISK_BRK_0000";
+    const av = getAvatarUrl(p.avatar_path);
+    const initial = (p.full_name || p.email || "B").trim().charAt(0);
+    const roleLabel = ROLE_LABELS[p.role] || p.membership_type || "عضو";
+    const deptOrUni = p.department || p.university || "منظومة BRISK";
+    const titleOrMajor = p.job_title || p.major || roleLabel;
+    const isActive = p.is_active !== false && p.membership_status !== "suspended";
+    const qrSrc = getQrUrl("member", code, 180);
+    const verifyHref = getVerifyUrl("member", code);
+
+    return `
+      <div class="member-card-stage">
+        <div class="brisk-id-card" id="printableMembershipCard">
+          <div class="brisk-id-watermark"></div>
+          <div class="brisk-id-top">
+            <img src="./brisk-logo.png" alt="BRISK" />
+            <div style="text-align:left;">
+              <div style="font-size:12px;font-weight:900;color:#FDE6A8;">بطاقة عضوية إلكترونية</div>
+              <div style="font-size:10.5px;opacity:0.9;">OFFICIAL MEMBER ID</div>
+            </div>
+          </div>
+          <div class="brisk-id-photo-wrap">
+            ${av ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(p.full_name || "BRISK Member")}" />` : escapeHtml(initial)}
+          </div>
+          <div class="brisk-id-body">
+            <div class="brisk-id-name">${escapeHtml(p.full_name || p.email || "عضو BRISK")}</div>
+            <div class="brisk-id-role">${escapeHtml(roleLabel)}</div>
+            <div><span class="brisk-id-code" dir="ltr">${escapeHtml(code)}</span></div>
+            <div class="brisk-id-bottom">
+              <div class="brisk-id-meta">
+                <div><strong>القسم / الجهة:</strong> ${escapeHtml(deptOrUni)}</div>
+                <div><strong>الصفة / التخصص:</strong> ${escapeHtml(titleOrMajor)}</div>
+                <div><strong>تاريخ الانضمام:</strong> ${escapeHtml(formatDate(p.joined_at || p.created_at))}</div>
+                <div><strong>الحالة:</strong> ${isActive ? '<span style="color:#15803D;font-weight:800;">● سارية ومفعّلة</span>' : '<span style="color:#B91C1C;font-weight:800;">● موقوفة</span>'}</div>
+              </div>
+              <div class="brisk-id-qr" title="امسح للتحقق من العضوية">
+                <img src="${escapeHtml(qrSrc)}" alt="QR ${escapeHtml(code)}" />
+              </div>
+            </div>
+          </div>
+          <div class="brisk-id-footer-strip">BRISK — ابتكر • طوّر • أمّن</div>
+        </div>
+        <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+          <button type="button" class="btn btn-gold btn-sm" onclick="window.print()">🖨️ طباعة بطاقة العضوية</button>
+          <a href="${escapeHtml(verifyHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🔍 فتح رابط التحقق (QR)</a>
+        </div>
+      </div>
+    `;
+  }
+
+  function refreshHeaderAvatar() {
+    const avWrap = document.getElementById("briskHeaderAvatar");
+    if (!avWrap || !currentProfile) return;
+    const av = getAvatarUrl(currentProfile.avatar_path);
+    const initial = (currentProfile.full_name || currentProfile.email || "B").trim().charAt(0);
+    avWrap.innerHTML = av ? `<img src="${escapeHtml(av)}" alt="avatar" />` : escapeHtml(initial);
+  }
+
   async function showInfoPage(pageKey) {
     closeDrawer();
     currentOverlayPage = pageKey;
@@ -396,52 +537,136 @@ window.BRISK = (function () {
 
     const backLabel = currentLang === "en" ? "← Back to Dashboard" : "← العودة إلى لوحة التحكم";
 
-    if (pageKey === "profile") {
+    if (pageKey === "card") {
       infoOverlay.innerHTML = `
-        <div style="margin-bottom:14px;">
+        <div class="no-print" style="margin-bottom:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
           <button class="btn btn-outline" onclick="BRISK.showInfoPage('home')">${backLabel}</button>
+          <button class="btn btn-primary btn-sm" onclick="BRISK.showInfoPage('profile')">👤 تعديل الملف والصورة الشخصية</button>
         </div>
         <div class="card">
-          <div class="card-header"><span class="card-title">الملف الشخصي</span></div>
-          <form id="briskProfileForm">
-            <div class="form-row">
-              <div class="form-group">
-                <label>الاسم الكامل</label>
-                <input id="profFullName" class="form-control" value="${escapeHtml(currentProfile?.full_name || "")}" required />
-              </div>
-              <div class="form-group">
-                <label>البريد الإلكتروني</label>
-                <input class="form-control" dir="ltr" value="${escapeHtml(currentProfile?.email || currentUser?.email || "")}" readonly />
-              </div>
-            </div>
-            <div class="form-row">
-              <div class="form-group">
-                <label>نوع الحساب</label>
-                <input class="form-control" value="${escapeHtml(ROLE_LABELS[currentProfile?.role] || "طالب")}" readonly />
-              </div>
-              <div class="form-group">
-                <label>رقم الواتساب</label>
-                <input id="profWhatsapp" class="form-control" dir="ltr" value="${escapeHtml(currentProfile?.whatsapp || "")}" />
-              </div>
-            </div>
-            <div class="form-row">
-              <div class="form-group">
-                <label>الجامعة / القسم</label>
-                <input id="profUniv" class="form-control" value="${escapeHtml(currentProfile?.university || currentProfile?.department || "")}" />
-              </div>
-              <div class="form-group">
-                <label>التخصص / المسمى الوظيفي</label>
-                <input id="profMajor" class="form-control" value="${escapeHtml(currentProfile?.major || currentProfile?.job_title || "")}" />
-              </div>
-            </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
-              <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
-              <a href="./change-password.html" class="btn btn-outline">تغيير كلمة المرور</a>
-            </div>
-          </form>
+          <div class="card-header no-print">
+            <span class="card-title">🪪 بطاقة العضوية الإلكترونية (BRISK 2.0)</span>
+            <span class="badge badge-purple" dir="ltr">${escapeHtml(currentProfile?.membership_code || "—")}</span>
+          </div>
+          ${renderMembershipCardHTML(currentProfile)}
         </div>
       `;
       infoOverlay.classList.add("active");
+      return;
+    }
+
+    if (pageKey === "profile") {
+      const av = getAvatarUrl(currentProfile?.avatar_path);
+      const initial = (currentProfile?.full_name || currentProfile?.email || "B").trim().charAt(0);
+      infoOverlay.innerHTML = `
+        <div class="no-print" style="margin-bottom:14px;">
+          <button class="btn btn-outline" onclick="BRISK.showInfoPage('home')">${backLabel}</button>
+        </div>
+        <div class="grid-2">
+          <div class="card no-print">
+            <div class="card-header">
+              <span class="card-title">👤 الملف الشخصي وبيانات العضوية</span>
+              <span class="badge badge-purple" dir="ltr">${escapeHtml(currentProfile?.membership_code || "—")}</span>
+            </div>
+
+            <div class="profile-avatar-box">
+              <div id="profAvatarPreview" class="profile-avatar-preview">
+                ${av ? `<img src="${escapeHtml(av)}" alt="صورة شخصية" />` : escapeHtml(initial)}
+              </div>
+              <div style="flex:1;min-width:190px;">
+                <label style="font-weight:800;font-size:13.5px;display:block;margin-bottom:6px;">تغيير الصورة الشخصية (تظهر في البطاقة)</label>
+                <input id="profAvatarInput" type="file" accept=".jpg,.jpeg,.png,.webp,image/*" class="form-control" />
+                <button type="button" id="uploadAvatarBtn" class="btn btn-gold btn-sm" style="margin-top:8px;">📸 رفع وحفظ الصورة</button>
+              </div>
+            </div>
+
+            <form id="briskProfileForm">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>الاسم الرباعي الكامل</label>
+                  <input id="profFullName" class="form-control" value="${escapeHtml(currentProfile?.full_name || "")}" required />
+                </div>
+                <div class="form-group">
+                  <label>رقم العضوية (تلقائي وفريد)</label>
+                  <input class="form-control" dir="ltr" value="${escapeHtml(currentProfile?.membership_code || "—")}" readonly />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>البريد الإلكتروني</label>
+                  <input class="form-control" dir="ltr" value="${escapeHtml(currentProfile?.email || currentUser?.email || "")}" readonly />
+                </div>
+                <div class="form-group">
+                  <label>رقم الهاتف / الواتساب</label>
+                  <input id="profWhatsapp" class="form-control" dir="ltr" value="${escapeHtml(currentProfile?.whatsapp || "")}" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>نوع العضوية</label>
+                  <input class="form-control" value="${escapeHtml(ROLE_LABELS[currentProfile?.role] || "طالب")}" readonly />
+                </div>
+                <div class="form-group">
+                  <label>تاريخ الانضمام</label>
+                  <input class="form-control" value="${escapeHtml(formatDate(currentProfile?.joined_at || currentProfile?.created_at))}" readonly />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>الجامعة / القسم</label>
+                  <input id="profUniv" class="form-control" value="${escapeHtml(currentProfile?.university || currentProfile?.department || "")}" />
+                </div>
+                <div class="form-group">
+                  <label>التخصص / المسمى الوظيفي</label>
+                  <input id="profMajor" class="form-control" value="${escapeHtml(currentProfile?.major || currentProfile?.job_title || "")}" />
+                </div>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+                <button type="submit" class="btn btn-primary">💾 حفظ التغييرات</button>
+                <a href="./change-password.html" class="btn btn-outline">🔐 تغيير كلمة المرور</a>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header no-print">
+              <span class="card-title">🪪 بطاقة العضوية الإلكترونية (QR)</span>
+              ${statusBadge(currentProfile?.is_active === false ? "suspended" : "active")}
+            </div>
+            <div id="profileLiveCardWrap">${renderMembershipCardHTML(currentProfile)}</div>
+          </div>
+        </div>
+      `;
+      infoOverlay.classList.add("active");
+
+      const uploadBtn = document.getElementById("uploadAvatarBtn");
+      if (uploadBtn) {
+        uploadBtn.addEventListener("click", async () => {
+          const f = document.getElementById("profAvatarInput")?.files?.[0];
+          const chk = validateFile(f, CMS_IMAGE_EXTS, 5);
+          if (!chk.ok) return toast(chk.error, "error");
+          uploadBtn.disabled = true;
+          uploadBtn.textContent = "جاري الرفع...";
+          try {
+            const path = `${currentUser.id}/avatar_${Date.now()}.${chk.ext}`;
+            await uploadFile(AVATAR_BUCKET, path, f);
+            const { error } = await window.sb.from("profiles").update({ avatar_path: path }).eq("id", currentUser.id);
+            if (error) throw error;
+            currentProfile.avatar_path = path;
+            refreshHeaderAvatar();
+            const newUrl = getAvatarUrl(path);
+            document.getElementById("profAvatarPreview").innerHTML = `<img src="${escapeHtml(newUrl)}" alt="avatar" />`;
+            document.getElementById("profileLiveCardWrap").innerHTML = renderMembershipCardHTML(currentProfile);
+            toast("تم تحديث صورتك الشخصية وبطاقة العضوية بنجاح!", "success");
+          } catch (err) {
+            toast("تعذر رفع الصورة: " + err.message, "error");
+          } finally {
+            uploadBtn.disabled = false;
+            uploadBtn.textContent = "📸 رفع وحفظ الصورة";
+          }
+        });
+      }
+
       const form = document.getElementById("briskProfileForm");
       if (form) {
         form.addEventListener("submit", async (e) => {
@@ -450,7 +675,7 @@ window.BRISK = (function () {
             full_name: document.getElementById("profFullName").value.trim(),
             whatsapp: document.getElementById("profWhatsapp").value.trim()
           };
-          if (currentProfile.role === "employee") {
+          if (currentProfile.role === "employee" || currentProfile.role === "admin" || currentProfile.role === "trainer") {
             updates.department = document.getElementById("profUniv").value.trim();
             updates.job_title = document.getElementById("profMajor").value.trim();
           } else {
@@ -460,9 +685,11 @@ window.BRISK = (function () {
           const { error } = await window.sb.from("profiles").update(updates).eq("id", currentUser.id);
           if (error) return toast("تعذر تحديث الملف الشخصي: " + error.message, "error");
           Object.assign(currentProfile, updates);
-          toast("تم تحديث بيانات ملفك الشخصي بنجاح", "success");
+          toast("تم تحديث بيانات ملفك وبطاقة العضوية بنجاح", "success");
           const nameEl = document.getElementById("briskUserNameText");
           if (nameEl) nameEl.textContent = currentProfile.full_name;
+          const cardWrap = document.getElementById("profileLiveCardWrap");
+          if (cardWrap) cardWrap.innerHTML = renderMembershipCardHTML(currentProfile);
         });
       }
       return;
@@ -549,10 +776,14 @@ window.BRISK = (function () {
     window.location.href = "./login.html";
   }
 
-  function renderShell(portalTitle) {
-    const drawerLinksHTML = DEFAULT_CMS_PAGES.map(p =>
-      `<button class="drawer-item drawer-cms-item" data-slug="${escapeHtml(p.slug)}" onclick="BRISK.showInfoPage('${escapeHtml(p.slug)}')">${escapeHtml(p.icon)} ${escapeHtml(currentLang === "en" ? p.title_en : p.title_ar)}</button>`
+  async function renderShell(portalTitle) {
+    const pagesList = (await getCmsPages()).filter(p => p.is_visible !== false);
+    const drawerLinksHTML = pagesList.map(p =>
+      `<button class="drawer-item drawer-cms-item" data-slug="${escapeHtml(p.slug)}" onclick="BRISK.showInfoPage('${escapeHtml(p.slug)}')">${escapeHtml(p.icon || "📄")} ${escapeHtml(currentLang === "en" ? (p.title_en || p.title_ar) : p.title_ar)}</button>`
     ).join("\n          ");
+
+    const av = getAvatarUrl(currentProfile.avatar_path);
+    const initial = (currentProfile.full_name || currentProfile.email || "B").trim().charAt(0);
 
     const shellHTML = `
       <header class="brisk-header">
@@ -561,7 +792,7 @@ window.BRISK = (function () {
           <div class="brand-wrap" onclick="BRISK.showInfoPage('home')">
             <img src="./brisk-logo.png" alt="BRISK" />
             <div>
-              <div class="brand-title">BRISK 1.0</div>
+              <div class="brand-title">BRISK 2.0</div>
               <div class="brand-sub">${escapeHtml(portalTitle)}</div>
             </div>
           </div>
@@ -572,7 +803,8 @@ window.BRISK = (function () {
           <button class="icon-btn" onclick="BRISK.toggleNotifications()" title="الإشعارات">
             🔔<span id="briskNotifBadge" class="notif-badge">0</span>
           </button>
-          <div class="user-pill" onclick="BRISK.showInfoPage('profile')" title="الملف الشخصي">
+          <div class="user-pill" onclick="BRISK.showInfoPage('profile')" title="الملف الشخصي وبطاقة العضوية">
+            <span id="briskHeaderAvatar" class="user-pill-avatar">${av ? `<img src="${escapeHtml(av)}" alt="avatar" />` : escapeHtml(initial)}</span>
             <span id="briskUserNameText" class="user-name-text">${escapeHtml(currentProfile.full_name || currentProfile.email)}</span>
             <span class="role-tag">${escapeHtml(ROLE_LABELS[currentProfile.role] || "مستخدم")}</span>
           </div>
@@ -592,13 +824,18 @@ window.BRISK = (function () {
         <div class="drawer-head">
           <div style="display:flex;align-items:center;gap:10px;">
             <img src="./brisk-logo.png" alt="BRISK" />
-            <div style="font-weight:800;">منصة BRISK</div>
+            <div>
+              <div style="font-weight:900;">منصة BRISK 2.0</div>
+              <div style="font-size:11px;opacity:0.9;" dir="ltr">${escapeHtml(currentProfile.membership_code || "")}</div>
+            </div>
           </div>
           <button class="drawer-close" onclick="BRISK.closeDrawer()">✕</button>
         </div>
         <nav class="drawer-nav">
           <button class="drawer-item active" onclick="BRISK.showInfoPage('home')">🏠 الرئيسية (لوحة التحكم)</button>
-          <a class="drawer-item" href="./index.html">🌐 الموقع العام (الرئيسية للزوار)</a>
+          <button class="drawer-item" onclick="BRISK.showInfoPage('card')">🪪 بطاقة العضوية (QR)</button>
+          <a class="drawer-item" href="./index.html">🌐 الموقع التعريفي العام</a>
+          <a class="drawer-item" href="./verify.html">🔍 التحقق من العضويات والشهادات</a>
           <div class="drawer-divider"></div>
           ${drawerLinksHTML}
           <div class="drawer-divider"></div>
@@ -646,7 +883,7 @@ window.BRISK = (function () {
       return null;
     }
 
-    renderShell(portalTitle);
+    await renderShell(portalTitle);
     await loadNotifications();
 
     document.addEventListener("click", (e) => {
@@ -664,6 +901,7 @@ window.BRISK = (function () {
     showInfoPage,
     loadCmsPage,
     renderCmsBlocksHTML,
+    renderMembershipCardHTML,
     getCmsPages,
     openDrawer,
     closeDrawer,
@@ -684,12 +922,16 @@ window.BRISK = (function () {
     uploadFile,
     getSignedUrl,
     getPublicUrl,
+    getAvatarUrl,
+    getVerifyUrl,
+    getQrUrl,
     exportCSV,
     openModal,
     closeModal,
     logAudit,
     ROLE_LABELS,
     CMS_STORAGE_BUCKET,
+    AVATAR_BUCKET,
     CMS_IMAGE_EXTS,
     getLang: () => currentLang,
     getNotifications: () => notifications,

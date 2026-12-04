@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>التحقق الرسمي من العضويات والشهادات | BRISK 2.0</title>
+  <link rel="icon" href="./brisk-logo.png" type="image/png" />
+  <link rel="stylesheet" href="./portal-styles.css" />
+  <style>
+    :root {
+      --purple: #4C2481;
+      --purple-dark: #3A1B66;
+      --gold: #e6b036;
+    }
+    .verify-wrap {
+      max-width: 720px;
+      margin: 28px auto 48px;
+      padding: 0 16px;
+    }
+    .verify-hero {
+      background: linear-gradient(135deg, #4C2481, #3A1B66);
+      color: #fff;
+      border-radius: 18px;
+      padding: 26px 22px;
+      text-align: center;
+      margin-bottom: 20px;
+      border-bottom: 4px solid #e6b036;
+    }
+    .verify-hero img {
+      height: 58px;
+      background: #fff;
+      padding: 6px 14px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+    .verify-type-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .verify-type-btn {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .verify-type-btn.active {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #fff;
+    }
+    .result-card {
+      border-radius: 18px;
+      padding: 24px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.25s ease;
+    }
+    .result-card.valid { border-color: #16A34A; }
+    .result-card.warn  { border-color: #D97706; }
+    .result-card.invalid { border-color: #DC2626; }
+    .seal-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 15px;
+      margin-bottom: 18px;
+    }
+    .seal-banner.valid { background: rgba(22, 163, 74, 0.14); color: #15803D; }
+    .seal-banner.warn  { background: rgba(217, 119, 6, 0.16); color: #B45309; }
+    .seal-banner.invalid { background: rgba(220, 38, 38, 0.14); color: #B91C1C; }
+    [data-theme="dark"] .seal-banner.valid { color: #86EFAC; }
+    [data-theme="dark"] .seal-banner.warn { color: #FDE68A; }
+    [data-theme="dark"] .seal-banner.invalid { color: #FCA5A5; }
+    .member-verify-avatar {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      background: linear-gradient(135deg, var(--purple), var(--gold));
+      color: #fff;
+      font-size: 32px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 3px solid var(--gold);
+    }
+    .member-verify-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  </style>
+</head>
+<body>
+  <header class="brisk-header">
+    <div class="header-right">
+      <a href="./index.html" class="brand-wrap">
+        <img src="./brisk-logo.png" alt="BRISK" />
+        <div>
+          <div class="brand-title">BRISK 2.0</div>
+          <div id="vBrandSub" class="brand-sub">بوابة التحقق الرسمي</div>
+        </div>
+      </a>
+    </div>
+    <div class="header-left">
+      <button id="vLangBtn" class="icon-btn" onclick="toggleVLang()" style="width:auto;padding:0 11px;font-size:13px;font-weight:800;">EN</button>
+      <button id="vThemeBtn" class="icon-btn" onclick="toggleVTheme()">🌙</button>
+      <a href="./index.html" id="vHomeBtn" class="btn btn-outline btn-sm">🏠 الرئيسية</a>
+    </div>
+  </header>
+
+  <main class="verify-wrap">
+    <div class="verify-hero">
+      <img src="./brisk-logo.png" alt="BRISK" />
+      <h1 id="vTitle" style="font-size:23px;font-weight:900;margin-bottom:6px;">التحقق الإلكتروني من العضويات والشهادات</h1>
+      <p id="vSub" style="font-size:14px;opacity:0.92;">أدخل رقم العضوية أو رمز الشهادة للتحقق الفوري من صحتها وحالتها في قاعدة بيانات شركة BRISK.</p>
+    </div>
+
+    <div class="card">
+      <div class="verify-type-tabs">
+        <button type="button" id="tabMember" class="verify-type-btn active" onclick="setVerifyType('member')">🪪 التحقق من عضوية إلكترونية</button>
+        <button type="button" id="tabCert" class="verify-type-btn" onclick="setVerifyType('cert')">🏆 التحقق من شهادة معتمدة</button>
+      </div>
+      <form id="verifyForm">
+        <div class="form-group">
+          <label id="codeLabel">رقم العضوية (مثال: BRISK_BRK_0001)</label>
+          <input id="codeInput" type="text" class="form-control" dir="ltr" placeholder="BRISK_BRK_0001" required />
+        </div>
+        <button type="submit" id="verifySubmitBtn" class="btn btn-primary" style="width:100%;padding:12px;">🔍 تحقق من السجل الآن</button>
+      </form>
+    </div>
+
+    <div id="verifyResultBox"></div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
+  <script>
+    const AVATAR_BUCKET = "avatars";
+    const ROLE_LABELS = {
+      ar: { admin: "مدير المنصة", employee: "موظف", trainer: "مدرب معتمد", student: "طالب / متدرب" },
+      en: { admin: "Platform Admin", employee: "Employee", trainer: "Certified Trainer", student: "Student / Trainee" }
+    };
+    const V_I18N = {
+      ar: {
+        brandSub: "بوابة التحقق الرسمي",
+        home: "🏠 الرئيسية",
+        title: "التحقق الإلكتروني من العضويات والشهادات",
+        sub: "أدخل رقم العضوية أو رمز الشهادة للتحقق الفوري من صحتها وحالتها في قاعدة بيانات شركة BRISK.",
+        tabMember: "🪪 التحقق من عضوية إلكترونية",
+        tabCert: "🏆 التحقق من شهادة معتمدة",
+        memberLabel: "رقم العضوية (مثال: BRISK_BRK_0001)",
+        certLabel: "رمز الشهادة الموثق (مثال: BRISK-2026-...)",
+        btn: "🔍 تحقق من السجل الآن",
+        checking: "جاري التحقق من قاعدة البيانات...",
+        validMember: "✅ عضوية رسمية موثّقة وسارية في BRISK",
+        inactiveMember: "⚠️ العضوية مسجّلة لكنها موقوفة حالياً",
+        validCert: "🏆 شهادة تدريبية معتمدة وموثّقة من BRISK",
+        notFoundTitle: "❌ لم يتم العثور على سجل مطابق",
+        notFoundDesc: "الرمز المُدخل غير مسجّل أو لم يتم اعتماده بعد. يرجى التأكد من صحة الرمز أو التواصل مع إدارة BRISK.",
+        name: "الاسم الكامل",
+        memCode: "رقم العضوية",
+        role: "الصفة / نوع العضوية",
+        dept: "القسم / الجهة",
+        titleLbl: "المسمى / التخصص",
+        joined: "تاريخ الانضمام",
+        status: "حالة العضوية",
+        active: "نشطة ومفعّلة",
+        suspended: "موقوفة",
+        certCode: "رمز الشهادة",
+        course: "الدورة التدريبية",
+        hours: "الساعات التدريبية",
+        issued: "تاريخ الإصدار"
+      },
+      en: {
+        brandSub: "Official Verification Portal",
+        home: "🏠 Home",
+        title: "Digital Membership & Certificate Verification",
+        sub: "Enter a membership number or certificate code to verify authenticity directly against BRISK database.",
+        tabMember: "🪪 Verify Membership ID",
+        tabCert: "🏆 Verify Certificate",
+        memberLabel: "Membership Number (e.g., BRISK_BRK_0001)",
+        certLabel: "Certificate Verification Code",
+        btn: "🔍 Verify Now",
+        checking: "Verifying against database...",
+        validMember: "✅ Verified Active BRISK Membership",
+        inactiveMember: "⚠️ Membership Found — Currently Inactive",
+        validCert: "🏆 Officially Verified BRISK Certificate",
+        notFoundTitle: "❌ No Matching Record Found",
+        notFoundDesc: "This code was not found or has not been officially approved yet. Please verify the code or contact BRISK administration.",
+        name: "Full Name",
+        memCode: "Membership ID",
+        role: "Membership Role",
+        dept: "Department / Institution",
+        titleLbl: "Title / Major",
+        joined: "Join Date",
+        status: "Status",
+        active: "Active",
+        suspended: "Suspended",
+        certCode: "Certificate Code",
+        course: "Training Course",
+        hours: "Training Hours",
+        issued: "Issue Date"
+      }
+    };
+
+    let lang = localStorage.getItem("brisk_lang") || "ar";
+    let verifyType = "member";
+    let lastResult = null;
+
+    function esc(s) {
+      if (s === null || s === undefined) return "";
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+    }
+
+    function fmtDate(d) {
+      if (!d) return "—";
+      try {
+        return new Date(d).toLocaleDateString(lang === "en" ? "en-US" : "ar-EG", { year: "numeric", month: "long", day: "numeric" });
+      } catch { return d; }
+    }
+
+    function applyVTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("brisk_theme", theme);
+      document.getElementById("vThemeBtn").textContent = theme === "dark" ? "☀️" : "🌙";
+    }
+    function toggleVTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") || "light";
+      applyVTheme(cur === "dark" ? "light" : "dark");
+    }
+
+    function applyVLang() {
+      const t = V_I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
+      localStorage.setItem("brisk_lang", lang);
+      document.getElementById("vLangBtn").textContent = lang === "en" ? "عربي" : "EN";
+      document.getElementById("vBrandSub").textContent = t.brandSub;
+      document.getElementById("vHomeBtn").textContent = t.home;
+      document.getElementById("vTitle").textContent = t.title;
+      document.getElementById("vSub").textContent = t.sub;
+      document.getElementById("tabMember").textContent = t.tabMember;
+      document.getElementById("tabCert").textContent = t.tabCert;
+      document.getElementById("verifySubmitBtn").textContent = t.btn;
+      setVerifyType(verifyType, false);
+      if (lastResult) renderResult(lastResult);
+    }
+
+    function toggleVLang() {
+      lang = lang === "ar" ? "en" : "ar";
+      applyVLang();
+    }
+
+    function setVerifyType(type, clearResult = true) {
+      verifyType = type === "cert" ? "cert" : "member";
+      const t = V_I18N[lang];
+      document.getElementById("tabMember").classList.toggle("active", verifyType === "member");
+      document.getElementById("tabCert").classList.toggle("active", verifyType === "cert");
+      document.getElementById("codeLabel").textContent = verifyType === "member" ? t.memberLabel : t.certLabel;
+      document.getElementById("codeInput").placeholder = verifyType === "member" ? "BRISK_BRK_0001" : "BRISK-...";
+      if (clearResult) {
+        lastResult = null;
+        document.getElementById("verifyResultBox").innerHTML = "";
+      }
+    }
+
+    function getAvatarUrl(path) {
+      if (!path) return null;
+      if (/^https?:\/\//i.test(path)) return path;
+      const { data } = window.sb.storage.from(AVATAR_BUCKET).getPublicUrl(path);
+      return data?.publicUrl || null;
+    }
+
+    function renderResult(data) {
+      const t = V_I18N[lang];
+      const box = document.getElementById("verifyResultBox");
+
+      if (!data || !data.valid) {
+        box.innerHTML = `
+          <div class="result-card invalid">
+            <div class="seal-banner invalid">${esc(t.notFoundTitle)}</div>
+            <p class="course-desc" style="text-align:center;">${esc(t.notFoundDesc)}</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (data.type === "member") {
+        const active = data.is_active !== false && data.membership_status !== "suspended";
+        const av = getAvatarUrl(data.avatar_path);
+        const initial = (data.full_name || "B").trim().charAt(0);
+        const roleTxt = ROLE_LABELS[lang][data.role] || data.membership_type || data.role || "—";
+        box.innerHTML = `
+          <div class="result-card ${active ? "valid" : "warn"}">
+            <div class="seal-banner ${active ? "valid" : "warn"}">${esc(active ? t.validMember : t.inactiveMember)}</div>
+            <div class="member-verify-avatar">
+              ${av ? `<img src="${esc(av)}" alt="${esc(data.full_name)}" />` : esc(initial)}
+            </div>
+            <h2 style="text-align:center;color:var(--purple);margin-bottom:4px;">${esc(data.full_name || "—")}</h2>
+            <div style="text-align:center;margin-bottom:16px;">
+              <span class="badge badge-purple" dir="ltr" style="font-size:14px;padding:5px 14px;">${esc(data.membership_code)}</span>
+            </div>
+            <div class="partner-meta-grid">
+              <div class="partner-meta-box"><strong>${esc(t.role)}</strong>${esc(roleTxt)}</div>
+              <div class="partner-meta-box"><strong>${esc(t.status)}</strong>${esc(active ? t.active : t.suspended)}</div>
+              <div class="partner-meta-box"><strong>${esc(t.dept)}</strong>${esc(data.department || "—")}</div>
+              <div class="partner-meta-box"><strong>${esc(t.titleLbl)}</strong>${esc(data.job_title || "—")}</div>
+              <div class="partner-meta-box"><strong>${esc(t.joined)}</strong>${esc(fmtDate(data.joined_at))}</div>
+            </div>
+          </div>
+        `;
+      } else if (data.type === "cert") {
+        box.innerHTML = `
+          <div class="result-card valid">
+            <div class="seal-banner valid">${esc(t.validCert)}</div>
+            <h2 style="text-align:center;color:var(--purple);margin-bottom:6px;">${esc(data.student_name || "—")}</h2>
+            <div style="text-align:center;margin-bottom:16px;">
+              <span class="badge badge-gold" dir="ltr" style="font-size:14px;padding:5px 14px;">${esc(data.certificate_code)}</span>
+            </div>
+            <div class="partner-meta-grid">
+              <div class="partner-meta-box"><strong>${esc(t.course)}</strong>${esc(data.course_title || "—")}</div>
+              <div class="partner-meta-box"><strong>${esc(t.hours)}</strong>${esc(data.course_hours || 0)}</div>
+              <div class="partner-meta-box"><strong>${esc(t.memCode)}</strong><span dir="ltr">${esc(data.membership_code || "—")}</span></div>
+              <div class="partner-meta-box"><strong>${esc(t.issued)}</strong>${esc(fmtDate(data.issued_at))}</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    async function runVerify(type, code) {
+      const t = V_I18N[lang];
+      const box = document.getElementById("verifyResultBox");
+      box.innerHTML = `<div class="card"><div class="empty-state">${esc(t.checking)}</div></div>`;
+      try {
+        const { data, error } = await window.sb.rpc("verify_brisk_qr", {
+          p_type: type,
+          p_code: code.trim()
+        });
+        if (error) throw error;
+        lastResult = data;
+        renderResult(data);
+      } catch (err) {
+        box.innerHTML = `<div class="result-card invalid"><div class="seal-banner invalid">خطأ في الاتصال: ${esc(err.message)}</div></div>`;
+      }
+    }
+
+    document.getElementById("verifyForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = document.getElementById("codeInput").value.trim();
+      if (!code) return;
+      await runVerify(verifyType, code);
+    });
+
+    (async () => {
+      applyVTheme(localStorage.getItem("brisk_theme") || "light");
+      const params = new URLSearchParams(window.location.search);
+      const qType = params.get("type");
+      const qCode = params.get("code");
+      if (qType === "cert" || qType === "member") verifyType = qType;
+      applyVLang();
+      if (qCode) {
+        document.getElementById("codeInput").value = qCode;
+        await runVerify(verifyType, qCode);
+      }
+    })();
+  </script>
+</body>
+</html>

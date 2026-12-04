@@ -1,5 +1,5 @@
 /* ==========================================================================
-   BRISK Platform 1.0 - Unified Official Brand Stylesheet (Light + Dark Mode)
+   BRISK Platform 2.0 - Unified Official Brand Stylesheet (Light + Dark Mode)
    Primary Purple: #4C2481 | Deep Purple: #3A1B66 | Official Gold: #e6b036
    Font: Tajawal
    ========================================================================== */
@@ -792,3 +792,238 @@ table.data-table th {
 [dir="ltr"] .toast-container { left: auto; right: 20px; }
 [dir="ltr"] .toast { border-right: none; border-left: 4px solid var(--gold); }
 [dir="ltr"] .course-price-badge { left: auto; right: 12px; }
+
+/* ==========================================================================
+   BRISK 2.0 Additions: Electronic Membership Card, QR Certificates, Ratings
+   Official Colors: #4C2481 & #e6b036
+   ========================================================================== */
+.user-pill-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--gold);
+  background: var(--purple);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.user-pill-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.profile-avatar-box {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+.profile-avatar-preview {
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4C2481, #e6b036);
+  color: #fff;
+  font-size: 32px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 3px solid #e6b036;
+  flex-shrink: 0;
+}
+.profile-avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Electronic Vertical Membership Card (Printable & Crisp) */
+.member-card-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.brisk-id-card {
+  width: 340px;
+  max-width: 100%;
+  background: #ffffff;
+  color: #1F1A2E;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 2px solid #4C2481;
+  box-shadow: 0 16px 40px rgba(76, 36, 129, 0.18);
+  position: relative;
+}
+.brisk-id-watermark {
+  position: absolute;
+  inset: 0;
+  background-image: url('./brisk-logo.png');
+  background-repeat: no-repeat;
+  background-position: center 58%;
+  background-size: 240px auto;
+  opacity: 0.06;
+  pointer-events: none;
+  z-index: 0;
+}
+.brisk-id-top {
+  background: linear-gradient(135deg, #4C2481 0%, #3A1B66 100%);
+  color: #fff;
+  padding: 16px 18px 46px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+  border-bottom: 4px solid #e6b036;
+}
+.brisk-id-top img {
+  height: 36px;
+  background: #fff;
+  padding: 3px 8px;
+  border-radius: 8px;
+}
+.brisk-id-photo-wrap {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  margin: -52px auto 10px;
+  background: linear-gradient(135deg, #4C2481, #e6b036);
+  border: 4px solid #e6b036;
+  box-shadow: 0 6px 18px rgba(76, 36, 129, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 38px;
+  font-weight: 900;
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
+}
+.brisk-id-photo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+.brisk-id-body {
+  padding: 4px 20px 18px;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+.brisk-id-name {
+  font-size: 19px;
+  font-weight: 900;
+  color: #4C2481;
+  margin-bottom: 4px;
+}
+.brisk-id-role {
+  display: inline-block;
+  background: rgba(230, 176, 54, 0.22);
+  color: #8A5A00;
+  font-weight: 800;
+  font-size: 12.5px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+.brisk-id-code {
+  font-family: monospace, 'Tajawal', sans-serif;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  background: #F4F0FA;
+  color: #4C2481;
+  border: 1px dashed #4C2481;
+  padding: 6px 14px;
+  border-radius: 10px;
+  display: inline-block;
+  margin-bottom: 14px;
+}
+.brisk-id-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  border-top: 1px solid #EAE5F3;
+  padding-top: 12px;
+  text-align: right;
+}
+[dir="ltr"] .brisk-id-bottom { text-align: left; }
+.brisk-id-meta {
+  font-size: 12px;
+  color: #5F5A72;
+  line-height: 1.7;
+  flex: 1;
+}
+.brisk-id-meta strong { color: #1F1A2E; }
+.brisk-id-qr {
+  width: 78px;
+  height: 78px;
+  padding: 4px;
+  background: #fff;
+  border: 1.5px solid #e6b036;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.brisk-id-qr img { width: 100%; height: 100%; display: block; }
+.brisk-id-footer-strip {
+  background: #4C2481;
+  color: #FDE6A8;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+  padding: 7px 10px;
+  letter-spacing: 0.4px;
+}
+
+/* Certificate QR Layout */
+.cert-qr-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #E4DFEE;
+  text-align: right;
+}
+.cert-qr-box {
+  width: 96px;
+  height: 96px;
+  padding: 5px;
+  background: #fff;
+  border: 2px solid #e6b036;
+  border-radius: 10px;
+}
+.cert-qr-box img { width: 100%; height: 100%; display: block; }
+
+/* Rating Stars */
+.star-select {
+  display: inline-flex;
+  gap: 6px;
+  font-size: 22px;
+  cursor: pointer;
+}
+.star-select span { opacity: 0.35; transition: 0.15s; }
+.star-select span.on { opacity: 1; color: #e6b036; }
+
+/* Print Mode: Cleanly print active membership card or certificate */
+@media print {
+  .brisk-header, .brisk-drawer, .drawer-backdrop, .portal-tabs, .welcome-banner,
+  .no-print, .btn, .toast-container, .notif-dropdown {
+    display: none !important;
+  }
+  body { background: #fff !important; color: #000 !important; }
+  .brisk-id-card, .cert-frame {
+    box-shadow: none !important;
+    margin: 0 auto !important;
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

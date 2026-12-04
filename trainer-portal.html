@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بوابة المدرب | منصة BRISK 1.0</title>
+  <title>بوابة المدرب | منصة BRISK 2.0</title>
   <link rel="icon" href="./brisk-logo.png" type="image/png" />
   <link rel="stylesheet" href="./portal-styles.css" />
 </head>
@@ -12,9 +12,10 @@
     <div class="welcome-banner">
       <div>
         <h1 id="trWelcome">مرحباً بك في بوابة المدرب</h1>
-        <p>تظهر لك فقط الدورات المسندة إليك من إدارة BRISK بصلاحيات معزولة ومحمية على مستوى قاعدة البيانات.</p>
+        <p id="trSubtitle">تظهر لك فقط الدورات المسندة إليك من إدارة BRISK بصلاحيات معزولة ومحمية على مستوى قاعدة البيانات.</p>
       </div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <button class="btn btn-gold btn-sm" onclick="BRISK.showInfoPage('card')">🪪 بطاقة عضويتي (QR)</button>
         <select id="trainerCourseSelect" class="form-control" style="min-width:240px;color:#1F1A2E;" onchange="selectTrainerCourse(this.value)">
           <option value="">اختر دورة لإدارتها...</option>
         </select>
@@ -186,6 +187,11 @@
         <div class="card-header"><span class="card-title">📁 سجل جلسات الحضور والغياب السابقة</span></div>
         <div id="pastAttendanceLog"></div>
       </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">⭐ تقييمات الطلاب للدورة والمدرب</span></div>
+        <div id="trainerCourseEvalsBox"></div>
+      </div>
     </section>
 
     <!-- ANNOUNCEMENTS & MESSAGES -->
@@ -349,7 +355,7 @@
 
     async function loadSelectedCourseDetails() {
       if (!selectedCourseId) return;
-      const [matRes, exRes, exAttRes, asRes, subRes, enrRes, attRecRes, msgRes, certRes] = await Promise.all([
+      const [matRes, exRes, exAttRes, asRes, subRes, enrRes, attRecRes, msgRes, certRes, courseEvalRes] = await Promise.all([
         window.sb.from("course_materials").select("*").eq("course_id", selectedCourseId).order("sort_order", { ascending: true }),
         window.sb.from("exams").select("*").eq("course_id", selectedCourseId).order("created_at", { ascending: false }),
         window.sb.from("exam_attempts").select("*").eq("course_id", selectedCourseId).order("submitted_at", { ascending: false }),
@@ -358,7 +364,8 @@
         window.sb.from("enrollments").select("*").eq("course_id", selectedCourseId),
         window.sb.from("attendance_records").select("*").eq("course_id", selectedCourseId).order("session_date", { ascending: false }),
         window.sb.from("messages").select("*").eq("course_id", selectedCourseId).order("created_at", { ascending: false }),
-        window.sb.from("certificates").select("*").eq("course_id", selectedCourseId)
+        window.sb.from("certificates").select("*").eq("course_id", selectedCourseId),
+        window.sb.from("course_evaluations").select("*").eq("course_id", selectedCourseId).order("created_at", { ascending: false })
       ]);
 
       currentMaterials = matRes.data || [];
@@ -481,16 +488,22 @@
       const certMap = Object.fromEntries((certRes.data || []).map(c => [c.student_id, c]));
       document.getElementById("trainerStudentsTable").innerHTML = courseEnrollments.length ? `
         <div class="table-wrap"><table class="data-table">
-          <thead><tr><th>الطالب</th><th>البريد الإلكتروني</th><th>التقدم</th><th>الشهادة</th></tr></thead>
+          <thead><tr><th>الطالب</th><th>التقدم</th><th>تقييم الطالب (0-100) وملاحظة</th><th>الشهادة</th></tr></thead>
           <tbody>
             ${courseEnrollments.map(e => {
               const stu = studentProfiles[e.student_id] || {};
               const ct = certMap[e.student_id];
               return `
                 <tr>
-                  <td><strong>${BRISK.escapeHtml(stu.full_name || "—")}</strong></td>
-                  <td dir="ltr">${BRISK.escapeHtml(stu.email || "—")}</td>
-                  <td><div class="progress-track" style="width:120px;display:inline-block;vertical-align:middle;"><div class="progress-fill" style="width:${e.progress_percent || 0}%;"></div></div> ${e.progress_percent || 0}%</td>
+                  <td><strong>${BRISK.escapeHtml(stu.full_name || "—")}</strong><div class="course-desc" dir="ltr">${BRISK.escapeHtml(stu.email || "—")}</div></td>
+                  <td><div class="progress-track" style="width:100px;display:inline-block;vertical-align:middle;"><div class="progress-fill" style="width:${e.progress_percent || 0}%;"></div></div> ${e.progress_percent || 0}%</td>
+                  <td>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                      <input id="evsc_${e.id}" type="number" min="0" max="100" class="form-control" style="width:76px;" placeholder="100" value="${e.trainer_evaluation_score ?? ''}" />
+                      <input id="evnt_${e.id}" type="text" class="form-control" style="min-width:140px;flex:1;" placeholder="ملاحظة تقييم..." value="${BRISK.escapeHtml(e.trainer_evaluation_notes || '')}" />
+                      <button class="btn btn-primary btn-sm" onclick="saveStudentEval('${e.id}')">حفظ</button>
+                    </div>
+                  </td>
                   <td>
                     ${ct ? BRISK.statusBadge(ct.status) : `<button class="btn btn-outline btn-sm" onclick="requestCertificate('${e.student_id}')">طلب اعتماد شهادة</button>`}
                   </td>
@@ -500,6 +513,37 @@
           </tbody>
         </table></div>
       ` : `<div class="empty-state">لا يوجد طلاب مقبولون في هذه الدورة حتى الآن.</div>`;
+
+      // Render course evaluations from students
+      const cEvals = courseEvalRes.data || [];
+      const evalBox = document.getElementById("trainerCourseEvalsBox");
+      if (evalBox) {
+        if (!cEvals.length) {
+          evalBox.innerHTML = `<div class="empty-state">لم يقم الطلاب بتقييم هذه الدورة بعد.</div>`;
+        } else {
+          const avgC = (cEvals.reduce((s, x) => s + x.course_rating, 0) / cEvals.length).toFixed(1);
+          const avgT = (cEvals.reduce((s, x) => s + x.trainer_rating, 0) / cEvals.length).toFixed(1);
+          evalBox.innerHTML = `
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+              <span class="badge badge-purple" style="font-size:13.5px;">متوسط تقييم الدورة: ⭐ ${avgC} / 5</span>
+              <span class="badge badge-gold" style="font-size:13.5px;">متوسط تقييم المدرب: ⭐ ${avgT} / 5</span>
+              <span class="badge badge-gray">عدد التقييمات: ${cEvals.length}</span>
+            </div>
+            ${cEvals.map(ev => {
+              const stu = studentProfiles[ev.student_id] || {};
+              return `
+                <div class="list-item" style="display:block;">
+                  <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+                    <strong>${BRISK.escapeHtml(stu.full_name || "طالب")}</strong>
+                    <div><span class="badge badge-purple">الدورة: ${ev.course_rating}/5</span> <span class="badge badge-gold">المدرب: ${ev.trainer_rating}/5</span></div>
+                  </div>
+                  ${ev.feedback ? `<p class="course-desc" style="margin-top:6px;">${BRISK.escapeHtml(ev.feedback)}</p>` : ""}
+                </div>
+              `;
+            }).join("")}
+          `;
+        }
+      }
 
       // 5. Attendance sheet + past log
       document.getElementById("attDate").value = new Date().toISOString().split("T")[0];
@@ -832,6 +876,18 @@
       await loadSelectedCourseDetails();
     }
 
+    async function saveStudentEval(enrollId) {
+      const rawScore = document.getElementById("evsc_" + enrollId).value;
+      const score = rawScore === "" ? null : Number(rawScore);
+      const notes = document.getElementById("evnt_" + enrollId).value.trim();
+      const { error } = await window.sb.from("enrollments").update({
+        trainer_evaluation_score: score,
+        trainer_evaluation_notes: notes || null
+      }).eq("id", enrollId);
+      if (error) return BRISK.toast("تعذر حفظ التقييم: " + error.message, "error");
+      BRISK.toast("تم حفظ تقييم الطالب بنجاح!", "success");
+    }
+
     async function requestCertificate(studentId) {
       const { error } = await window.sb.from("certificates").insert({
         course_id: selectedCourseId,
@@ -884,6 +940,7 @@
       ctx = await BRISK.initPortal(["trainer"], "بوابة المدرب");
       if (!ctx) return;
       document.getElementById("trWelcome").textContent = `أهلاً بك، ${ctx.profile.full_name || "المدرب"} 👨‍🏫`;
+      document.getElementById("trSubtitle").innerHTML = `رقم عضويتك: <strong dir="ltr" style="color:#FDE6A8;">${BRISK.escapeHtml(ctx.profile.membership_code || "—")}</strong> — تظهر لك الدورات المسندة إليك فقط بصلاحيات معزولة.`;
       document.getElementById("portalMainContent").style.display = "block";
       addQuestionBlock();
       await loadTrainerOverview();

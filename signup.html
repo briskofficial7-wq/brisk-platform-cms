@@ -3,28 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>إنشاء حساب جديد | BRISK</title>
+  <title>إنشاء عضوية وحساب جديد | BRISK 2.0</title>
   <link rel="icon" href="./brisk-logo.png" type="image/png" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div class="auth-card">
     <div class="logo-box"><img src="./brisk-logo.png" alt="BRISK" /></div>
-    <h1>إنشاء حساب جديد</h1>
-    <p class="subtitle">انضم إلى منصة شركة بريسك | BRISK 1.0</p>
+    <h1>إنشاء عضوية جديدة</h1>
+    <p class="subtitle">انضم إلى منصة شركة بريسك | BRISK 2.0 — يُصدر رقم عضويتك تلقائياً</p>
     <div id="suAlert" class="alert-box"></div>
     <form id="suForm">
       <div class="form-group">
-        <label>الاسم الكامل</label>
-        <input id="suName" type="text" class="form-control" required placeholder="الاسم الرباعي" />
+        <label>الاسم الرباعي الكامل</label>
+        <input id="suName" type="text" class="form-control" required placeholder="الاسم الرباعي كما سيظهر في بطاقة العضوية والشهادات" />
       </div>
       <div class="form-group">
         <label>البريد الإلكتروني</label>
         <input id="suEmail" type="email" class="form-control" dir="ltr" required placeholder="name@example.com" />
       </div>
       <div class="form-group">
-        <label>رقم الواتساب</label>
-        <input id="suPhone" type="tel" class="form-control" dir="ltr" placeholder="+970..." />
+        <label>رقم الهاتف / الواتساب</label>
+        <input id="suPhone" type="tel" class="form-control" dir="ltr" required placeholder="+970..." />
+      </div>
+      <div class="form-group">
+        <label>التخصص / الجامعة (اختياري)</label>
+        <input id="suMajor" type="text" class="form-control" placeholder="مثال: هندسة برمجيات / الجامعة الإسلامية" />
       </div>
       <div class="form-group">
         <label>كلمة المرور</label>
@@ -35,10 +39,12 @@
         <div class="strength-track"><div id="suBar" class="strength-bar"></div></div>
         <span id="suTxt" class="strength-text"></span>
       </div>
-      <button type="submit" id="suBtn" class="btn btn-primary">إنشاء الحساب</button>
+      <button type="submit" id="suBtn" class="btn btn-primary">إنشاء الحساب وإصدار رقم العضوية</button>
     </form>
     <div style="text-align:center;margin-top:16px;font-size:14px;">
       لديك حساب بالفعل؟ <a href="./login.html" class="text-link">تسجيل الدخول</a>
+      <span style="margin:0 6px;color:#ccc;">|</span>
+      <a href="./index.html" class="text-link">الرئيسية</a>
     </div>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -49,6 +55,7 @@ document.getElementById("suForm").addEventListener("submit", async (e) => {
   const full_name = document.getElementById("suName").value.trim();
   const email = document.getElementById("suEmail").value.trim();
   const whatsapp = document.getElementById("suPhone").value.trim();
+  const major = document.getElementById("suMajor").value.trim();
   const password = document.getElementById("suPass").value;
 
   if (password.length < 6 || !(/[a-zA-Z]/.test(password) && /[0-9]/.test(password))) {
@@ -61,12 +68,12 @@ document.getElementById("suForm").addEventListener("submit", async (e) => {
   const { data, error } = await window.sb.auth.signUp({
     email,
     password,
-    options: { data: { full_name, whatsapp, role: "student" } }
+    options: { data: { full_name, whatsapp, major, role: "student" } }
   });
 
   if (error) {
     showAlert("suAlert", "تعذر إنشاء الحساب: " + error.message);
-    btn.disabled = false; btn.textContent = "إنشاء الحساب";
+    btn.disabled = false; btn.textContent = "إنشاء الحساب وإصدار رقم العضوية";
     return;
   }
 
@@ -76,13 +83,16 @@ document.getElementById("suForm").addEventListener("submit", async (e) => {
       full_name,
       email,
       whatsapp,
+      major: major || null,
       role: "student",
+      membership_type: "student",
+      membership_status: "active",
       is_active: true
     });
   }
 
-  showAlert("suAlert", "تم إنشاء الحساب بنجاح! يمكنك تسجيل الدخول الآن.", "success");
-  setTimeout(() => window.location.href = "./login.html", 1300);
+  showAlert("suAlert", "تم إنشاء عضويتك بنجاح وإصدار رقم العضوية التلقائي! يمكنك تسجيل الدخول الآن.", "success");
+  setTimeout(() => window.location.href = "./login.html", 1400);
 });
   </script>
 </body>

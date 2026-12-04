@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بوابة الموظف | منصة BRISK 1.0</title>
+  <title>بوابة الموظف | منصة BRISK 2.0</title>
   <link rel="icon" href="./brisk-logo.png" type="image/png" />
   <link rel="stylesheet" href="./portal-styles.css" />
 </head>
@@ -17,11 +17,13 @@
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <button class="btn btn-gold" onclick="switchTab('tasks')">📋 مهامي وتسليم الأعمال</button>
         <button class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.4);" onclick="switchTab('reports')">📝 رفع تقرير جديد</button>
+        <button class="btn btn-outline" style="color:#fff;border-color:rgba(230,176,54,0.75);" onclick="BRISK.showInfoPage('card')">🪪 بطاقة عضويتي (QR)</button>
       </div>
     </div>
 
     <div class="portal-tabs">
       <button class="portal-tab active" data-tab="overview" onclick="switchTab('overview')">🏠 الرئيسية</button>
+      <button class="portal-tab" data-tab="projects" onclick="switchTab('projects')">📁 المشاريع المسندة لي</button>
       <button class="portal-tab" data-tab="tasks" onclick="switchTab('tasks')">📋 إدارة المهام والتسليم</button>
       <button class="portal-tab" data-tab="meetings" onclick="switchTab('meetings')">📅 الاجتماعات</button>
       <button class="portal-tab" data-tab="reports" onclick="switchTab('reports')">📊 التقارير الدورية</button>
@@ -56,6 +58,13 @@
     </section>
 
     <!-- TASKS & DELIVERABLES -->
+    <section id="tab-projects" class="tab-section">
+      <div class="card">
+        <div class="card-header"><span class="card-title">📁 المشاريع المسندة إليك ونسب إنجازها</span></div>
+        <div id="empProjectsList"><div class="empty-state">جاري تحميل المشاريع...</div></div>
+      </div>
+    </section>
+
     <section id="tab-tasks" class="tab-section">
       <div class="filter-bar">
         <button class="filter-pill active" onclick="filterEmpTasks('all', this)">الكل</button>
@@ -226,7 +235,8 @@
     let taskFilter = "all";
     let activeTaskId = null;
     let assignerNames = {};
-    let assignerNames = {};
+    let empProjects = [];
+    let projectMap = {};
 
     function switchTab(tab) {
       document.querySelectorAll(".portal-tabs .portal-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
@@ -241,13 +251,14 @@
     }
 
     async function loadEmployeePortal() {
-      const [tasksRes, meetRes, annRes, repRes, evalRes, msgRes] = await Promise.all([
+      const [tasksRes, meetRes, annRes, repRes, evalRes, msgRes, projRes] = await Promise.all([
         window.sb.from("tasks").select("*").eq("assigned_to", ctx.user.id).order("due_date", { ascending: true }),
         window.sb.from("meeting_attendees").select("*, meetings(*)").eq("employee_id", ctx.user.id),
         window.sb.from("announcements").select("*").order("created_at", { ascending: false }).limit(8),
         window.sb.from("employee_reports").select("*").eq("employee_id", ctx.user.id).order("created_at", { ascending: false }),
         window.sb.from("employee_evaluations").select("*").eq("employee_id", ctx.user.id).order("created_at", { ascending: false }),
-        window.sb.from("messages").select("*").eq("sender_id", ctx.user.id).order("created_at", { ascending: false })
+        window.sb.from("messages").select("*").eq("sender_id", ctx.user.id).order("created_at", { ascending: false }),
+        window.sb.from("projects").select("*").order("created_at", { ascending: false })
       ]);
 
       const now = Date.now();
@@ -274,6 +285,40 @@
       document.getElementById("kpiDone").textContent = cntDone;
       document.getElementById("kpiLate").textContent = cntLate;
       document.getElementById("kpiPct").textContent = pct + "%";
+
+      empProjects = projRes.data || [];
+      projectMap = Object.fromEntries(empProjects.map(p => [p.id, p]));
+      const projBox = document.getElementById("empProjectsList");
+      if (projBox) {
+        projBox.innerHTML = empProjects.length ? empProjects.map(p => {
+          const linkedCnt = empTasks.filter(t => t.project_id === p.id).length;
+          return `
+            <div class="partner-card" style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+                <div>
+                  <h3 style="color:var(--purple);margin-bottom:4px;">📁 ${BRISK.escapeHtml(p.title)}</h3>
+                  <p class="course-desc">${BRISK.escapeHtml(p.description || "")}</p>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <span class="badge badge-purple">${BRISK.escapeHtml(p.department || "عام")}</span>
+                  ${BRISK.priorityBadge(p.priority)}
+                  ${BRISK.statusBadge(p.status)}
+                </div>
+              </div>
+              <div class="course-meta" style="margin:10px 0;">
+                <span>📅 البداية: ${BRISK.formatDate(p.start_date)}</span>
+                <span>⏰ التسليم: ${BRISK.formatDate(p.due_date)}</span>
+                <span>📋 مهامك المرتبطة: ${linkedCnt}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="progress-track" style="flex:1;"><div class="progress-fill" style="width:${p.progress_percent || 0}%;"></div></div>
+                <strong>${p.progress_percent || 0}%</strong>
+              </div>
+              ${p.deliverables_notes ? `<div class="course-desc" style="margin-top:8px;"><strong>المخرجات المطلوبة:</strong> ${BRISK.escapeHtml(p.deliverables_notes)}</div>` : ""}
+            </div>
+          `;
+        }).join("") : `<div class="empty-state">لا توجد مشاريع مسندة إليك حالياً.</div>`;
+      }
 
       renderEmpTasks();
 
@@ -411,6 +456,7 @@
                 <span>📅 البداية: ${BRISK.formatDate(t.start_date)}</span>
                 <span>⏰ التسليم النهائي: ${BRISK.formatDateTime(t.due_date)}</span>
                 ${t.department ? `<span>🏢 القسم: ${BRISK.escapeHtml(t.department)}</span>` : ""}
+                ${t.project_id && projectMap[t.project_id] ? `<span class="badge badge-purple">📁 مشروع: ${BRISK.escapeHtml(projectMap[t.project_id].title)}</span>` : ""}
               </div>
               ${t.review_notes ? `<div style="margin-top:8px;padding:8px 12px;border-radius:8px;background:rgba(220,38,38,0.1);color:var(--danger);font-size:13px;"><strong>ملاحظة الإدارة:</strong> ${BRISK.escapeHtml(t.review_notes)}</div>` : ""}
               ${t.extension_status ? `<div style="margin-top:6px;font-size:12.5px;">حالة طلب التمديد: ${BRISK.statusBadge(t.extension_status)}</div>` : ""}
@@ -634,7 +680,7 @@
       ctx = await BRISK.initPortal(["employee"], "بوابة الموظف");
       if (!ctx) return;
       document.getElementById("empWelcome").textContent = `أهلاً بك، ${ctx.profile.full_name || "زميلنا العزيز"} 👋`;
-      document.getElementById("empRoleInfo").textContent = `القسم: ${ctx.profile.department || "غير محدد"} | المسمى الوظيفي: ${ctx.profile.job_title || "موظف"}`;
+      document.getElementById("empRoleInfo").innerHTML = `رقم العضوية: <strong dir="ltr" style="color:#FDE6A8;">${BRISK.escapeHtml(ctx.profile.membership_code || "—")}</strong> | القسم: ${BRISK.escapeHtml(ctx.profile.department || "غير محدد")} | المسمى: ${BRISK.escapeHtml(ctx.profile.job_title || "موظف")}`;
       document.getElementById("portalMainContent").style.display = "block";
       await loadEmployeePortal();
     })();

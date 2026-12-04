@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بوابة الطالب | منصة BRISK 1.0</title>
+  <title>بوابة الطالب | منصة BRISK 2.0</title>
   <link rel="icon" href="./brisk-logo.png" type="image/png" />
   <link rel="stylesheet" href="./portal-styles.css" />
 </head>
@@ -16,6 +16,7 @@
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <button class="btn btn-gold" onclick="switchTab('courses')">📚 تصفح الدورات المتاحة</button>
+        <button class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.45);" onclick="BRISK.showInfoPage('card')">🪪 بطاقة عضويتي (QR)</button>
       </div>
     </div>
 
@@ -84,7 +85,8 @@
           <button class="portal-tab" data-sub="attendance" onclick="switchClassSub('attendance')">📅 الحضور والغياب</button>
           <button class="portal-tab" data-sub="announcements" onclick="switchClassSub('announcements')">📢 إعلانات الدورة</button>
           <button class="portal-tab" data-sub="chat" onclick="switchClassSub('chat')">💬 التواصل مع المدرب</button>
-          <button class="portal-tab" data-sub="cert" onclick="switchClassSub('cert')">🏆 الشهادة</button>
+          <button class="portal-tab" data-sub="evaluate" onclick="switchClassSub('evaluate')">⭐ تقييم الدورة والمدرب</button>
+          <button class="portal-tab" data-sub="cert" onclick="switchClassSub('cert')">🏆 الشهادة (QR)</button>
         </div>
 
         <div id="classSubContent"></div>
@@ -289,17 +291,35 @@
       if (!certs.length) {
         certEl.innerHTML = `<div class="empty-state">لا توجد شهادات معتمدة بعد. ستظهر هنا فور إتمامك متطلبات الدورة واعتمادها من الإدارة.</div>`;
       } else {
-        certEl.innerHTML = certs.map(ct => `
-          <div class="cert-frame" style="margin-bottom:16px;">
-            <img src="./brisk-logo.png" alt="BRISK" style="height:54px;margin-bottom:8px;" />
+        certEl.innerHTML = certs.map(ct => {
+          const qrUrl = BRISK.getQrUrl("cert", ct.certificate_code, 180);
+          const vUrl = BRISK.getVerifyUrl("cert", ct.certificate_code);
+          return `
+          <div class="cert-frame" style="margin-bottom:18px;">
+            <img src="./brisk-logo.png" alt="BRISK" style="height:58px;margin-bottom:8px;" />
             <h3 style="color:#4C2481;">شهادة إتمام دورة تدريبية معتمدة</h3>
-            <p style="margin:8px 0;">تشهد شركة <strong>BRISK للهندسة والتطوير</strong> بأن المتدرب/ة:</p>
-            <h2 style="color:#4C2481;margin:8px 0;">${BRISK.escapeHtml(ctx.profile.full_name)}</h2>
+            <p style="margin:8px 0;">تشهد <strong>شركة BRISK للتطوير والتدريب</strong> بأن المتدرب/ة:</p>
+            <h2 style="color:#4C2481;margin:8px 0;font-size:24px;">${BRISK.escapeHtml(ctx.profile.full_name)}</h2>
             <p>قد أتم بنجاح متطلبات دورة <strong>${BRISK.escapeHtml(ct.courses?.title || "")}</strong> بواقع (${ct.courses?.hours || 0}) ساعة تدريبية.</p>
-            <div style="margin-top:12px;font-size:13px;color:#555;">رقم الشهادة الموثق: <strong dir="ltr">${BRISK.escapeHtml(ct.certificate_code)}</strong> | تاريخ الإصدار: ${BRISK.formatDate(ct.issued_at || ct.created_at)}</div>
-            <button class="btn btn-gold btn-sm" style="margin-top:12px;" onclick="window.print()">🖨️ طباعة الشهادة</button>
+            <div class="cert-qr-footer">
+              <div style="font-size:13px;color:#444;line-height:1.8;">
+                <div><strong>رمز الشهادة الموثق:</strong> <span dir="ltr">${BRISK.escapeHtml(ct.certificate_code)}</span></div>
+                <div><strong>رقم العضوية:</strong> <span dir="ltr">${BRISK.escapeHtml(ctx.profile.membership_code || "—")}</span></div>
+                <div><strong>تاريخ الإصدار:</strong> ${BRISK.formatDate(ct.issued_at || ct.created_at)}</div>
+                <div style="color:#4C2481;font-weight:800;">BRISK — ابتكر • طوّر • أمّن</div>
+              </div>
+              <div style="text-align:center;">
+                <div class="cert-qr-box"><img src="${BRISK.escapeHtml(qrUrl)}" alt="QR Certificate" /></div>
+                <small style="font-size:11px;color:#555;">امسح للتحقق</small>
+              </div>
+            </div>
+            <div class="no-print" style="margin-top:14px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-gold btn-sm" onclick="window.print()">🖨️ طباعة الشهادة</button>
+              <a href="${BRISK.escapeHtml(vUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🔍 التحقق من الشهادة</a>
+            </div>
           </div>
-        `).join("");
+        `;
+        }).join("");
       }
 
       renderCourses();
@@ -470,7 +490,7 @@
 
     async function refreshClassroomData() {
       const cid = activeCourse.id;
-      const [matRes, compRes, examRes, attRes, assignRes, subRes, annRes, msgRes, certRes, attendanceRes] = await Promise.all([
+      const [matRes, compRes, examRes, attRes, assignRes, subRes, annRes, msgRes, certRes, attendanceRes, evalRes] = await Promise.all([
         window.sb.from("course_materials").select("*").eq("course_id", cid).order("sort_order", { ascending: true }),
         window.sb.from("material_completions").select("material_id").eq("course_id", cid).eq("student_id", ctx.user.id),
         window.sb.from("exams").select("*").eq("course_id", cid).eq("is_published", true).order("created_at", { ascending: false }),
@@ -480,7 +500,8 @@
         window.sb.from("announcements").select("*").eq("course_id", cid).order("created_at", { ascending: false }),
         window.sb.from("messages").select("*").eq("course_id", cid).eq("sender_id", ctx.user.id).order("created_at", { ascending: false }),
         window.sb.from("certificates").select("*").eq("course_id", cid).eq("student_id", ctx.user.id).eq("status", "approved").maybeSingle(),
-        window.sb.from("attendance_records").select("*").eq("course_id", cid).eq("student_id", ctx.user.id).order("session_date", { ascending: false })
+        window.sb.from("attendance_records").select("*").eq("course_id", cid).eq("student_id", ctx.user.id).order("session_date", { ascending: false }),
+        window.sb.from("course_evaluations").select("*").eq("course_id", cid).eq("student_id", ctx.user.id).maybeSingle()
       ]);
 
       activeClassData = {
@@ -493,7 +514,9 @@
         announcements: annRes.data || [],
         messages: msgRes.data || [],
         certificate: certRes.data || null,
-        attendance: attendanceRes.data || []
+        attendance: attendanceRes.data || [],
+        myEvaluation: evalRes.data || null,
+        myEnrollment: myEnrollments.find(e => e.course_id === cid) || null
       };
 
       const pct = activeClassData.materials.length
@@ -587,7 +610,17 @@
             return `<tr><td>واجب</td><td>${BRISK.escapeHtml(as?.title || "")}</td><td>${sb.score !== null ? `<strong>${sb.score} / ${as?.max_score || 100}</strong>` : "قيد التصحيح"}</td><td>${BRISK.formatDate(sb.submitted_at)}</td></tr>`;
           })
         ];
-        box.innerHTML = `<div class="card"><div class="table-wrap"><table class="data-table"><thead><tr><th>النوع</th><th>العنوان</th><th>العلامة</th><th>التاريخ</th></tr></thead><tbody>${rows.length ? rows.join("") : `<tr><td colspan="4" class="empty-state">لا توجد علامات مرصودة حتى الآن.</td></tr>`}</tbody></table></div></div>`;
+        const myEnr = activeClassData.myEnrollment;
+        const trEvalHTML = (myEnr && (myEnr.trainer_evaluation_score !== null && myEnr.trainer_evaluation_score !== undefined || myEnr.trainer_evaluation_notes)) ? `
+          <div class="partner-card" style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <strong>⭐ تقييم المدرب لأدائك في الدورة</strong>
+              ${myEnr.trainer_evaluation_score !== null && myEnr.trainer_evaluation_score !== undefined ? `<span class="badge badge-purple" style="font-size:14px;">التقييم: ${myEnr.trainer_evaluation_score} / 100</span>` : ""}
+            </div>
+            ${myEnr.trainer_evaluation_notes ? `<p class="course-desc" style="margin-top:6px;">${BRISK.escapeHtml(myEnr.trainer_evaluation_notes)}</p>` : ""}
+          </div>
+        ` : "";
+        box.innerHTML = `<div class="card">${trEvalHTML}<div class="table-wrap"><table class="data-table"><thead><tr><th>النوع</th><th>العنوان</th><th>العلامة</th><th>التاريخ</th></tr></thead><tbody>${rows.length ? rows.join("") : `<tr><td colspan="4" class="empty-state">لا توجد علامات مرصودة حتى الآن.</td></tr>`}</tbody></table></div></div>`;
       } else if (sub === "attendance") {
         const recs = activeClassData.attendance || [];
         const total = recs.length;
@@ -655,18 +688,93 @@
           await refreshClassroomData();
           switchClassSub("chat");
         });
+      } else if (sub === "evaluate") {
+        const ev = activeClassData.myEvaluation || {};
+        const cRate = ev.course_rating || 5;
+        const tRate = ev.trainer_rating || 5;
+        box.innerHTML = `
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">⭐ تقييم الدورة التدريبية والمدرب</span>
+              ${ev.id ? '<span class="badge badge-green">تم إرسال تقييمك (يمكنك التحديث)</span>' : '<span class="badge badge-gold">رأيك يهمنا لتطوير الجودة</span>'}
+            </div>
+            <form id="courseEvalForm">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>تقييم محتوى الدورة (من 1 إلى 5)</label>
+                  <select id="evalCourseRating" class="form-control">
+                    <option value="5" ${cRate==5?'selected':''}>⭐⭐⭐⭐⭐ (5 - ممتازة)</option>
+                    <option value="4" ${cRate==4?'selected':''}>⭐⭐⭐⭐ (4 - جيدة جداً)</option>
+                    <option value="3" ${cRate==3?'selected':''}>⭐⭐⭐ (3 - جيدة)</option>
+                    <option value="2" ${cRate==2?'selected':''}>⭐⭐ (2 - مقبولة)</option>
+                    <option value="1" ${cRate==1?'selected':''}>⭐ (1 - تحتاج تطوير)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>تقييم أداء المدرب (${BRISK.escapeHtml(trainerMap[activeCourse.trainer_id] || "المدرب")})</label>
+                  <select id="evalTrainerRating" class="form-control">
+                    <option value="5" ${tRate==5?'selected':''}>⭐⭐⭐⭐⭐ (5 - ممتاز)</option>
+                    <option value="4" ${tRate==4?'selected':''}>⭐⭐⭐⭐ (4 - جيد جداً)</option>
+                    <option value="3" ${tRate==3?'selected':''}>⭐⭐⭐ (3 - جيد)</option>
+                    <option value="2" ${tRate==2?'selected':''}>⭐⭐ (2 - مقبول)</option>
+                    <option value="1" ${tRate==1?'selected':''}>⭐ (1 - يحتاج تطوير)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>ملاحظاتك ومقترحاتك حول الدورة والمدرب</label>
+                <textarea id="evalFeedback" class="form-control" placeholder="اكتب رأيك وملاحظاتك بكل شفافية...">${BRISK.escapeHtml(ev.feedback || "")}</textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">💾 حفظ التقييم</button>
+            </form>
+          </div>`;
+        document.getElementById("courseEvalForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const { error } = await window.sb.from("course_evaluations").upsert({
+            course_id: activeCourse.id,
+            student_id: ctx.user.id,
+            trainer_id: activeCourse.trainer_id || null,
+            course_rating: Number(document.getElementById("evalCourseRating").value),
+            trainer_rating: Number(document.getElementById("evalTrainerRating").value),
+            feedback: document.getElementById("evalFeedback").value.trim()
+          }, { onConflict: "course_id,student_id" });
+          if (error) return BRISK.toast("تعذر حفظ التقييم: " + error.message, "error");
+          BRISK.toast("شكراً لك! تم حفظ تقييمك للدورة والمدرب بنجاح.", "success");
+          await refreshClassroomData();
+          switchClassSub("evaluate");
+        });
       } else if (sub === "cert") {
         const ct = activeClassData.certificate;
-        box.innerHTML = ct ? `
-          <div class="cert-frame">
-            <img src="./brisk-logo.png" alt="BRISK" style="height:56px;margin-bottom:8px;" />
-            <h2 style="color:#4C2481;">شهادة إتمام دورة معتمدة</h2>
-            <p style="margin:8px 0;">تُمنح للمتدرب/ة: <strong>${BRISK.escapeHtml(ctx.profile.full_name)}</strong></p>
-            <p>لإتمامه دورة <strong>${BRISK.escapeHtml(activeCourse.title)}</strong> بنجاح.</p>
-            <p style="margin-top:10px;">رمز التحقق: <strong dir="ltr">${BRISK.escapeHtml(ct.certificate_code)}</strong></p>
-            <button class="btn btn-gold" style="margin-top:14px;" onclick="window.print()">🖨️ طباعة الشهادة</button>
-          </div>
-        ` : `<div class="card"><div class="empty-state">ستتوفر الشهادة هنا بعد استيفاء شروط النجاح واعتمادها من إدارة BRISK.</div></div>`;
+        if (ct) {
+          const qrUrl = BRISK.getQrUrl("cert", ct.certificate_code, 180);
+          const vUrl = BRISK.getVerifyUrl("cert", ct.certificate_code);
+          box.innerHTML = `
+            <div class="cert-frame">
+              <img src="./brisk-logo.png" alt="BRISK" style="height:58px;margin-bottom:8px;" />
+              <h2 style="color:#4C2481;">شهادة إتمام دورة معتمدة</h2>
+              <p style="margin:8px 0;">تُمنح للمتدرب/ة: <strong style="color:#4C2481;font-size:20px;">${BRISK.escapeHtml(ctx.profile.full_name)}</strong></p>
+              <p>لإتمامه متطلبات دورة <strong>${BRISK.escapeHtml(activeCourse.title)}</strong> (${activeCourse.hours || 0} ساعة) بنجاح.</p>
+              <div class="cert-qr-footer">
+                <div style="font-size:13px;color:#444;line-height:1.8;">
+                  <div><strong>رمز التحقق:</strong> <span dir="ltr">${BRISK.escapeHtml(ct.certificate_code)}</span></div>
+                  <div><strong>رقم العضوية:</strong> <span dir="ltr">${BRISK.escapeHtml(ctx.profile.membership_code || "—")}</span></div>
+                  <div><strong>تاريخ الإصدار:</strong> ${BRISK.formatDate(ct.issued_at || ct.created_at)}</div>
+                  <div style="color:#4C2481;font-weight:800;">BRISK — ابتكر • طوّر • أمّن</div>
+                </div>
+                <div style="text-align:center;">
+                  <div class="cert-qr-box"><img src="${BRISK.escapeHtml(qrUrl)}" alt="QR Certificate" /></div>
+                  <small style="font-size:11px;color:#555;">امسح للتحقق</small>
+                </div>
+              </div>
+              <div class="no-print" style="margin-top:14px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-gold" onclick="window.print()">🖨️ طباعة الشهادة</button>
+                <a href="${BRISK.escapeHtml(vUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">🔍 التحقق من الشهادة</a>
+              </div>
+            </div>
+          `;
+        } else {
+          box.innerHTML = `<div class="card"><div class="empty-state">ستتوفر الشهادة مع رمز QR الموثّق هنا بعد استيفاء شروط النجاح واعتمادها من إدارة BRISK.</div></div>`;
+        }
       }
     }
 
@@ -822,6 +930,7 @@
       ctx = await BRISK.initPortal(["student"], "بوابة الطالب");
       if (!ctx) return;
       document.getElementById("stuWelcome").textContent = `أهلاً بك، ${ctx.profile.full_name || "طالبنا العزيز"} 👋`;
+      document.getElementById("stuSubtitle").innerHTML = `رقم عضويتك: <strong dir="ltr" style="color:#FDE6A8;">${BRISK.escapeHtml(ctx.profile.membership_code || "—")}</strong> — تابع دوراتك التدريبية، محاضراتك، واجباتك، وشهاداتك المعتمدة.`;
       document.getElementById("portalMainContent").style.display = "block";
       await loadAllStudentData();
     })();
