@@ -2,10 +2,468 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="refresh" content="0; url=./login.html" />
-  <title>منصة BRISK 1.0</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة BRISK 1.0 | الموقع الرسمي</title>
+  <link rel="icon" href="./brisk-logo.png" type="image/png" />
+  <link rel="stylesheet" href="./portal-styles.css" />
+  <style>
+    .public-hero {
+      background: linear-gradient(135deg, #4C2481 0%, #3A1B66 70%, #6130A3 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 36px 28px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .public-hero::after {
+      content: "";
+      position: absolute;
+      left: -50px;
+      bottom: -50px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: rgba(230, 176, 54, 0.18);
+      pointer-events: none;
+    }
+    .hero-brand-logo {
+      height: 78px;
+      background: #fff;
+      padding: 8px 16px;
+      border-radius: 16px;
+      object-fit: contain;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+    }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .section-anchor { scroll-margin-top: 84px; }
+    .cms-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
+    .cms-gallery figure { margin: 0; border: 1px solid var(--border); border-radius: 12px; padding: 8px; background: var(--surface-alt); }
+    .cms-gallery img { width: 100%; max-height: 240px; object-fit: cover; border-radius: 8px; display: block; }
+    .public-footer {
+      margin-top: 40px;
+      padding: 22px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+  </style>
 </head>
 <body>
-  <script>window.location.replace("./login.html");</script>
+  <header class="brisk-header">
+    <div class="header-right">
+      <button class="hamburger-btn" onclick="openPubDrawer()" title="القائمة">☰</button>
+      <div class="brand-wrap" onclick="selectSection('all')">
+        <img src="./brisk-logo.png" alt="BRISK" />
+        <div>
+          <div class="brand-title">BRISK 1.0</div>
+          <div id="pubBrandSub" class="brand-sub">المنصة التدريبية والإدارية</div>
+        </div>
+      </div>
+    </div>
+    <div class="header-left">
+      <button id="langToggleBtn" class="icon-btn" onclick="toggleLang()" title="تبديل اللغة" style="width:auto;padding:0 12px;font-size:13px;font-weight:800;">EN</button>
+      <button id="pubThemeBtn" class="icon-btn" onclick="togglePubTheme()" title="الوضع الليلي / النهاري">🌙</button>
+      <div id="authActionArea" style="display:flex;gap:8px;align-items:center;">
+        <a href="./login.html" class="btn btn-primary btn-sm">تسجيل الدخول</a>
+        <a href="./signup.html" class="btn btn-gold btn-sm">حساب جديد</a>
+      </div>
+    </div>
+  </header>
+
+  <div id="pubDrawerBackdrop" class="drawer-backdrop" onclick="closePubDrawer()"></div>
+  <aside id="pubDrawer" class="brisk-drawer">
+    <div class="drawer-head">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img src="./brisk-logo.png" alt="BRISK" />
+        <div style="font-weight:800;">BRISK 1.0</div>
+      </div>
+      <button class="drawer-close" onclick="closePubDrawer()">✕</button>
+    </div>
+    <nav id="pubDrawerNav" class="drawer-nav"></nav>
+  </aside>
+
+  <main class="portal-container">
+    <section class="public-hero">
+      <div style="max-width:720px;position:relative;z-index:1;">
+        <h1 id="heroTitle" style="font-size:28px;font-weight:900;margin-bottom:8px;">منصة BRISK 1.0</h1>
+        <p id="heroSub" style="font-size:15.5px;opacity:0.93;">البوابة الموحدة للدورات التدريبية، إدارة البرامج، والمحتوى التعريفي المحدّث مباشرة من لوحة الإدارة.</p>
+        <div class="hero-actions">
+          <a href="#coursesSection" id="heroCoursesBtn" class="btn btn-gold">🎓 استعراض الدورات المتاحة</a>
+          <a href="./login.html" id="heroLoginBtn" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.45);">🔐 الدخول إلى بوابتك</a>
+        </div>
+      </div>
+      <img src="./brisk-logo.png" alt="BRISK" class="hero-brand-logo" />
+    </section>
+
+    <div id="cmsSectionTabs" class="filter-bar"></div>
+
+    <section id="cmsDynamicContainer" class="section-anchor">
+      <div class="card"><div class="empty-state">جاري تحميل المحتوى من قاعدة البيانات...</div></div>
+    </section>
+
+    <section id="coursesSection" class="section-anchor" style="margin-top:26px;">
+      <div class="card">
+        <div class="card-header">
+          <span id="coursesHeading" class="card-title">🎓 الدورات التدريبية المتاحة</span>
+          <a href="./login.html" id="coursesEnrollLink" class="btn btn-primary btn-sm">سجّل الآن عبر بوابتك</a>
+        </div>
+        <div id="publicCoursesGrid" class="grid-3">
+          <div class="empty-state" style="grid-column:1/-1;">جاري تحميل الدورات...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="public-footer">
+    <div id="footerText">© 2026 منصة BRISK 1.0 — جميع الحقوق محفوظة</div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
+  <script>
+    const CMS_BUCKET = "cms-media";
+    const DEFAULT_PAGES = [
+      { slug: "about", title_ar: "من نحن", title_en: "About Us", icon: "🏢", sort_order: 1 },
+      { slug: "mission", title_ar: "رسالتنا", title_en: "Our Mission", icon: "🎯", sort_order: 2 },
+      { slug: "vision", title_ar: "رؤيتنا", title_en: "Our Vision", icon: "👁️", sort_order: 3 },
+      { slug: "goals", title_ar: "أهدافنا", title_en: "Our Goals", icon: "📌", sort_order: 4 },
+      { slug: "achievements", title_ar: "إنجازاتنا", title_en: "Our Achievements", icon: "🏆", sort_order: 5 },
+      { slug: "partnerships", title_ar: "التعاون والشراكات", title_en: "Partnerships", icon: "🤝", sort_order: 6 },
+      { slug: "why-brisk", title_ar: "لماذا BRISK؟", title_en: "Why BRISK?", icon: "⭐", sort_order: 7 },
+      { slug: "domains", title_ar: "مجالات عملنا", title_en: "Our Domains", icon: "💻", sort_order: 8 },
+      { slug: "services", title_ar: "خدماتنا", title_en: "Our Services", icon: "🛠️", sort_order: 9 },
+      { slug: "team", title_ar: "فريق العمل", title_en: "Our Team", icon: "👥", sort_order: 10 },
+      { slug: "contact", title_ar: "تواصل معنا", title_en: "Contact Us", icon: "📞", sort_order: 11 }
+    ];
+
+    const I18N = {
+      ar: {
+        brandSub: "المنصة التدريبية والإدارية",
+        heroTitle: "منصة BRISK 1.0",
+        heroSub: "البوابة الموحدة للدورات التدريبية، إدارة البرامج، والمحتوى التعريفي المحدّث مباشرة من لوحة الإدارة.",
+        heroCourses: "🎓 استعراض الدورات المتاحة",
+        heroLogin: "🔐 الدخول إلى بوابتك",
+        login: "تسجيل الدخول",
+        signup: "حساب جديد",
+        myPortal: "🚀 دخول إلى بوابتك",
+        allSections: "🏠 عرض جميع الأقسام",
+        coursesNav: "🎓 الدورات التدريبية",
+        coursesHeading: "🎓 الدورات التدريبية المتاحة",
+        coursesEnroll: "سجّل الآن عبر بوابتك",
+        free: "مجانية",
+        hours: "ساعة",
+        seats: "مقعد",
+        enrollBtn: "التسجيل في الدورة",
+        noCms: "لم يتم نشر محتوى لهذا القسم على الموقع الرئيسي بعد. يمكن للمدير إضافته ونشره مباشرة من لوحة التحكم (CMS).",
+        noCourses: "لا توجد دورات منشورة حالياً.",
+        openLink: "فتح الرابط",
+        partnerActive: "شراكة نشطة",
+        partnerEnded: "شراكة منتهية",
+        partnerPending: "قيد التفعيل",
+        footer: "© 2026 منصة BRISK 1.0 — جميع الحقوق محفوظة"
+      },
+      en: {
+        brandSub: "Training & Management Platform",
+        heroTitle: "BRISK 1.0 Platform",
+        heroSub: "Unified portal for training programs, workflows, and dynamic corporate content managed directly via CMS.",
+        heroCourses: "🎓 Browse Courses",
+        heroLogin: "🔐 Go to Portal",
+        login: "Sign In",
+        signup: "Sign Up",
+        myPortal: "🚀 Open My Portal",
+        allSections: "🏠 All Sections",
+        coursesNav: "🎓 Training Courses",
+        coursesHeading: "🎓 Available Training Courses",
+        coursesEnroll: "Enroll via Portal",
+        free: "Free",
+        hours: "hrs",
+        seats: "seats",
+        enrollBtn: "Enroll Now",
+        noCms: "No published content is available for this section on the main website yet. Administrators can publish it anytime via the CMS.",
+        noCourses: "No published courses available at the moment.",
+        openLink: "Open Link",
+        partnerActive: "Active Partnership",
+        partnerEnded: "Completed",
+        partnerPending: "In Progress",
+        footer: "© 2026 BRISK 1.0 Platform — All Rights Reserved"
+      }
+    };
+
+    let lang = localStorage.getItem("brisk_lang") || "ar";
+    let isLoggedIn = false;
+    let pages = DEFAULT_PAGES;
+    let publishedBlocks = [];
+    let publishedCourses = [];
+    let activeSlug = "all";
+
+    function esc(s) {
+      if (s === null || s === undefined) return "";
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+    }
+
+    function fmtDate(d) {
+      if (!d) return "—";
+      try {
+        return new Date(d).toLocaleDateString(lang === "en" ? "en-US" : "ar-EG", { year: "numeric", month: "short", day: "numeric" });
+      } catch { return d; }
+    }
+
+    function getPublicImg(pathOrUrl) {
+      if (!pathOrUrl) return null;
+      if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
+      const { data } = window.sb.storage.from(CMS_BUCKET).getPublicUrl(pathOrUrl);
+      return data?.publicUrl || null;
+    }
+
+    function applyPubTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("brisk_theme", theme);
+      document.getElementById("pubThemeBtn").textContent = theme === "dark" ? "☀️" : "🌙";
+    }
+
+    function togglePubTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") || "light";
+      applyPubTheme(cur === "dark" ? "light" : "dark");
+    }
+
+    function applyLang() {
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
+      localStorage.setItem("brisk_lang", lang);
+      document.getElementById("langToggleBtn").textContent = lang === "en" ? "عربي" : "EN";
+      document.getElementById("pubBrandSub").textContent = t.brandSub;
+      document.getElementById("heroTitle").textContent = t.heroTitle;
+      document.getElementById("heroSub").textContent = t.heroSub;
+      document.getElementById("heroCoursesBtn").textContent = t.heroCourses;
+      document.getElementById("heroLoginBtn").textContent = isLoggedIn ? t.myPortal : t.heroLogin;
+      document.getElementById("heroLoginBtn").href = isLoggedIn ? "./dashboard.html" : "./login.html";
+      document.getElementById("coursesHeading").textContent = t.coursesHeading;
+      document.getElementById("coursesEnrollLink").textContent = isLoggedIn ? t.myPortal : t.coursesEnroll;
+      document.getElementById("coursesEnrollLink").href = isLoggedIn ? "./dashboard.html" : "./login.html";
+      document.getElementById("footerText").textContent = t.footer;
+
+      const authArea = document.getElementById("authActionArea");
+      if (isLoggedIn) {
+        authArea.innerHTML = `<a href="./dashboard.html" class="btn btn-primary btn-sm">${esc(t.myPortal)}</a>`;
+      } else {
+        authArea.innerHTML = `
+          <a href="./login.html" class="btn btn-primary btn-sm">${esc(t.login)}</a>
+          <a href="./signup.html" class="btn btn-gold btn-sm">${esc(t.signup)}</a>
+        `;
+      }
+      renderNavAndTabs();
+      renderCmsContent();
+      renderCourses();
+    }
+
+    function toggleLang() {
+      lang = lang === "ar" ? "en" : "ar";
+      applyLang();
+    }
+
+    function openPubDrawer() {
+      document.getElementById("pubDrawer").classList.add("open");
+      document.getElementById("pubDrawerBackdrop").classList.add("open");
+    }
+    function closePubDrawer() {
+      document.getElementById("pubDrawer").classList.remove("open");
+      document.getElementById("pubDrawerBackdrop").classList.remove("open");
+    }
+
+    function selectSection(slug) {
+      activeSlug = slug;
+      closePubDrawer();
+      renderNavAndTabs();
+      renderCmsContent();
+      document.getElementById("cmsDynamicContainer").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function pageTitle(p) {
+      return lang === "en" ? (p.title_en || p.title_ar || p.slug) : (p.title_ar || p.title_en || p.slug);
+    }
+
+    function renderNavAndTabs() {
+      const t = I18N[lang];
+      document.getElementById("pubDrawerNav").innerHTML = `
+        <button class="drawer-item ${activeSlug === 'all' ? 'active' : ''}" onclick="selectSection('all')">${esc(t.allSections)}</button>
+        <div class="drawer-divider"></div>
+        ${pages.map(p => `
+          <button class="drawer-item ${activeSlug === p.slug ? 'active' : ''}" onclick="selectSection('${esc(p.slug)}')">
+            ${esc(p.icon || "📄")} ${esc(pageTitle(p))}
+          </button>
+        `).join("")}
+        <div class="drawer-divider"></div>
+        <button class="drawer-item" onclick="closePubDrawer();document.getElementById('coursesSection').scrollIntoView({behavior:'smooth'});">${esc(t.coursesNav)}</button>
+        <a class="drawer-item" href="${isLoggedIn ? './dashboard.html' : './login.html'}">${esc(isLoggedIn ? t.myPortal : t.login)}</a>
+      `;
+
+      document.getElementById("cmsSectionTabs").innerHTML = `
+        <button class="filter-pill ${activeSlug === 'all' ? 'active' : ''}" onclick="selectSection('all')">${esc(t.allSections)}</button>
+        ${pages.map(p => `
+          <button class="filter-pill ${activeSlug === p.slug ? 'active' : ''}" onclick="selectSection('${esc(p.slug)}')">
+            ${esc(p.icon || "📄")} ${esc(pageTitle(p))}
+          </button>
+        `).join("")}
+      `;
+    }
+
+    function renderMedia(mediaItems, pos) {
+      if (!Array.isArray(mediaItems) || !mediaItems.length || pos === "none") return "";
+      const items = mediaItems.map(m => {
+        const src = getPublicImg(m.path || m.url);
+        if (!src) return "";
+        return `
+          <figure>
+            <img src="${esc(src)}" alt="${esc(m.caption || "BRISK")}" />
+            ${m.caption ? `<div class="course-desc" style="margin-top:6px;font-size:12px;">${esc(m.caption)}</div>` : ""}
+          </figure>
+        `;
+      }).filter(Boolean).join("");
+      return items ? `<div class="cms-gallery">${items}</div>` : "";
+    }
+
+    function renderBlockArticle(b) {
+      const t = I18N[lang];
+      const title = lang === "en" ? (b.title_en || b.title) : b.title;
+      const subtitle = lang === "en" ? (b.subtitle_en || b.subtitle) : b.subtitle;
+      const body = lang === "en" ? (b.body_en || b.body) : b.body;
+      const paragraphs = Array.isArray(b.paragraphs) ? b.paragraphs.filter(Boolean) : [];
+      const subheadings = Array.isArray(b.subheadings) ? b.subheadings.filter(Boolean) : [];
+      const bullets = Array.isArray(b.bullet_items) ? b.bullet_items.filter(Boolean) : [];
+      const links = Array.isArray(b.external_links) ? b.external_links.filter(l => l && (l.url || l.href)) : [];
+      const pos = b.image_position || "top";
+      const mediaHTML = renderMedia(b.media_items, pos);
+
+      const pStatusMap = { active: t.partnerActive, ended: t.partnerEnded, pending: t.partnerPending };
+      const pStatusLabel = pStatusMap[b.partner_status] || b.partner_status;
+
+      const badges = [
+        b.category ? `<span class="badge badge-purple">${esc(b.category)}</span>` : "",
+        b.partner_type && b.page_slug === "partnerships" ? `<span class="badge badge-gold">${esc(b.partner_type)}</span>` : "",
+        b.partner_status && b.page_slug === "partnerships" ? `<span class="badge badge-green">${esc(pStatusLabel)}</span>` : "",
+        b.event_date ? `<span class="badge badge-gray">${esc(fmtDate(b.event_date))}</span>` : "",
+        b.job_title ? `<span class="badge badge-blue">${esc(b.job_title)}${b.department ? " — " + esc(b.department) : ""}</span>` : ""
+      ].filter(Boolean).join(" ");
+
+      const textHTML = `
+        ${subtitle ? `<div style="font-weight:700;color:var(--purple);margin-bottom:8px;">${esc(subtitle)}</div>` : ""}
+        ${body ? `<p style="line-height:1.85;margin-bottom:10px;">${esc(body)}</p>` : ""}
+        ${b.bio ? `<p style="line-height:1.85;margin-bottom:10px;">${esc(b.bio)}</p>` : ""}
+        ${b.extra_description ? `<p class="course-desc" style="margin-bottom:10px;">${esc(b.extra_description)}</p>` : ""}
+        ${paragraphs.map(p => `<p style="line-height:1.85;margin-bottom:10px;">${esc(typeof p === "string" ? p : (p.text || ""))}</p>`).join("")}
+        ${subheadings.map(sh => `<h4 style="color:var(--purple);margin:12px 0 6px;">${esc(typeof sh === "string" ? sh : (sh.title || ""))}</h4>`).join("")}
+        ${bullets.length ? `<ul style="padding-inline-start:20px;margin:10px 0;line-height:1.8;">${bullets.map(it => `<li>${esc(typeof it === "string" ? it : (it.text || ""))}</li>`).join("")}</ul>` : ""}
+        ${links.length ? `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+            ${links.map(l => `<a href="${esc(l.url || l.href)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">${esc(l.label || l.title || t.openLink)} ↗</a>`).join("")}
+          </div>
+        ` : ""}
+      `;
+
+      return `
+        <article class="partner-card" style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+            <h3 style="color:var(--purple);margin:0;">${esc(title)}</h3>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">${badges}</div>
+          </div>
+          ${pos === "bottom" ? textHTML + mediaHTML : mediaHTML + textHTML}
+        </article>
+      `;
+    }
+
+    function renderCmsContent() {
+      const container = document.getElementById("cmsDynamicContainer");
+      const t = I18N[lang];
+      const targetPages = activeSlug === "all" ? pages : pages.filter(p => p.slug === activeSlug);
+
+      const cardsHTML = targetPages.map(p => {
+        const blocks = publishedBlocks.filter(b => b.page_slug === p.slug);
+        if (activeSlug === "all" && !blocks.length) return "";
+        return `
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">${esc(p.icon || "📄")} ${esc(pageTitle(p))}</span>
+            </div>
+            ${blocks.length ? blocks.map(renderBlockArticle).join("") : `<div class="empty-state">${esc(t.noCms)}</div>`}
+          </div>
+        `;
+      }).filter(Boolean).join("");
+
+      container.innerHTML = cardsHTML || `<div class="card"><div class="empty-state">${esc(t.noCms)}</div></div>`;
+    }
+
+    function renderCourses() {
+      const grid = document.getElementById("publicCoursesGrid");
+      const t = I18N[lang];
+      if (!publishedCourses.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">${esc(t.noCourses)}</div>`;
+        return;
+      }
+      grid.innerHTML = publishedCourses.map(c => {
+        const isLogo = !c.image_url || c.image_url.includes("brisk-logo");
+        return `
+          <div class="course-card">
+            <div class="course-cover">
+              <img src="${esc(c.image_url || "./brisk-logo.png")}" class="${isLogo ? "logo-fallback" : ""}" alt="${esc(c.title)}" />
+              <span class="course-price-badge ${c.is_paid ? "" : "free"}">${c.is_paid ? `${c.price} ${c.currency || "USD"}` : t.free}</span>
+            </div>
+            <div class="course-body">
+              <div class="course-title">${esc(c.title)}</div>
+              <div class="course-desc">${esc(c.description || "")}</div>
+              <div class="course-meta">
+                <span>⏱️ ${c.hours || 0} ${esc(t.hours)}</span>
+                ${c.max_seats ? `<span>🪑 ${c.max_seats} ${esc(t.seats)}</span>` : ""}
+              </div>
+              <div class="course-meta">
+                <span>📅 ${fmtDate(c.start_date)} — ${fmtDate(c.end_date)}</span>
+              </div>
+            </div>
+            <div class="course-footer">
+              <a href="${isLoggedIn ? "./dashboard.html" : "./login.html"}" class="btn btn-primary btn-sm" style="width:100%;">${esc(t.enrollBtn)}</a>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    (async () => {
+      applyPubTheme(localStorage.getItem("brisk_theme") || "light");
+      try {
+        const { data: { session } } = await window.sb.auth.getSession();
+        isLoggedIn = !!session;
+      } catch (_) {}
+
+      try {
+        const [pRes, bRes, cRes] = await Promise.all([
+          window.sb.from("cms_pages").select("*").order("sort_order", { ascending: true }),
+          window.sb.from("cms_blocks")
+            .select("*")
+            .eq("publish_status", "published")
+            .contains("display_targets", ["website"])
+            .order("sort_order", { ascending: true })
+            .order("created_at", { ascending: true }),
+          window.sb.from("courses").select("*").eq("status", "published").order("created_at", { ascending: false })
+        ]);
+
+        if (!pRes.error && Array.isArray(pRes.data) && pRes.data.length) {
+          const iconMap = Object.fromEntries(DEFAULT_PAGES.map(p => [p.slug, p.icon]));
+          pages = pRes.data.map(p => ({ ...p, icon: iconMap[p.slug] || "📄" }));
+        }
+        publishedBlocks = bRes.data || [];
+        publishedCourses = cRes.data || [];
+      } catch (_) {}
+
+      applyLang();
+    })();
+  </script>
 </body>
 </html>

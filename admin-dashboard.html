@@ -12,7 +12,7 @@
     <div class="welcome-banner">
       <div>
         <h1 id="admWelcome">مركز التحكم الكامل — إدارة منصة BRISK 1.0</h1>
-        <p>إدارة الحسابات والصلاحيات، الدورات، المدربين، الإيصالات، مهام الموظفين، الاجتماعات، الشهادات، وسجل التدقيق.</p>
+        <p>إدارة الحسابات والصلاحيات، الدورات، المدربين، الإيصالات، مهام الموظفين، الاجتماعات، الشهادات، الـ CMS، وسجل التدقيق.</p>
       </div>
     </div>
 
@@ -54,9 +54,13 @@
 
     <!-- COURSES & TRAINER ASSIGNMENT -->
     <section id="tab-courses" class="tab-section">
-      <div class="card">
-        <div class="card-header"><span class="card-title">إنشاء دورة تدريبية جديدة وتعيين مدربها</span></div>
+      <div id="courseEditorCard" class="card">
+        <div class="card-header">
+          <span id="courseFormHeading" class="card-title">إنشاء دورة تدريبية جديدة وتعيين مدربها</span>
+          <button type="button" id="cancelCourseEditBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="cancelCourseEdit()">إلغاء التعديل</button>
+        </div>
         <form id="createCourseForm">
+          <input type="hidden" id="cEditId" value="" />
           <div class="form-row">
             <div class="form-group"><label>اسم الدورة</label><input id="cTitle" class="form-control" required /></div>
             <div class="form-group"><label>المدرب المسؤول</label><select id="cTrainer" class="form-control"></select></div>
@@ -74,14 +78,21 @@
               </select>
             </div>
             <div class="form-group" id="cPriceWrap" style="display:none;"><label>الرسوم ($)</label><input id="cPrice" type="number" step="0.5" class="form-control" value="25" /></div>
+            <div class="form-group">
+              <label>حالة النشر</label>
+              <select id="cStatus" class="form-control">
+                <option value="published">منشورة</option>
+                <option value="draft">مسودة (مخفية)</option>
+              </select>
+            </div>
           </div>
           <div class="form-group"><label>وصف الدورة</label><textarea id="cDesc" class="form-control"></textarea></div>
           <div class="form-group"><label>تعليمات الدفع (للدورات المدفوعة)</label><textarea id="cPayInst" class="form-control" placeholder="أرقام المحافظ أو طرق التحويل المعتمدة..."></textarea></div>
-          <button type="submit" class="btn btn-primary">➕ إنشاء الدورة</button>
+          <button type="submit" id="saveCourseBtn" class="btn btn-primary">➕ إنشاء الدورة</button>
         </form>
       </div>
       <div class="card">
-        <div class="card-header"><span class="card-title">جميع الدورات وتعيين / استبدال المدربين</span></div>
+        <div class="card-header"><span class="card-title">جميع الدورات وتعديلها وتعيين / استبدال المدربين</span></div>
         <div id="adminCoursesTable"></div>
       </div>
     </section>
@@ -131,22 +142,35 @@
         <form id="createMeetingForm">
           <div class="form-row">
             <div class="form-group"><label>عنوان الاجتماع</label><input id="mTitle" class="form-control" required /></div>
+            <div class="form-group"><label>الجهة المنظمة</label><input id="mOrg" class="form-control" value="الإدارة العامة" /></div>
             <div class="form-group"><label>التاريخ</label><input id="mDate" type="date" class="form-control" required /></div>
             <div class="form-group"><label>الوقت</label><input id="mTime" class="form-control" required placeholder="07:00 مساءً" /></div>
             <div class="form-group"><label>المكان أو رابط الاجتماع</label><input id="mLoc" class="form-control" required placeholder="https://meet.google.com/..." /></div>
+            <div class="form-group"><label>ملف مرفق / جدول أعمال (اختياري)</label><input id="mFile" type="file" class="form-control" accept=".pdf,.doc,.docx,.ppt,.pptx,.xlsx,.png,.jpg" /></div>
           </div>
           <div class="form-group"><label>موضوع الاجتماع</label><textarea id="mTopic" class="form-control"></textarea></div>
-          <button type="submit" class="btn btn-primary">📅 جدولة الاجتماع ودعوة جميع الموظفين</button>
+          <div class="form-group">
+            <label style="display:flex;justify-content:space-between;align-items:center;">
+              <span>الموظفون المدعوون للاجتماع</span>
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleAllMeetingEmps()">تحديد / إلغاء الكل</button>
+            </label>
+            <div id="meetingEmpChecks" style="display:flex;gap:12px;flex-wrap:wrap;padding:8px 0;"></div>
+          </div>
+          <button type="submit" id="createMeetBtn" class="btn btn-primary">📅 جدولة الاجتماع وإرسال الدعوات</button>
         </form>
       </div>
       <div class="card">
-        <div class="card-header"><span class="card-title">الاجتماعات والمحاضر والقرارات</span></div>
+        <div class="card-header"><span class="card-title">الاجتماعات والمحاضر والقرارات والمرفقات</span></div>
         <div id="adminMeetingsList"></div>
       </div>
     </section>
 
     <!-- REPORTS & EVALUATIONS -->
     <section id="tab-reports" class="tab-section">
+      <div class="card">
+        <div class="card-header"><span class="card-title">🎓 تقارير أداء الدورات والمدربين</span></div>
+        <div id="adminTrainersPerfTable"></div>
+      </div>
       <div class="card">
         <div class="card-header"><span class="card-title">إضافة تقييم أداء لموظف</span></div>
         <form id="createEvalForm">
@@ -163,7 +187,7 @@
         </form>
       </div>
       <div class="card">
-        <div class="card-header"><span class="card-title">تقارير الموظفين الدورية</span></div>
+        <div class="card-header"><span class="card-title">تقارير الموظفين الدورية ومرفقاتها</span></div>
         <div id="adminReportsList"></div>
       </div>
     </section>
@@ -227,11 +251,11 @@
               <select id="cmsPageSlug" class="form-control" onchange="onCmsPageSelectChange()"></select>
             </div>
             <div class="form-group">
-              <label>عنوان المحتوى *</label>
+              <label id="lblCmsTitle">عنوان المحتوى *</label>
               <input id="cmsTitle" class="form-control" required placeholder="مثال: من نحن — BRISK" />
             </div>
             <div class="form-group">
-              <label>عنوان فرعي (اختياري)</label>
+              <label id="lblCmsSubtitle">عنوان فرعي (اختياري)</label>
               <input id="cmsSubtitle" class="form-control" placeholder="عنوان فرعي مختصر..." />
             </div>
             <div class="form-group">
@@ -259,33 +283,60 @@
             </div>
           </div>
 
+          <!-- Context-aware specialized fields for Achievements / Partnerships / Team -->
           <div class="form-row">
-            <div class="form-group">
-              <label>التصنيف / النوع (اختياري)</label>
-              <input id="cmsCategory" class="form-control" placeholder="تنفيذ دورة تدريبية / إطلاق مشروع / اتفاقية..." />
+            <div class="form-group" id="wrapCmsCategory">
+              <label id="lblCmsCategory">التصنيف / النوع (اختياري)</label>
+              <input id="cmsCategory" list="achCategoriesList" class="form-control" placeholder="تنفيذ دورة تدريبية / إطلاق مشروع / اتفاقية..." />
+              <datalist id="achCategoriesList">
+                <option value="تنفيذ دورة تدريبية"></option>
+                <option value="إطلاق مشروع تقني"></option>
+                <option value="توقيع اتفاقية تعاون"></option>
+                <option value="تنظيم ورشة عمل"></option>
+                <option value="تخريج متدربين"></option>
+                <option value="إطلاق مبادرة مجتمعية"></option>
+              </datalist>
             </div>
-            <div class="form-group">
-              <label>التاريخ (اختياري)</label>
+            <div class="form-group" id="wrapCmsDate">
+              <label id="lblCmsDate">التاريخ (اختياري)</label>
               <input id="cmsEventDate" type="date" class="form-control" />
             </div>
-            <div class="form-group">
-              <label>نوع الشراكة / القسم</label>
+            <div class="form-group" id="wrapCmsPartnerDept">
+              <label id="lblCmsPartnerDept">نوع الشراكة / القسم</label>
               <input id="cmsPartnerOrDept" class="form-control" placeholder="نوع الشراكة أو قسم عضو الفريق..." />
             </div>
-            <div class="form-group">
+            <div class="form-group" id="wrapCmsPartnerStatus" style="display:none;">
+              <label>حالة الشراكة</label>
+              <select id="cmsPartnerStatus" class="form-control">
+                <option value="active">نشطة</option>
+                <option value="pending">قيد التفعيل</option>
+                <option value="ended">منتهية</option>
+              </select>
+            </div>
+            <div class="form-group" id="wrapCmsJobTitle">
               <label>المسمى الوظيفي (لفريق العمل)</label>
               <input id="cmsJobTitle" class="form-control" placeholder="المسمى الوظيفي..." />
             </div>
           </div>
 
           <div class="form-group">
-            <label>نص المحتوى الرئيسي</label>
+            <label id="lblCmsBody">نص المحتوى الرئيسي (بالعربية)</label>
             <textarea id="cmsBody" class="form-control" rows="3"></textarea>
           </div>
           <div class="form-group">
-            <label>وصف إضافي / نبذة</label>
+            <label id="lblCmsExtraDesc">وصف إضافي / نبذة تعريفية</label>
             <textarea id="cmsExtraDesc" class="form-control" rows="2"></textarea>
           </div>
+
+          <!-- Optional English Bilingual Fields -->
+          <details class="card" style="margin:12px 0;background:var(--surface-alt);padding:14px;">
+            <summary style="cursor:pointer;font-weight:800;color:var(--purple);">🌍 المحتوى باللغة الإنجليزية (اختياري — English Translation)</summary>
+            <div class="form-row" style="margin-top:12px;">
+              <div class="form-group"><label>English Title</label><input id="cmsTitleEn" class="form-control" dir="ltr" placeholder="About BRISK..." /></div>
+              <div class="form-group"><label>English Subtitle</label><input id="cmsSubtitleEn" class="form-control" dir="ltr" placeholder="Optional subtitle..." /></div>
+            </div>
+            <div class="form-group"><label>English Main Text</label><textarea id="cmsBodyEn" class="form-control" dir="ltr" rows="3" placeholder="Write the English version here..."></textarea></div>
+          </details>
 
           <div class="form-row">
             <div class="form-group">
@@ -301,7 +352,7 @@
               <textarea id="cmsBullets" class="form-control" rows="3" placeholder="نقطة أولى&#10;نقطة ثانية"></textarea>
             </div>
             <div class="form-group">
-              <label>روابط خارجية (صيغة: الاسم | الرابط في كل سطر)</label>
+              <label>روابط خارجية / تواصل (صيغة: الاسم | الرابط في كل سطر)</label>
               <textarea id="cmsLinks" class="form-control" rows="3" placeholder="الموقع الرسمي | https://example.com"></textarea>
             </div>
           </div>
@@ -392,7 +443,7 @@
     let cmsPages = [];
     let cmsBlocks = [];
     let activeCmsPageSlug = "about";
-    let cmsDraftMedia = []; // { path, url, caption, file?, previewUrl? }
+    let cmsDraftMedia = [];
 
     function switchTab(tab) {
       document.querySelectorAll(".portal-tabs .portal-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
@@ -430,20 +481,25 @@
       const trainers = profiles.filter(p => p.role === "trainer");
       const employees = profiles.filter(p => p.role === "employee");
 
-      // Populate dropdowns
       document.getElementById("cTrainer").innerHTML = `<option value="">بدون مدرب حالياً</option>` + trainers.map(t => `<option value="${t.id}">${BRISK.escapeHtml(t.full_name || t.email)}</option>`).join("");
       const empOpts = employees.map(e => `<option value="${e.id}">${BRISK.escapeHtml(e.full_name || e.email)} (${BRISK.escapeHtml(e.department || 'موظف')})</option>`).join("");
       document.getElementById("tAssignee").innerHTML = empOpts || `<option value="">لا يوجد موظفون</option>`;
       document.getElementById("evEmp").innerHTML = empOpts || `<option value="">لا يوجد موظفون</option>`;
 
-      // KPIs
+      // Specific employee checkboxes for meetings
+      document.getElementById("meetingEmpChecks").innerHTML = employees.length ? employees.map(e => `
+        <label style="display:flex;align-items:center;gap:6px;background:var(--surface-alt);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px;">
+          <input type="checkbox" class="meet-emp-cb" value="${e.id}" checked />
+          <span>${BRISK.escapeHtml(e.full_name || e.email)}</span>
+        </label>
+      `).join("") : `<span class="course-desc">لا يوجد موظفون مسجلون حالياً.</span>`;
+
       document.getElementById("kUsers").textContent = profiles.length;
       document.getElementById("kPendEnr").textContent = enrollments.filter(e => e.status === "pending").length;
       document.getElementById("kCourses").textContent = courses.length;
       document.getElementById("kPendTasks").textContent = tasks.filter(t => t.status === "pending_review").length;
       document.getElementById("kPendCerts").textContent = certs.filter(c => c.status === "pending_admin").length;
 
-      // Department Performance
       const depts = {};
       tasks.forEach(t => {
         const d = t.department || pMap[t.assigned_to]?.department || "عام";
@@ -457,12 +513,15 @@
         return `<div class="list-item"><strong>${BRISK.escapeHtml(d)}</strong><span>${st.done} / ${st.total} مهمة مكتملة (${pct}%)</span></div>`;
       }).join("") : `<div class="empty-state">لا توجد مهام موزعة على الأقسام بعد.</div>`;
 
-      // Users Table
+      // Users table with is_active toggle
       document.getElementById("adminUsersTable").innerHTML = `
         <div class="table-wrap"><table class="data-table">
-          <thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>القسم</th><th>المسمى</th><th>حفظ</th></tr></thead>
+          <thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>القسم</th><th>المسمى</th><th>الحالة</th><th>إجراء</th></tr></thead>
           <tbody>
-            ${profiles.map(p => `
+            ${profiles.map(p => {
+              const active = p.is_active !== false;
+              const isSelf = p.id === ctx.user.id;
+              return `
               <tr>
                 <td><strong>${BRISK.escapeHtml(p.full_name || "—")}</strong></td>
                 <td dir="ltr">${BRISK.escapeHtml(p.email || "—")}</td>
@@ -476,22 +535,30 @@
                 </td>
                 <td><input id="dept_${p.id}" class="form-control" value="${BRISK.escapeHtml(p.department || '')}" placeholder="القسم" /></td>
                 <td><input id="job_${p.id}" class="form-control" value="${BRISK.escapeHtml(p.job_title || '')}" placeholder="المسمى" /></td>
-                <td><button class="btn btn-primary btn-sm" onclick="updateUserProfile('${p.id}')">حفظ</button></td>
+                <td>${active ? '<span class="badge badge-green">مفعّل</span>' : '<span class="badge badge-red">موقوف</span>'}</td>
+                <td style="white-space:nowrap;">
+                  <button class="btn btn-primary btn-sm" onclick="updateUserProfile('${p.id}')">حفظ</button>
+                  ${!isSelf ? `<button class="btn ${active ? 'btn-danger' : 'btn-success'} btn-sm" onclick="toggleUserActive('${p.id}', ${!active})">${active ? 'إيقاف' : 'تفعيل'}</button>` : ''}
+                </td>
               </tr>
-            `).join("")}
+            `;
+            }).join("")}
           </tbody>
         </table></div>
       `;
 
-      // Courses Table with Trainer Re-assignment
+      // Courses table with Edit + Assign Trainer + Delete
       document.getElementById("adminCoursesTable").innerHTML = `
         <div class="table-wrap"><table class="data-table">
-          <thead><tr><th>الدورة</th><th>النوع</th><th>المدرب المعين</th><th>إجراءات</th></tr></thead>
+          <thead><tr><th>الدورة</th><th>النوع والحالة</th><th>المدرب المعين</th><th>إجراءات</th></tr></thead>
           <tbody>
             ${courses.map(c => `
               <tr>
-                <td><strong>${BRISK.escapeHtml(c.title)}</strong><div class="course-desc">${c.hours || 0} ساعة</div></td>
-                <td>${c.is_paid ? `<span class="badge badge-gold">مدفوعة (${c.price}$)</span>` : `<span class="badge badge-green">مجانية</span>`}</td>
+                <td><strong>${BRISK.escapeHtml(c.title)}</strong><div class="course-desc">${c.hours || 0} ساعة | ${c.max_seats || "—"} مقعد</div></td>
+                <td>
+                  ${c.is_paid ? `<span class="badge badge-gold">مدفوعة (${c.price}$)</span>` : `<span class="badge badge-green">مجانية</span>`}
+                  ${c.status === "draft" ? `<span class="badge badge-gray">مسودة</span>` : ""}
+                </td>
                 <td>
                   <select id="ct_${c.id}" class="form-control" style="min-width:170px;">
                     <option value="">بدون مدرب</option>
@@ -500,6 +567,7 @@
                 </td>
                 <td style="white-space:nowrap;">
                   <button class="btn btn-primary btn-sm" onclick="assignTrainer('${c.id}')">حفظ المدرب</button>
+                  <button class="btn btn-outline btn-sm" onclick="editCourse('${c.id}')">تعديل</button>
                   <button class="btn btn-danger btn-sm" onclick="deleteCourse('${c.id}')">حذف</button>
                 </td>
               </tr>
@@ -508,7 +576,33 @@
         </table></div>
       `;
 
-      // Enrollments & Payment Receipts Table
+      // Trainer & Course performance reports table
+      document.getElementById("adminTrainersPerfTable").innerHTML = courses.length ? `
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>الدورة</th><th>المدرب المسؤول</th><th>الطلاب المقبولون</th><th>طلبات معلقة</th><th>متوسط التقدم</th><th>شهادات بانتظار الاعتماد</th></tr></thead>
+          <tbody>
+            ${courses.map(c => {
+              const tr = pMap[c.trainer_id];
+              const cEnr = enrollments.filter(e => e.course_id === c.id);
+              const appr = cEnr.filter(e => e.status === "approved" || e.status === "completed");
+              const pend = cEnr.filter(e => e.status === "pending").length;
+              const avgProg = appr.length ? Math.round(appr.reduce((s, e) => s + (e.progress_percent || 0), 0) / appr.length) : 0;
+              const pendCert = certs.filter(ct => ct.course_id === c.id && ct.status === "pending_admin").length;
+              return `
+                <tr>
+                  <td><strong>${BRISK.escapeHtml(c.title)}</strong></td>
+                  <td>${BRISK.escapeHtml(tr ? (tr.full_name || tr.email) : "غير معين")}</td>
+                  <td><span class="badge badge-green">${appr.length}</span></td>
+                  <td><span class="badge badge-gold">${pend}</span></td>
+                  <td><strong>${avgProg}%</strong></td>
+                  <td><span class="badge badge-purple">${pendCert}</span></td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table></div>
+      ` : `<div class="empty-state">لا توجد دورات لتوليد تقارير عنها.</div>`;
+
       document.getElementById("adminEnrollmentsTable").innerHTML = enrollments.length ? `
         <div class="table-wrap"><table class="data-table">
           <thead><tr><th>الطالب</th><th>الدورة</th><th>الحالة</th><th>إيصال الدفع</th><th>إجراء الإدارة</th></tr></thead>
@@ -535,7 +629,6 @@
         </table></div>
       ` : `<div class="empty-state">لا توجد طلبات تسجيل حالياً.</div>`;
 
-      // Tasks & Submissions Review
       document.getElementById("adminTasksList").innerHTML = tasks.length ? tasks.map(t => {
         const emp = pMap[t.assigned_to] || {};
         const subs = taskSubs.filter(s => s.task_id === t.id);
@@ -569,32 +662,38 @@
         `;
       }).join("") : `<div class="empty-state">لا توجد مهام مسندة بعد.</div>`;
 
-      // Meetings
       document.getElementById("adminMeetingsList").innerHTML = meetings.length ? meetings.map(m => `
         <div class="list-item" style="display:block;">
-          <div style="display:flex;justify-content:space-between;">
-            <strong>${BRISK.escapeHtml(m.title)}</strong>
-            ${BRISK.statusBadge(m.status)}
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+            <strong>${BRISK.escapeHtml(m.title)} (${BRISK.escapeHtml(m.organizer || "الإدارة")})</strong>
+            <div style="display:flex;gap:6px;align-items:center;">
+              ${m.attachment_path ? `<button class="btn btn-outline btn-sm" onclick="openAdminMeetingFile('${m.attachment_path}')">📥 مرفق الاجتماع</button>` : ""}
+              ${BRISK.statusBadge(m.status)}
+            </div>
           </div>
           <div class="course-desc">📅 ${m.meeting_date} | 🕒 ${BRISK.escapeHtml(m.meeting_time)} | ${BRISK.escapeHtml(m.location_or_link || "")}</div>
           <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
             <input id="min_${m.id}" class="form-control" style="flex:1;" placeholder="محضر الاجتماع..." value="${BRISK.escapeHtml(m.minutes || '')}" />
             <input id="dec_${m.id}" class="form-control" style="flex:1;" placeholder="القرارات والتكليفات..." value="${BRISK.escapeHtml(m.decisions || '')}" />
+            <input id="mfile_${m.id}" type="file" class="form-control" style="width:auto;" accept=".pdf,.doc,.docx,.ppt,.pptx,.xlsx,.png,.jpg" />
             <button class="btn btn-primary btn-sm" onclick="saveMeetingMinutes('${m.id}')">حفظ المحضر وإغلاق</button>
           </div>
         </div>
       `).join("") : `<div class="empty-state">لا توجد اجتماعات مجدولة.</div>`;
 
-      // Employee Reports
       document.getElementById("adminReportsList").innerHTML = reports.length ? reports.map(r => {
         const emp = pMap[r.employee_id] || {};
         return `
           <div class="list-item" style="display:block;">
-            <div style="display:flex;justify-content:space-between;">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
               <strong>${BRISK.escapeHtml(emp.full_name || "")} — ${BRISK.escapeHtml(r.period_label)}</strong>
-              ${BRISK.statusBadge(r.status)}
+              <div style="display:flex;gap:6px;align-items:center;">
+                ${r.attachment_path ? `<button class="btn btn-outline btn-sm" onclick="openAdminEmpFile('${r.attachment_path}')">📎 ${BRISK.escapeHtml(r.attachment_name || "مرفق التقرير")}</button>` : ""}
+                ${BRISK.statusBadge(r.status)}
+              </div>
             </div>
             <p class="course-desc"><strong>المنجز:</strong> ${BRISK.escapeHtml(r.completed_tasks || "")} | <strong>الصعوبات:</strong> ${BRISK.escapeHtml(r.challenges || "—")}</p>
+            ${r.next_plan ? `<p class="course-desc"><strong>خطة العمل القادمة:</strong> ${BRISK.escapeHtml(r.next_plan)}</p>` : ""}
             <div style="display:flex;gap:8px;margin-top:8px;">
               <input id="rfb_${r.id}" class="form-control" placeholder="ملاحظة الإدارة..." value="${BRISK.escapeHtml(r.admin_feedback || '')}" />
               <button class="btn btn-success btn-sm" onclick="reviewEmpReport('${r.id}')">اعتماد المراجعة</button>
@@ -603,7 +702,6 @@
         `;
       }).join("") : `<div class="empty-state">لا توجد تقارير مرسلة بعد.</div>`;
 
-      // Certificates
       document.getElementById("adminCertsList").innerHTML = certs.length ? certs.map(ct => {
         const s = pMap[ct.student_id] || {};
         const c = cMap[ct.course_id] || {};
@@ -618,7 +716,6 @@
         `;
       }).join("") : `<div class="empty-state">لا توجد طلبات شهادات حالياً.</div>`;
 
-      // Messages
       document.getElementById("adminMessagesList").innerHTML = msgs.length ? msgs.map(m => {
         const snd = pMap[m.sender_id] || {};
         return `
@@ -633,7 +730,6 @@
         `;
       }).join("") : `<div class="empty-state">لا توجد رسائل.</div>`;
 
-      // Audit Logs
       document.getElementById("adminAuditTable").innerHTML = `
         <div class="table-wrap"><table class="data-table">
           <thead><tr><th>التاريخ</th><th>المستخدم</th><th>العملية</th><th>الجدول</th></tr></thead>
@@ -652,8 +748,55 @@
     }
 
     // =====================================================================
-    // CMS MANAGER LOGIC
+    // CMS MANAGER LOGIC (Context-Aware Fields + Bilingual AR/EN)
     // =====================================================================
+    function updateCmsContextualFields(slug) {
+      const lblTitle = document.getElementById("lblCmsTitle");
+      const lblBody = document.getElementById("lblCmsBody");
+      const lblCat = document.getElementById("lblCmsCategory");
+      const lblDate = document.getElementById("lblCmsDate");
+      const lblPD = document.getElementById("lblCmsPartnerDept");
+      const wrapCat = document.getElementById("wrapCmsCategory");
+      const wrapDate = document.getElementById("wrapCmsDate");
+      const wrapPD = document.getElementById("wrapCmsPartnerDept");
+      const wrapPStat = document.getElementById("wrapCmsPartnerStatus");
+      const wrapJob = document.getElementById("wrapCmsJobTitle");
+
+      // Defaults
+      lblTitle.textContent = "عنوان المحتوى *";
+      lblBody.textContent = "نص المحتوى الرئيسي (بالعربية)";
+      lblCat.textContent = "التصنيف / النوع (اختياري)";
+      lblDate.textContent = "التاريخ (اختياري)";
+      lblPD.textContent = "نوع الشراكة / القسم";
+      wrapCat.style.display = "block";
+      wrapDate.style.display = "block";
+      wrapPD.style.display = "block";
+      wrapPStat.style.display = "none";
+      wrapJob.style.display = "none";
+
+      if (slug === "achievements") {
+        lblTitle.textContent = "عنوان الإنجاز *";
+        lblBody.textContent = "وصف الإنجاز";
+        lblCat.textContent = "تصنيف الإنجاز";
+        lblDate.textContent = "تاريخ الإنجاز";
+        wrapPD.style.display = "none";
+      } else if (slug === "partnerships") {
+        lblTitle.textContent = "اسم المؤسسة أو الشريك *";
+        lblBody.textContent = "وصف التعاون والشراكة";
+        lblPD.textContent = "نوع الشراكة";
+        lblDate.textContent = "تاريخ بداية التعاون";
+        wrapCat.style.display = "none";
+        wrapPStat.style.display = "block";
+      } else if (slug === "team") {
+        lblTitle.textContent = "اسم عضو الفريق *";
+        lblBody.textContent = "نبذة تعريفية عن العضو";
+        lblPD.textContent = "القسم";
+        wrapCat.style.display = "none";
+        wrapDate.style.display = "none";
+        wrapJob.style.display = "block";
+      }
+    }
+
     async function loadCmsAdminAll() {
       cmsPages = await BRISK.getCmsPages();
       const { data, error } = await window.sb
@@ -667,6 +810,7 @@
       }
       cmsBlocks = data || [];
       renderCmsPageSelector();
+      updateCmsContextualFields(activeCmsPageSlug);
       renderCmsBlocksList();
     }
 
@@ -703,6 +847,7 @@
       activeCmsPageSlug = slug;
       const selectEl = document.getElementById("cmsPageSlug");
       if (selectEl) selectEl.value = slug;
+      updateCmsContextualFields(slug);
       renderCmsPageSelector();
       renderCmsBlocksList();
     }
@@ -710,6 +855,7 @@
     function onCmsPageSelectChange() {
       const val = document.getElementById("cmsPageSlug").value;
       activeCmsPageSlug = val;
+      updateCmsContextualFields(val);
       renderCmsPageSelector();
       renderCmsBlocksList();
     }
@@ -717,6 +863,7 @@
     function startNewCmsBlock() {
       resetCmsForm();
       document.getElementById("cmsPageSlug").value = activeCmsPageSlug;
+      updateCmsContextualFields(activeCmsPageSlug);
       document.getElementById("cmsFormHeading").textContent = "إضافة محتوى جديد للصفحة";
       document.getElementById("cmsEditorCard").scrollIntoView({ behavior: "smooth" });
     }
@@ -725,6 +872,7 @@
       document.getElementById("cmsBlockForm").reset();
       document.getElementById("cmsEditId").value = "";
       document.getElementById("cmsPageSlug").value = activeCmsPageSlug;
+      updateCmsContextualFields(activeCmsPageSlug);
       document.getElementById("cmsFormHeading").textContent = "إضافة محتوى جديد للصفحة";
       document.querySelectorAll(".cms-target-cb").forEach(cb => {
         cb.checked = (cb.value === "website");
@@ -819,11 +967,15 @@
 
     function collectCmsPayload(overrideStatus = null, mediaItems = []) {
       const targets = Array.from(document.querySelectorAll(".cms-target-cb:checked")).map(cb => cb.value);
+      const slug = document.getElementById("cmsPageSlug").value;
       return {
-        page_slug: document.getElementById("cmsPageSlug").value,
+        page_slug: slug,
         title: document.getElementById("cmsTitle").value.trim(),
         subtitle: document.getElementById("cmsSubtitle").value.trim() || null,
         body: document.getElementById("cmsBody").value.trim() || null,
+        title_en: document.getElementById("cmsTitleEn").value.trim() || null,
+        subtitle_en: document.getElementById("cmsSubtitleEn").value.trim() || null,
+        body_en: document.getElementById("cmsBodyEn").value.trim() || null,
         extra_description: document.getElementById("cmsExtraDesc").value.trim() || null,
         paragraphs: parseLines("cmsParagraphs"),
         subheadings: parseLines("cmsSubheadings"),
@@ -834,9 +986,10 @@
         display_targets: targets.length ? targets : ["website"],
         category: document.getElementById("cmsCategory").value.trim() || null,
         event_date: document.getElementById("cmsEventDate").value || null,
-        partner_type: document.getElementById("cmsPartnerOrDept").value.trim() || null,
-        department: document.getElementById("cmsPartnerOrDept").value.trim() || null,
-        job_title: document.getElementById("cmsJobTitle").value.trim() || null,
+        partner_type: slug === "partnerships" ? (document.getElementById("cmsPartnerOrDept").value.trim() || null) : null,
+        partner_status: slug === "partnerships" ? (document.getElementById("cmsPartnerStatus").value || "active") : null,
+        department: slug === "team" ? (document.getElementById("cmsPartnerOrDept").value.trim() || null) : null,
+        job_title: slug === "team" ? (document.getElementById("cmsJobTitle").value.trim() || null) : null,
         publish_status: overrideStatus || document.getElementById("cmsPublishStatus").value || "draft",
         sort_order: Number(document.getElementById("cmsSortOrder").value || 0),
         updated_by: ctx.user.id,
@@ -906,16 +1059,21 @@
       if (!blk) return;
       activeCmsPageSlug = blk.page_slug;
       renderCmsPageSelector();
+      updateCmsContextualFields(blk.page_slug);
 
       document.getElementById("cmsEditId").value = blk.id;
       document.getElementById("cmsPageSlug").value = blk.page_slug;
       document.getElementById("cmsTitle").value = blk.title || "";
       document.getElementById("cmsSubtitle").value = blk.subtitle || "";
+      document.getElementById("cmsTitleEn").value = blk.title_en || "";
+      document.getElementById("cmsSubtitleEn").value = blk.subtitle_en || "";
+      document.getElementById("cmsBodyEn").value = blk.body_en || "";
       document.getElementById("cmsSortOrder").value = blk.sort_order ?? 0;
       document.getElementById("cmsPublishStatus").value = blk.publish_status || "draft";
       document.getElementById("cmsCategory").value = blk.category || "";
       document.getElementById("cmsEventDate").value = blk.event_date || "";
       document.getElementById("cmsPartnerOrDept").value = blk.partner_type || blk.department || "";
+      document.getElementById("cmsPartnerStatus").value = blk.partner_status || "active";
       document.getElementById("cmsJobTitle").value = blk.job_title || "";
       document.getElementById("cmsBody").value = blk.body || "";
       document.getElementById("cmsExtraDesc").value = blk.extra_description || blk.bio || "";
@@ -1030,6 +1188,9 @@
       }).join("");
     }
 
+    // =====================================================================
+    // USERS, COURSES, ENROLLMENTS, TASKS, MEETINGS, REPORTS, CERTS
+    // =====================================================================
     async function updateUserProfile(uid) {
       const role = document.getElementById("role_" + uid).value;
       const department = document.getElementById("dept_" + uid).value.trim();
@@ -1041,11 +1202,51 @@
       await loadAdminAll();
     }
 
+    async function toggleUserActive(uid, nextActive) {
+      const { error } = await window.sb.from("profiles").update({ is_active: nextActive }).eq("id", uid);
+      if (error) return BRISK.toast(error.message, "error");
+      await BRISK.logAudit(nextActive ? "user_activated" : "user_deactivated", "profiles", uid, { is_active: nextActive });
+      BRISK.toast(nextActive ? "تم تفعيل الحساب بنجاح." : "تم إيقاف الحساب بنجاح.", "success");
+      await loadAdminAll();
+    }
+
+    function editCourse(courseId) {
+      const c = courses.find(x => x.id === courseId);
+      if (!c) return;
+      document.getElementById("cEditId").value = c.id;
+      document.getElementById("cTitle").value = c.title || "";
+      document.getElementById("cTrainer").value = c.trainer_id || "";
+      document.getElementById("cHours").value = c.hours || 0;
+      document.getElementById("cSeats").value = c.max_seats || "";
+      document.getElementById("cStart").value = c.start_date || "";
+      document.getElementById("cEnd").value = c.end_date || "";
+      document.getElementById("cIsPaid").value = c.is_paid ? "true" : "false";
+      document.getElementById("cPriceWrap").style.display = c.is_paid ? "block" : "none";
+      document.getElementById("cPrice").value = c.price || 0;
+      document.getElementById("cStatus").value = c.status || "published";
+      document.getElementById("cDesc").value = c.description || "";
+      document.getElementById("cPayInst").value = c.payment_instructions || "";
+      document.getElementById("courseFormHeading").textContent = "تعديل الدورة: " + (c.title || "");
+      document.getElementById("saveCourseBtn").textContent = "💾 حفظ تعديل الدورة";
+      document.getElementById("cancelCourseEditBtn").style.display = "inline-flex";
+      document.getElementById("courseEditorCard").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function cancelCourseEdit() {
+      document.getElementById("createCourseForm").reset();
+      document.getElementById("cEditId").value = "";
+      document.getElementById("cPriceWrap").style.display = "none";
+      document.getElementById("courseFormHeading").textContent = "إنشاء دورة تدريبية جديدة وتعيين مدربها";
+      document.getElementById("saveCourseBtn").textContent = "➕ إنشاء الدورة";
+      document.getElementById("cancelCourseEditBtn").style.display = "none";
+    }
+
     document.getElementById("createCourseForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const editId = document.getElementById("cEditId").value;
       const trainerId = document.getElementById("cTrainer").value || null;
       const isPaid = document.getElementById("cIsPaid").value === "true";
-      const { data, error } = await window.sb.from("courses").insert({
+      const payload = {
         title: document.getElementById("cTitle").value.trim(),
         trainer_id: trainerId,
         hours: Number(document.getElementById("cHours").value || 0),
@@ -1054,17 +1255,34 @@
         end_date: document.getElementById("cEnd").value || null,
         is_paid: isPaid,
         price: isPaid ? Number(document.getElementById("cPrice").value || 0) : 0,
+        status: document.getElementById("cStatus").value || "published",
         description: document.getElementById("cDesc").value.trim(),
-        payment_instructions: document.getElementById("cPayInst").value.trim() || null,
-        image_url: "./brisk-logo.png",
-        created_by: ctx.user.id
-      }).select().single();
-      if (error) return BRISK.toast(error.message, "error");
-      if (trainerId && data) {
-        await window.sb.from("course_trainers").upsert({ course_id: data.id, trainer_id: trainerId, assigned_by: ctx.user.id });
+        payment_instructions: document.getElementById("cPayInst").value.trim() || null
+      };
+
+      let targetCourseId = editId;
+      if (editId) {
+        const { error } = await window.sb.from("courses").update(payload).eq("id", editId);
+        if (error) return BRISK.toast(error.message, "error");
+        await window.sb.from("course_trainers").delete().eq("course_id", editId);
+        if (trainerId) {
+          await window.sb.from("course_trainers").insert({ course_id: editId, trainer_id: trainerId, assigned_by: ctx.user.id });
+        }
+        await BRISK.logAudit("course_updated", "courses", editId, { title: payload.title, trainerId });
+        BRISK.toast("تم تحديث بيانات الدورة بنجاح!", "success");
+      } else {
+        payload.image_url = "./brisk-logo.png";
+        payload.created_by = ctx.user.id;
+        const { data, error } = await window.sb.from("courses").insert(payload).select().single();
+        if (error) return BRISK.toast(error.message, "error");
+        targetCourseId = data?.id;
+        if (trainerId && targetCourseId) {
+          await window.sb.from("course_trainers").upsert({ course_id: targetCourseId, trainer_id: trainerId, assigned_by: ctx.user.id });
+        }
+        await BRISK.logAudit("course_created", "courses", targetCourseId || "", { title: payload.title });
+        BRISK.toast("تم إنشاء الدورة بنجاح!", "success");
       }
-      e.target.reset();
-      BRISK.toast("تم إنشاء الدورة بنجاح!", "success");
+      cancelCourseEdit();
       await loadAdminAll();
     });
 
@@ -1084,6 +1302,7 @@
     async function deleteCourse(id) {
       if (!confirm("هل أنت متأكد من حذف هذه الدورة؟")) return;
       await window.sb.from("courses").delete().eq("id", id);
+      await BRISK.logAudit("course_deleted", "courses", id, {});
       BRISK.toast("تم حذف الدورة.", "success");
       await loadAdminAll();
     }
@@ -1102,6 +1321,7 @@
         status, reviewed_by: ctx.user.id, reviewed_at: new Date().toISOString()
       }).eq("id", id);
       if (error) return BRISK.toast(error.message, "error");
+      await BRISK.logAudit("enrollment_" + status, "enrollments", id, {});
       BRISK.toast("تم قبول التسجيل وإشعار الطالب والمدرب!", "success");
       await loadAdminAll();
     }
@@ -1114,6 +1334,7 @@
         reviewed_by: ctx.user.id, reviewed_at: new Date().toISOString()
       }).eq("id", id);
       if (error) return BRISK.toast(error.message, "error");
+      await BRISK.logAudit("enrollment_rejected", "enrollments", id, { reason });
       BRISK.toast("تم رفض الطلب وإشعار الطالب بالسبب.", "success");
       await loadAdminAll();
     }
@@ -1137,6 +1358,11 @@
 
     async function openAdminEmpFile(path) {
       try { window.open(await BRISK.getSignedUrl("employee-files", path), "_blank"); }
+      catch (err) { BRISK.toast(err.message, "error"); }
+    }
+
+    async function openAdminMeetingFile(path) {
+      try { window.open(await BRISK.getSignedUrl("meeting-files", path), "_blank"); }
       catch (err) { BRISK.toast(err.message, "error"); }
     }
 
@@ -1165,34 +1391,72 @@
       await loadAdminAll();
     }
 
+    function toggleAllMeetingEmps() {
+      const cbs = Array.from(document.querySelectorAll(".meet-emp-cb"));
+      const allChecked = cbs.every(c => c.checked);
+      cbs.forEach(c => c.checked = !allChecked);
+    }
+
     document.getElementById("createMeetingForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const { data: m, error } = await window.sb.from("meetings").insert({
-        title: document.getElementById("mTitle").value.trim(),
-        meeting_date: document.getElementById("mDate").value,
-        meeting_time: document.getElementById("mTime").value.trim(),
-        location_or_link: document.getElementById("mLoc").value.trim(),
-        topic: document.getElementById("mTopic").value.trim(),
-        created_by: ctx.user.id
-      }).select().single();
-      if (error) return BRISK.toast(error.message, "error");
+      const btn = document.getElementById("createMeetBtn");
+      btn.disabled = true; btn.textContent = "جاري الجدولة...";
+      try {
+        let attachment_path = null;
+        const f = document.getElementById("mFile").files[0];
+        if (f) {
+          const chk = BRISK.validateFile(f, ["pdf", "doc", "docx", "ppt", "pptx", "xlsx", "png", "jpg"], 20);
+          if (!chk.ok) throw new Error(chk.error);
+          attachment_path = `meetings/${Date.now()}.${chk.ext}`;
+          await BRISK.uploadFile("meeting-files", attachment_path, f);
+        }
 
-      const emps = profiles.filter(p => p.role === "employee");
-      if (emps.length && m) {
-        await window.sb.from("meeting_attendees").insert(emps.map(emp => ({ meeting_id: m.id, employee_id: emp.id })));
-        await window.sb.from("notifications").insert(emps.map(emp => ({
-          user_id: emp.id, title: "دعوة لاجتماع جديد", body: `${m.title} — بتاريخ ${m.meeting_date} الساعة ${m.meeting_time}`, category: "meeting"
-        })));
+        const loc = document.getElementById("mLoc").value.trim();
+        const { data: m, error } = await window.sb.from("meetings").insert({
+          title: document.getElementById("mTitle").value.trim(),
+          organizer: document.getElementById("mOrg").value.trim() || "الإدارة العامة",
+          meeting_date: document.getElementById("mDate").value,
+          meeting_time: document.getElementById("mTime").value.trim(),
+          location_or_link: loc,
+          is_online: /^https?:\/\//i.test(loc),
+          topic: document.getElementById("mTopic").value.trim(),
+          attachment_path,
+          created_by: ctx.user.id
+        }).select().single();
+        if (error) throw error;
+
+        const selectedEmpIds = Array.from(document.querySelectorAll(".meet-emp-cb:checked")).map(cb => cb.value);
+        if (selectedEmpIds.length && m) {
+          await window.sb.from("meeting_attendees").insert(selectedEmpIds.map(eid => ({ meeting_id: m.id, employee_id: eid })));
+          await window.sb.from("notifications").insert(selectedEmpIds.map(eid => ({
+            user_id: eid, title: "دعوة لاجتماع جديد 📅", body: `${m.title} — بتاريخ ${m.meeting_date} الساعة ${m.meeting_time}`, category: "meeting"
+          })));
+        }
+        e.target.reset();
+        BRISK.toast("تمت جدولة الاجتماع وإرسال الدعوات بنجاح!", "success");
+        await loadAdminAll();
+      } catch (err) {
+        BRISK.toast("خطأ: " + err.message, "error");
+      } finally {
+        btn.disabled = false; btn.textContent = "📅 جدولة الاجتماع وإرسال الدعوات";
       }
-      e.target.reset();
-      BRISK.toast("تمت جدولة الاجتماع وإرسال الدعوات للموظفين!", "success");
-      await loadAdminAll();
     });
 
     async function saveMeetingMinutes(id) {
       const minutes = document.getElementById("min_" + id).value.trim();
       const decisions = document.getElementById("dec_" + id).value.trim();
-      await window.sb.from("meetings").update({ minutes, decisions, status: "completed" }).eq("id", id);
+      const upd = { minutes, decisions, status: "completed" };
+      const f = document.getElementById("mfile_" + id)?.files?.[0];
+      if (f) {
+        try {
+          const chk = BRISK.validateFile(f, ["pdf", "doc", "docx", "ppt", "pptx", "xlsx", "png", "jpg"], 20);
+          if (!chk.ok) return BRISK.toast(chk.error, "error");
+          const path = `minutes/${id}_${Date.now()}.${chk.ext}`;
+          await BRISK.uploadFile("meeting-files", path, f);
+          upd.attachment_path = path;
+        } catch (err) { return BRISK.toast("خطأ رفع المرفق: " + err.message, "error"); }
+      }
+      await window.sb.from("meetings").update(upd).eq("id", id);
       BRISK.toast("تم حفظ محضر وقرارات الاجتماع!", "success");
       await loadAdminAll();
     }
@@ -1230,6 +1494,7 @@
         status: "approved", approved_by: ctx.user.id, issued_at: new Date().toISOString()
       }).eq("id", id);
       if (error) return BRISK.toast(error.message, "error");
+      await BRISK.logAudit("certificate_approved", "certificates", id, {});
       BRISK.toast("تم اعتماد الشهادة وإتاحتها للطالب!", "success");
       await loadAdminAll();
     }

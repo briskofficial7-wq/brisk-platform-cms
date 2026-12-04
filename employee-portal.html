@@ -49,6 +49,10 @@
           <div id="ovAnnouncements"></div>
         </div>
       </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">💬 آخر الملاحظات والتوجيهات الخاصة بك</span></div>
+        <div id="ovDirectives"></div>
+      </div>
     </section>
 
     <!-- TASKS & DELIVERABLES -->
@@ -222,6 +226,7 @@
     let taskFilter = "all";
     let activeTaskId = null;
     let assignerNames = {};
+    let assignerNames = {};
 
     function switchTab(tab) {
       document.querySelectorAll(".portal-tabs .portal-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
@@ -250,6 +255,12 @@
         const isLate = t.status !== "completed" && new Date(t.due_date).getTime() < now;
         return { ...t, effectiveStatus: isLate && t.status !== "needs_revision" && t.status !== "pending_review" ? "overdue" : t.status };
       });
+
+      const assignerIds = [...new Set(empTasks.map(t => t.assigned_by).filter(Boolean))];
+      if (assignerIds.length) {
+        const { data: aProfs } = await window.sb.from("profiles").select("id, full_name, email").in("id", assignerIds);
+        assignerNames = Object.fromEntries((aProfs || []).map(p => [p.id, p.full_name || p.email]));
+      }
 
       // KPIs
       const cntNew = empTasks.filter(t => t.effectiveStatus === "new").length;
@@ -333,6 +344,20 @@
 
       // Evaluations
       const evals = evalRes.data || [];
+      const directives = [
+        ...empTasks.filter(t => t.review_notes).map(t => ({ src: "ملاحظة على مهمة: " + t.title, text: t.review_notes, date: t.updated_at || t.due_date })),
+        ...reps.filter(r => r.admin_feedback).map(r => ({ src: "ملاحظة على تقرير: " + r.period_label, text: r.admin_feedback, date: r.created_at })),
+        ...evals.filter(ev => ev.admin_notes).map(ev => ({ src: "توجيه تقييم: " + ev.period_label, text: ev.admin_notes, date: ev.created_at }))
+      ].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0)).slice(0, 6);
+      const dirBox = document.getElementById("ovDirectives");
+      if (dirBox) {
+        dirBox.innerHTML = directives.length ? directives.map(d => `
+          <div class="list-item" style="display:block;border-right:4px solid var(--gold);">
+            <strong>${BRISK.escapeHtml(d.src)}</strong>
+            <div class="course-desc" style="margin-top:4px;">${BRISK.escapeHtml(d.text)}</div>
+          </div>
+        `).join("") : `<div class="empty-state">لا توجد ملاحظات أو توجيهات جديدة حالياً.</div>`;
+      }
       document.getElementById("empEvaluationsList").innerHTML = evals.length ? evals.map(ev => `
         <div class="partner-card">
           <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -382,6 +407,7 @@
               <h3 style="color:var(--purple);">${BRISK.escapeHtml(t.title)}</h3>
               <p class="course-desc" style="margin-top:4px;">${BRISK.escapeHtml(t.description || "")}</p>
               <div class="course-meta" style="margin-top:8px;">
+                <span>👤 أسندها: ${BRISK.escapeHtml(assignerNames[t.assigned_by] || "الإدارة العامة")}</span>
                 <span>📅 البداية: ${BRISK.formatDate(t.start_date)}</span>
                 <span>⏰ التسليم النهائي: ${BRISK.formatDateTime(t.due_date)}</span>
                 ${t.department ? `<span>🏢 القسم: ${BRISK.escapeHtml(t.department)}</span>` : ""}
@@ -410,6 +436,7 @@
           <div>${BRISK.priorityBadge(t.priority)} ${BRISK.statusBadge(t.effectiveStatus)}</div>
         </div>
         <div class="course-meta" style="margin-top:8px;">
+          <span>👤 أسندها: ${BRISK.escapeHtml(assignerNames[t.assigned_by] || "الإدارة العامة")}</span>
           <span>📅 البداية: ${BRISK.formatDate(t.start_date)}</span>
           <span>⏰ الموعد النهائي: ${BRISK.formatDateTime(t.due_date)}</span>
         </div>

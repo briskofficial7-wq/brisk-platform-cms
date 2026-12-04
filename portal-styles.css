@@ -1,15 +1,15 @@
 /* ==========================================================================
    BRISK Platform 1.0 - Unified Official Brand Stylesheet (Light + Dark Mode)
-   Primary Purple: #4C2481 | Royal Purple: #382977 | Official Gold: #E6B036
+   Primary Purple: #4C2481 | Deep Purple: #3A1B66 | Official Gold: #e6b036
    Font: Tajawal
    ========================================================================== */
 @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap');
 
 :root {
   --purple: #4C2481;
-  --purple-dark: #382977;
+  --purple-dark: #3A1B66;
   --purple-deep: #3A0353;
-  --gold: #E6B036;
+  --gold: #e6b036;
   --gold-light: #F8D299;
   --gold-orange: #F59E51;
   --bg: #F6F5FA;
@@ -22,7 +22,7 @@
   --warning: #D97706;
   --danger: #DC2626;
   --info: #2563EB;
-  --shadow: 0 8px 24px rgba(56, 41, 119, 0.08);
+  --shadow: 0 8px 24px rgba(76, 36, 129, 0.09);
   --radius: 14px;
 }
 
@@ -780,3 +780,15 @@ table.data-table th {
   .welcome-banner h1 { font-size: 20px; }
   .portal-container { padding: 14px 12px 36px; }
 }
+
+/* LTR (English Mode) Support */
+[dir="ltr"] .drawer-item { text-align: left; }
+[dir="ltr"] table.data-table th,
+[dir="ltr"] table.data-table td { text-align: left; }
+[dir="ltr"] .partner-card { border-right: 1px solid var(--border); border-left: 5px solid var(--gold); }
+[dir="ltr"] .brisk-drawer { right: auto; left: -320px; border-left: none; border-right: 1px solid var(--border); transition: left 0.28s ease; }
+[dir="ltr"] .brisk-drawer.open { left: 0; }
+[dir="ltr"] .notif-dropdown { left: auto; right: 18px; }
+[dir="ltr"] .toast-container { left: auto; right: 20px; }
+[dir="ltr"] .toast { border-right: none; border-left: 4px solid var(--gold); }
+[dir="ltr"] .course-price-badge { left: auto; right: 12px; }

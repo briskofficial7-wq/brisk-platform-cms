@@ -81,6 +81,7 @@
           <button class="portal-tab" data-sub="exams" onclick="switchClassSub('exams')">⏱️ الاختبارات</button>
           <button class="portal-tab" data-sub="assignments" onclick="switchClassSub('assignments')">📤 الواجبات</button>
           <button class="portal-tab" data-sub="grades" onclick="switchClassSub('grades')">📊 العلامات والنتائج</button>
+          <button class="portal-tab" data-sub="attendance" onclick="switchClassSub('attendance')">📅 الحضور والغياب</button>
           <button class="portal-tab" data-sub="announcements" onclick="switchClassSub('announcements')">📢 إعلانات الدورة</button>
           <button class="portal-tab" data-sub="chat" onclick="switchClassSub('chat')">💬 التواصل مع المدرب</button>
           <button class="portal-tab" data-sub="cert" onclick="switchClassSub('cert')">🏆 الشهادة</button>
@@ -202,7 +203,13 @@
 
     async function loadAllStudentData() {
       const [coursesRes, enrollRes, trainersRes, annRes, certRes] = await Promise.all([
-        window.sb.from("courses").select("*").eq("status", "published").order("created_at", { ascending: false }),
+        (async () => {
+          let r = await window.sb.from("courses").select("*").eq("status", "published").order("created_at", { ascending: false });
+          if (r.error && String(r.error.message || "").includes("status")) {
+            r = await window.sb.from("courses").select("*").order("created_at", { ascending: false });
+          }
+          return r;
+        })(),
         window.sb.from("enrollments").select("*").eq("student_id", ctx.user.id),
         window.sb.from("profiles").select("id, full_name").eq("role", "trainer"),
         window.sb.from("announcements").select("*").order("created_at", { ascending: false }).limit(8),
@@ -285,7 +292,7 @@
         certEl.innerHTML = certs.map(ct => `
           <div class="cert-frame" style="margin-bottom:16px;">
             <img src="./brisk-logo.png" alt="BRISK" style="height:54px;margin-bottom:8px;" />
-            <h3 style="color:#382977;">شهادة إتمام دورة تدريبية معتمدة</h3>
+            <h3 style="color:#4C2481;">شهادة إتمام دورة تدريبية معتمدة</h3>
             <p style="margin:8px 0;">تشهد شركة <strong>BRISK للهندسة والتطوير</strong> بأن المتدرب/ة:</p>
             <h2 style="color:#4C2481;margin:8px 0;">${BRISK.escapeHtml(ctx.profile.full_name)}</h2>
             <p>قد أتم بنجاح متطلبات دورة <strong>${BRISK.escapeHtml(ct.courses?.title || "")}</strong> بواقع (${ct.courses?.hours || 0}) ساعة تدريبية.</p>
@@ -463,7 +470,7 @@
 
     async function refreshClassroomData() {
       const cid = activeCourse.id;
-      const [matRes, compRes, examRes, attRes, assignRes, subRes, annRes, msgRes, certRes] = await Promise.all([
+      const [matRes, compRes, examRes, attRes, assignRes, subRes, annRes, msgRes, certRes, attendanceRes] = await Promise.all([
         window.sb.from("course_materials").select("*").eq("course_id", cid).order("sort_order", { ascending: true }),
         window.sb.from("material_completions").select("material_id").eq("course_id", cid).eq("student_id", ctx.user.id),
         window.sb.from("exams").select("*").eq("course_id", cid).eq("is_published", true).order("created_at", { ascending: false }),
@@ -472,7 +479,8 @@
         window.sb.from("assignment_submissions").select("*").eq("course_id", cid).eq("student_id", ctx.user.id),
         window.sb.from("announcements").select("*").eq("course_id", cid).order("created_at", { ascending: false }),
         window.sb.from("messages").select("*").eq("course_id", cid).eq("sender_id", ctx.user.id).order("created_at", { ascending: false }),
-        window.sb.from("certificates").select("*").eq("course_id", cid).eq("student_id", ctx.user.id).eq("status", "approved").maybeSingle()
+        window.sb.from("certificates").select("*").eq("course_id", cid).eq("student_id", ctx.user.id).eq("status", "approved").maybeSingle(),
+        window.sb.from("attendance_records").select("*").eq("course_id", cid).eq("student_id", ctx.user.id).order("session_date", { ascending: false })
       ]);
 
       activeClassData = {
@@ -484,7 +492,8 @@
         submissions: subRes.data || [],
         announcements: annRes.data || [],
         messages: msgRes.data || [],
-        certificate: certRes.data || null
+        certificate: certRes.data || null,
+        attendance: attendanceRes.data || []
       };
 
       const pct = activeClassData.materials.length
@@ -579,6 +588,32 @@
           })
         ];
         box.innerHTML = `<div class="card"><div class="table-wrap"><table class="data-table"><thead><tr><th>النوع</th><th>العنوان</th><th>العلامة</th><th>التاريخ</th></tr></thead><tbody>${rows.length ? rows.join("") : `<tr><td colspan="4" class="empty-state">لا توجد علامات مرصودة حتى الآن.</td></tr>`}</tbody></table></div></div>`;
+      } else if (sub === "attendance") {
+        const recs = activeClassData.attendance || [];
+        const total = recs.length;
+        const presentCnt = recs.filter(r => r.status === "present" || r.status === "late").length;
+        const pct = total ? Math.round((presentCnt / total) * 100) : 0;
+        box.innerHTML = `
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">📅 سجل الحضور والغياب</span>
+              <span class="badge badge-purple">نسبة الحضور: ${pct}% (${presentCnt} / ${total})</span>
+            </div>
+            ${recs.length ? `
+              <div class="table-wrap"><table class="data-table">
+                <thead><tr><th>التاريخ</th><th>الجلسة / المحاضرة</th><th>الحالة</th></tr></thead>
+                <tbody>
+                  ${recs.map(r => `
+                    <tr>
+                      <td>${BRISK.formatDate(r.session_date)}</td>
+                      <td>${BRISK.escapeHtml(r.session_title || "جلسة تدريبية")}</td>
+                      <td>${BRISK.statusBadge(r.status)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table></div>
+            ` : `<div class="empty-state">لم يتم تسجيل جلسات حضور لهذه الدورة بعد.</div>`}
+          </div>`;
       } else if (sub === "announcements") {
         box.innerHTML = `<div class="card">${activeClassData.announcements.length ? activeClassData.announcements.map(a => `
           <div class="list-item" style="display:block;">
@@ -625,7 +660,7 @@
         box.innerHTML = ct ? `
           <div class="cert-frame">
             <img src="./brisk-logo.png" alt="BRISK" style="height:56px;margin-bottom:8px;" />
-            <h2 style="color:#382977;">شهادة إتمام دورة معتمدة</h2>
+            <h2 style="color:#4C2481;">شهادة إتمام دورة معتمدة</h2>
             <p style="margin:8px 0;">تُمنح للمتدرب/ة: <strong>${BRISK.escapeHtml(ctx.profile.full_name)}</strong></p>
             <p>لإتمامه دورة <strong>${BRISK.escapeHtml(activeCourse.title)}</strong> بنجاح.</p>
             <p style="margin-top:10px;">رمز التحقق: <strong dir="ltr">${BRISK.escapeHtml(ct.certificate_code)}</strong></p>

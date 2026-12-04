@@ -12,7 +12,7 @@
     <div class="welcome-banner">
       <div>
         <h1 id="trWelcome">مرحباً بك في بوابة المدرب</h1>
-        <p>تظهر لك فقط الدورات المسندة إليك من إدارة BRISK بصلاحيات محمية على مستوى قاعدة البيانات.</p>
+        <p>تظهر لك فقط الدورات المسندة إليك من إدارة BRISK بصلاحيات معزولة ومحمية على مستوى قاعدة البيانات.</p>
       </div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
         <select id="trainerCourseSelect" class="form-control" style="min-width:240px;color:#1F1A2E;" onchange="selectTrainerCourse(this.value)">
@@ -24,7 +24,7 @@
     <div class="portal-tabs">
       <button class="portal-tab active" data-tab="overview" onclick="switchTab('overview')">🏠 الرئيسية</button>
       <button class="portal-tab" data-tab="materials" onclick="switchTab('materials')">📚 المحاضرات والمحتوى</button>
-      <button class="portal-tab" data-tab="exams" onclick="switchTab('exams')">⏱️ الاختبارات</button>
+      <button class="portal-tab" data-tab="exams" onclick="switchTab('exams')">⏱️ الاختبارات والنتائج</button>
       <button class="portal-tab" data-tab="assignments" onclick="switchTab('assignments')">📝 الواجبات والتصحيح</button>
       <button class="portal-tab" data-tab="students" onclick="switchTab('students')">👥 الطلاب والحضور والتقارير</button>
       <button class="portal-tab" data-tab="comms" onclick="switchTab('comms')">📢 الإعلانات والرسائل</button>
@@ -43,15 +43,33 @@
         <div class="card-header"><span class="card-title">🎓 الدورات المخصصة لك فقط</span></div>
         <div id="assignedCoursesGrid" class="grid-3"></div>
       </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">⏱️ الاختبارات القادمة بدوراتك</span></div>
+          <div id="ovUpcomingExams"><div class="empty-state">جاري التحميل...</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">📢 الإعلانات والتنبيهات</span></div>
+          <div id="ovTrainerAnns"><div class="empty-state">جاري التحميل...</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">📈 ملخص تقارير تقدم الطلاب بدوراتك</span></div>
+        <div id="ovProgressSummary"><div class="empty-state">جاري التحميل...</div></div>
+      </div>
     </section>
 
     <!-- MATERIALS -->
     <section id="tab-materials" class="tab-section">
       <div class="card">
         <div class="card-header">
-          <span class="card-title">إضافة محاضرة / ملف / فيديو للدورة المختارة</span>
+          <span id="matFormHeading" class="card-title">إضافة محاضرة / ملف / فيديو للدورة المختارة</span>
+          <button type="button" id="cancelMatEditBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="cancelMaterialEdit()">إلغاء التعديل</button>
         </div>
         <form id="addMaterialForm">
+          <input type="hidden" id="matEditId" value="" />
           <div class="form-row">
             <div class="form-group"><label>الوحدة التدريبية</label><input id="matUnit" class="form-control" value="الوحدة الأولى" required /></div>
             <div class="form-group"><label>عنوان المحاضرة أو الملف</label><input id="matTitle" class="form-control" required placeholder="مثال: مقدمة في البرمجة الكائنية OOP" /></div>
@@ -69,7 +87,7 @@
             <div class="form-group"><label>الترتيب</label><input id="matOrder" type="number" class="form-control" value="1" min="1" /></div>
           </div>
           <div class="form-row">
-            <div class="form-group"><label>رفع ملف (PDF, PPTX, DOCX — حتى 25MB)</label><input id="matFile" type="file" class="form-control" accept=".pdf,.ppt,.pptx,.doc,.docx,.zip" /></div>
+            <div class="form-group"><label>رفع ملف جديد (PDF, PPTX, DOCX — حتى 25MB)</label><input id="matFile" type="file" class="form-control" accept=".pdf,.ppt,.pptx,.doc,.docx,.zip" /></div>
             <div class="form-group"><label>أو رابط فيديو / مرجع تعليمي</label><input id="matUrl" type="url" class="form-control" dir="ltr" placeholder="https://youtube.com/..." /></div>
           </div>
           <div class="form-group"><label>وصف مختصر</label><textarea id="matDesc" class="form-control" placeholder="أهداف المحاضرة..."></textarea></div>
@@ -82,11 +100,15 @@
       </div>
     </section>
 
-    <!-- EXAMS -->
+    <!-- EXAMS & RESULTS -->
     <section id="tab-exams" class="tab-section">
       <div class="card">
-        <div class="card-header"><span class="card-title">إنشاء اختبار جديد</span></div>
+        <div class="card-header">
+          <span id="exFormHeading" class="card-title">إنشاء اختبار جديد</span>
+          <button type="button" id="cancelExEditBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="cancelExamEdit()">إلغاء التعديل</button>
+        </div>
         <form id="addExamForm">
+          <input type="hidden" id="exEditId" value="" />
           <div class="form-row">
             <div class="form-group"><label>عنوان الاختبار</label><input id="exTitle" class="form-control" required placeholder="الاختبار النصفي" /></div>
             <div class="form-group"><label>مدة الاختبار (بالدقائق)</label><input id="exDuration" type="number" class="form-control" value="30" min="5" required /></div>
@@ -98,28 +120,41 @@
             <button type="button" class="btn btn-outline btn-sm" onclick="addQuestionBlock()">➕ إضافة سؤال</button>
           </div>
           <div id="examQuestionsBuilder"></div>
-          <button type="submit" class="btn btn-primary" style="margin-top:12px;">💾 نشر الاختبار للطلاب</button>
+          <button type="submit" id="saveExamBtn" class="btn btn-primary" style="margin-top:12px;">💾 نشر الاختبار للطلاب</button>
         </form>
       </div>
       <div class="card">
         <div class="card-header"><span class="card-title">الاختبارات الحالية</span></div>
         <div id="trainerExamsList"></div>
       </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">📊 نتائج الطلاب في الاختبارات</span></div>
+        <div id="trainerExamAttemptsList"></div>
+      </div>
     </section>
 
     <!-- ASSIGNMENTS & GRADING -->
     <section id="tab-assignments" class="tab-section">
       <div class="card">
-        <div class="card-header"><span class="card-title">إضافة واجب جديد</span></div>
+        <div class="card-header">
+          <span id="asFormHeading" class="card-title">إضافة واجب جديد</span>
+          <button type="button" id="cancelAsEditBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="cancelAssignEdit()">إلغاء التعديل</button>
+        </div>
         <form id="addAssignForm">
+          <input type="hidden" id="asEditId" value="" />
           <div class="form-row">
             <div class="form-group"><label>عنوان الواجب</label><input id="asTitle" class="form-control" required /></div>
             <div class="form-group"><label>موعد التسليم النهائي</label><input id="asDue" type="datetime-local" class="form-control" required /></div>
             <div class="form-group"><label>الدرجة القصوى</label><input id="asMax" type="number" class="form-control" value="20" required /></div>
           </div>
           <div class="form-group"><label>تعليمات الواجب</label><textarea id="asDesc" class="form-control"></textarea></div>
-          <button type="submit" class="btn btn-primary">➕ نشر الواجب</button>
+          <button type="submit" id="saveAssignBtn" class="btn btn-primary">➕ نشر الواجب</button>
         </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">قائمة الواجبات المنشورة في الدورة</span></div>
+        <div id="trainerAssignmentsList"></div>
       </div>
 
       <div class="card">
@@ -145,6 +180,11 @@
           <div class="form-group"><label>عنوان الجلسة</label><input id="attTitle" class="form-control" placeholder="المحاضرة الثالثة" /></div>
         </div>
         <div id="attendanceSheetBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">📁 سجل جلسات الحضور والغياب السابقة</span></div>
+        <div id="pastAttendanceLog"></div>
       </div>
     </section>
 
@@ -176,6 +216,9 @@
     let selectedCourseId = null;
     let courseEnrollments = [];
     let courseSubmissions = [];
+    let currentMaterials = [];
+    let currentExams = [];
+    let currentAssignments = [];
     let studentProfiles = {};
 
     function switchTab(tab) {
@@ -183,8 +226,16 @@
       document.querySelectorAll(".tab-section").forEach(s => s.classList.toggle("active", s.id === "tab-" + tab));
     }
 
+    function toLocalDatetimeValue(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return "";
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
     async function loadTrainerOverview() {
-      // RLS automatically filters courses to ONLY those assigned to this trainer!
+      // RLS guarantees only courses assigned to this trainer are returned!
       const { data: courses, error } = await window.sb.from("courses").select("*").order("created_at", { ascending: false });
       if (error) return BRISK.toast("تعذر جلب الدورات: " + error.message, "error");
       assignedCourses = courses || [];
@@ -199,16 +250,24 @@
       const grid = document.getElementById("assignedCoursesGrid");
       if (!assignedCourses.length) {
         grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">لم يتم تعيينك على أي دورة بعد. تواصل مع إدارة المنصة لتخصيص دوراتك.</div>`;
+        document.getElementById("ovUpcomingExams").innerHTML = `<div class="empty-state">لا توجد اختبارات قادمة.</div>`;
+        document.getElementById("ovTrainerAnns").innerHTML = `<div class="empty-state">لا توجد إعلانات حالياً.</div>`;
+        document.getElementById("ovProgressSummary").innerHTML = `<div class="empty-state">لا توجد بيانات تقدم حالياً.</div>`;
         return;
       }
 
       const courseIds = assignedCourses.map(c => c.id);
-      const [enrRes, subRes] = await Promise.all([
+      const cMap = Object.fromEntries(assignedCourses.map(c => [c.id, c]));
+      const [enrRes, subRes, examsAllRes, annsAllRes] = await Promise.all([
         window.sb.from("enrollments").select("*").in("course_id", courseIds),
-        window.sb.from("assignment_submissions").select("*").in("course_id", courseIds)
+        window.sb.from("assignment_submissions").select("*").in("course_id", courseIds),
+        window.sb.from("exams").select("*").in("course_id", courseIds).order("due_date", { ascending: true }),
+        window.sb.from("announcements").select("*").order("created_at", { ascending: false }).limit(8)
       ]);
       const allEnr = enrRes.data || [];
       const allSubs = subRes.data || [];
+      const allExams = examsAllRes.data || [];
+      const allAnns = annsAllRes.data || [];
 
       document.getElementById("kpiTrStudents").textContent = allEnr.filter(e => e.status === "approved" || e.status === "completed").length;
       document.getElementById("kpiTrPendingEnr").textContent = allEnr.filter(e => e.status === "pending").length;
@@ -231,6 +290,46 @@
         `;
       }).join("");
 
+      // Upcoming exams overview
+      const now = Date.now();
+      const upcomingEx = allExams.filter(ex => !ex.due_date || new Date(ex.due_date).getTime() >= now).slice(0, 5);
+      document.getElementById("ovUpcomingExams").innerHTML = upcomingEx.length ? upcomingEx.map(ex => `
+        <div class="list-item">
+          <div>
+            <strong>${BRISK.escapeHtml(ex.title)}</strong>
+            <div class="course-desc">${BRISK.escapeHtml(cMap[ex.course_id]?.title || "")} — آخر موعد: ${BRISK.formatDateTime(ex.due_date)}</div>
+          </div>
+          <span class="badge badge-gold">${ex.duration_minutes} د</span>
+        </div>
+      `).join("") : `<div class="empty-state">لا توجد اختبارات قادمة حالياً.</div>`;
+
+      // Announcements overview
+      document.getElementById("ovTrainerAnns").innerHTML = allAnns.length ? allAnns.slice(0, 5).map(a => `
+        <div class="list-item" style="display:block;">
+          <strong>${BRISK.escapeHtml(a.title)}</strong>
+          <div class="course-desc">${BRISK.escapeHtml(a.body)}</div>
+          <small style="color:var(--text-muted);">${BRISK.formatDate(a.created_at)}</small>
+        </div>
+      `).join("") : `<div class="empty-state">لا توجد إعلانات أو تنبيهات حالياً.</div>`;
+
+      // Student progress summary per course
+      document.getElementById("ovProgressSummary").innerHTML = assignedCourses.map(c => {
+        const cEnr = allEnr.filter(e => e.course_id === c.id && (e.status === "approved" || e.status === "completed"));
+        const avg = cEnr.length ? Math.round(cEnr.reduce((s, e) => s + (e.progress_percent || 0), 0) / cEnr.length) : 0;
+        return `
+          <div class="list-item">
+            <div>
+              <strong>${BRISK.escapeHtml(c.title)}</strong>
+              <div class="course-desc">عدد الطلاب المقبولين: ${cEnr.length}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;min-width:190px;">
+              <div class="progress-track" style="flex:1;"><div class="progress-fill" style="width:${avg}%;"></div></div>
+              <strong>${avg}%</strong>
+            </div>
+          </div>
+        `;
+      }).join("");
+
       if (!selectedCourseId && assignedCourses.length) {
         selectedCourseId = assignedCourses[0].id;
       }
@@ -242,33 +341,49 @@
 
     async function selectTrainerCourse(cid) {
       selectedCourseId = cid;
+      cancelMaterialEdit();
+      cancelExamEdit();
+      cancelAssignEdit();
       await loadSelectedCourseDetails();
     }
 
     async function loadSelectedCourseDetails() {
       if (!selectedCourseId) return;
-      const [matRes, exRes, asRes, subRes, enrRes, msgRes, certRes] = await Promise.all([
+      const [matRes, exRes, exAttRes, asRes, subRes, enrRes, attRecRes, msgRes, certRes] = await Promise.all([
         window.sb.from("course_materials").select("*").eq("course_id", selectedCourseId).order("sort_order", { ascending: true }),
         window.sb.from("exams").select("*").eq("course_id", selectedCourseId).order("created_at", { ascending: false }),
+        window.sb.from("exam_attempts").select("*").eq("course_id", selectedCourseId).order("submitted_at", { ascending: false }),
         window.sb.from("assignments").select("*").eq("course_id", selectedCourseId).order("created_at", { ascending: false }),
         window.sb.from("assignment_submissions").select("*").eq("course_id", selectedCourseId).order("submitted_at", { ascending: false }),
         window.sb.from("enrollments").select("*").eq("course_id", selectedCourseId),
+        window.sb.from("attendance_records").select("*").eq("course_id", selectedCourseId).order("session_date", { ascending: false }),
         window.sb.from("messages").select("*").eq("course_id", selectedCourseId).order("created_at", { ascending: false }),
         window.sb.from("certificates").select("*").eq("course_id", selectedCourseId)
       ]);
 
+      currentMaterials = matRes.data || [];
+      currentExams = exRes.data || [];
+      currentAssignments = asRes.data || [];
+      const examAttempts = exAttRes.data || [];
+      const attendanceRecords = attRecRes.data || [];
+
       courseEnrollments = (enrRes.data || []).filter(e => e.status === "approved" || e.status === "completed");
       courseSubmissions = subRes.data || [];
 
-      const stuIds = [...new Set([...courseEnrollments.map(e => e.student_id), ...courseSubmissions.map(s => s.student_id), ...(msgRes.data || []).map(m => m.sender_id)])];
+      const stuIds = [...new Set([
+        ...courseEnrollments.map(e => e.student_id),
+        ...courseSubmissions.map(s => s.student_id),
+        ...examAttempts.map(a => a.student_id),
+        ...attendanceRecords.map(a => a.student_id),
+        ...(msgRes.data || []).map(m => m.sender_id)
+      ])];
       if (stuIds.length) {
         const { data: profs } = await window.sb.from("profiles").select("id, full_name, email, whatsapp").in("id", stuIds);
         studentProfiles = Object.fromEntries((profs || []).map(p => [p.id, p]));
       }
 
-      // 1. Materials list
-      const mats = matRes.data || [];
-      document.getElementById("trainerMaterialsList").innerHTML = mats.length ? mats.map(m => `
+      // 1. Materials list (with Edit + Delete)
+      document.getElementById("trainerMaterialsList").innerHTML = currentMaterials.length ? currentMaterials.map(m => `
         <div class="list-item">
           <div>
             <span class="badge badge-purple">#${m.sort_order} — ${BRISK.escapeHtml(m.unit_title)}</span>
@@ -276,24 +391,66 @@
             <strong style="margin-right:6px;">${BRISK.escapeHtml(m.title)}</strong>
             <div class="course-desc">${BRISK.escapeHtml(m.description || "")}</div>
           </div>
-          <button class="btn btn-danger btn-sm" onclick="deleteMaterial('${m.id}')">حذف</button>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-outline btn-sm" onclick="editMaterial('${m.id}')">تعديل</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteMaterial('${m.id}')">حذف</button>
+          </div>
         </div>
       `).join("") : `<div class="empty-state">لا توجد محاضرات مضافة بعد.</div>`;
 
-      // 2. Exams list
-      const exs = exRes.data || [];
-      document.getElementById("trainerExamsList").innerHTML = exs.length ? exs.map(ex => `
+      // 2. Exams list (with Edit + Delete)
+      const exMap = Object.fromEntries(currentExams.map(e => [e.id, e]));
+      document.getElementById("trainerExamsList").innerHTML = currentExams.length ? currentExams.map(ex => `
         <div class="list-item">
           <div>
             <strong>${BRISK.escapeHtml(ex.title)}</strong>
-            <div class="course-desc">عدد الأسئلة: ${(ex.questions || []).length} | المدة: ${ex.duration_minutes} دقيقة | الدرجة: ${ex.total_marks}</div>
+            <div class="course-desc">عدد الأسئلة: ${(ex.questions || []).length} | المدة: ${ex.duration_minutes} دقيقة | الدرجة: ${ex.total_marks} | آخر موعد: ${BRISK.formatDateTime(ex.due_date)}</div>
           </div>
-          <button class="btn btn-danger btn-sm" onclick="deleteExam('${ex.id}')">حذف</button>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-outline btn-sm" onclick="editExam('${ex.id}')">تعديل</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteExam('${ex.id}')">حذف</button>
+          </div>
         </div>
       `).join("") : `<div class="empty-state">لا توجد اختبارات بعد.</div>`;
 
-      // 3. Submissions grading list
-      const asMap = Object.fromEntries((asRes.data || []).map(a => [a.id, a]));
+      // 2b. Exam Attempts table
+      document.getElementById("trainerExamAttemptsList").innerHTML = examAttempts.length ? `
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>الطالب</th><th>الاختبار</th><th>النتيجة</th><th>تاريخ التقديم</th></tr></thead>
+          <tbody>
+            ${examAttempts.map(at => {
+              const stu = studentProfiles[at.student_id] || {};
+              const ex = exMap[at.exam_id] || {};
+              return `
+                <tr>
+                  <td><strong>${BRISK.escapeHtml(stu.full_name || stu.email || "طالب")}</strong></td>
+                  <td>${BRISK.escapeHtml(ex.title || "اختبار")}</td>
+                  <td><span class="badge badge-green">${at.score} / ${at.max_score}</span></td>
+                  <td>${BRISK.formatDateTime(at.submitted_at)}</td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table></div>
+      ` : `<div class="empty-state">لم يتقدم أي طالب للاختبارات في هذه الدورة بعد.</div>`;
+
+      // 3a. Assignments list (with Edit + Delete)
+      const asMap = Object.fromEntries(currentAssignments.map(a => [a.id, a]));
+      document.getElementById("trainerAssignmentsList").innerHTML = currentAssignments.length ? currentAssignments.map(a => `
+        <div class="list-item">
+          <div>
+            <strong>${BRISK.escapeHtml(a.title)}</strong>
+            <div class="course-desc">${BRISK.escapeHtml(a.description || "")}</div>
+            <div class="course-desc">آخر موعد: ${BRISK.formatDateTime(a.due_date)} | الدرجة القصوى: ${a.max_score}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-outline btn-sm" onclick="editAssignment('${a.id}')">تعديل</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteAssignment('${a.id}')">حذف</button>
+          </div>
+        </div>
+      `).join("") : `<div class="empty-state">لا توجد واجبات مضافة بعد.</div>`;
+
+      // 3b. Submissions grading list
       document.getElementById("trainerSubmissionsList").innerHTML = courseSubmissions.length ? courseSubmissions.map(s => {
         const stu = studentProfiles[s.student_id] || {};
         const as = asMap[s.assignment_id] || {};
@@ -344,7 +501,7 @@
         </table></div>
       ` : `<div class="empty-state">لا يوجد طلاب مقبولون في هذه الدورة حتى الآن.</div>`;
 
-      // 5. Attendance sheet
+      // 5. Attendance sheet + past log
       document.getElementById("attDate").value = new Date().toISOString().split("T")[0];
       document.getElementById("attendanceSheetBox").innerHTML = courseEnrollments.length ? `
         ${courseEnrollments.map(e => {
@@ -364,6 +521,25 @@
         <button class="btn btn-primary" onclick="saveAttendance()">💾 حفظ كشف الحضور</button>
       ` : `<div class="empty-state">لا يوجد طلاب لتسجيل حضورهم.</div>`;
 
+      document.getElementById("pastAttendanceLog").innerHTML = attendanceRecords.length ? `
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>التاريخ</th><th>عنوان الجلسة</th><th>الطالب</th><th>الحالة</th></tr></thead>
+          <tbody>
+            ${attendanceRecords.slice(0, 60).map(r => {
+              const stu = studentProfiles[r.student_id] || {};
+              return `
+                <tr>
+                  <td>${BRISK.formatDate(r.session_date)}</td>
+                  <td>${BRISK.escapeHtml(r.session_title || "جلسة")}</td>
+                  <td><strong>${BRISK.escapeHtml(stu.full_name || stu.email || "طالب")}</strong></td>
+                  <td>${BRISK.statusBadge(r.status)}</td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table></div>
+      ` : `<div class="empty-state">لم يتم تسجيل جلسات حضور سابقة لهذه الدورة بعد.</div>`;
+
       // 6. Messages
       const msgs = msgRes.data || [];
       document.getElementById("trainerMessagesList").innerHTML = msgs.length ? msgs.map(m => {
@@ -381,10 +557,36 @@
       }).join("") : `<div class="empty-state">لا توجد رسائل من طلاب هذه الدورة.</div>`;
     }
 
-    // ADD MATERIAL
+    // MATERIALS ADD & EDIT
+    function editMaterial(id) {
+      const m = currentMaterials.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById("matEditId").value = m.id;
+      document.getElementById("matUnit").value = m.unit_title || "";
+      document.getElementById("matTitle").value = m.title || "";
+      document.getElementById("matType").value = m.material_type || "lecture";
+      document.getElementById("matOrder").value = m.sort_order || 1;
+      document.getElementById("matUrl").value = m.external_url || "";
+      document.getElementById("matDesc").value = m.description || "";
+      document.getElementById("matFormHeading").textContent = "تعديل المحتوى: " + (m.title || "");
+      document.getElementById("addMatBtn").textContent = "💾 حفظ تعديل المحتوى";
+      document.getElementById("cancelMatEditBtn").style.display = "inline-flex";
+      document.getElementById("tab-materials").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function cancelMaterialEdit() {
+      document.getElementById("addMaterialForm").reset();
+      document.getElementById("matEditId").value = "";
+      document.getElementById("matUnit").value = "الوحدة الأولى";
+      document.getElementById("matFormHeading").textContent = "إضافة محاضرة / ملف / فيديو للدورة المختارة";
+      document.getElementById("addMatBtn").textContent = "➕ إضافة المحتوى للدورة";
+      document.getElementById("cancelMatEditBtn").style.display = "none";
+    }
+
     document.getElementById("addMaterialForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!selectedCourseId) return BRISK.toast("اختر دورة أولاً", "error");
+      const editId = document.getElementById("matEditId").value;
       const btn = document.getElementById("addMatBtn");
       btn.disabled = true; btn.textContent = "جاري الحفظ...";
 
@@ -398,26 +600,38 @@
           fileName = file.name;
           await BRISK.uploadFile("course-materials", filePath, file);
         }
-        const { error } = await window.sb.from("course_materials").insert({
-          course_id: selectedCourseId,
+
+        const payload = {
           unit_title: document.getElementById("matUnit").value.trim(),
           title: document.getElementById("matTitle").value.trim(),
           material_type: document.getElementById("matType").value,
           sort_order: Number(document.getElementById("matOrder").value || 1),
           external_url: document.getElementById("matUrl").value.trim() || null,
-          description: document.getElementById("matDesc").value.trim(),
-          file_path: filePath,
-          file_name: fileName,
-          created_by: ctx.user.id
-        });
-        if (error) throw error;
-        e.target.reset();
-        BRISK.toast("تمت إضافة المحتوى وإشعار طلاب الدورة!", "success");
+          description: document.getElementById("matDesc").value.trim()
+        };
+        if (filePath) {
+          payload.file_path = filePath;
+          payload.file_name = fileName;
+        }
+
+        if (editId) {
+          const { error } = await window.sb.from("course_materials").update(payload).eq("id", editId);
+          if (error) throw error;
+          BRISK.toast("تم تحديث المحتوى التدريبي بنجاح!", "success");
+        } else {
+          payload.course_id = selectedCourseId;
+          payload.created_by = ctx.user.id;
+          const { error } = await window.sb.from("course_materials").insert(payload);
+          if (error) throw error;
+          BRISK.toast("تمت إضافة المحتوى وإشعار طلاب الدورة!", "success");
+        }
+        cancelMaterialEdit();
         await loadSelectedCourseDetails();
       } catch (err) {
         BRISK.toast("خطأ: " + err.message, "error");
       } finally {
-        btn.disabled = false; btn.textContent = "➕ إضافة المحتوى للدورة";
+        btn.disabled = false;
+        btn.textContent = document.getElementById("matEditId").value ? "💾 حفظ تعديل المحتوى" : "➕ إضافة المحتوى للدورة";
       }
     });
 
@@ -429,28 +643,62 @@
       await loadSelectedCourseDetails();
     }
 
-    // EXAM BUILDER
-    function addQuestionBlock() {
+    // EXAMS ADD & EDIT
+    function addQuestionBlock(qData = null) {
       const wrap = document.getElementById("examQuestionsBuilder");
       const idx = wrap.children.length + 1;
+      const opts = qData?.options || ["", "", "", ""];
+      const corr = qData?.correct ?? 0;
+      const pts = qData?.points ?? 10;
       wrap.insertAdjacentHTML("beforeend", `
         <div class="card q-block" style="padding:14px;background:var(--surface-alt);">
           <div class="form-row">
-            <div class="form-group" style="grid-column:1/-1;"><label>السؤال #${idx}</label><input class="form-control q-text" required placeholder="نص السؤال..." /></div>
-            <div class="form-group"><input class="form-control q-opt0" required placeholder="الخيار 1" /></div>
-            <div class="form-group"><input class="form-control q-opt1" required placeholder="الخيار 2" /></div>
-            <div class="form-group"><input class="form-control q-opt2" required placeholder="الخيار 3" /></div>
-            <div class="form-group"><input class="form-control q-opt3" required placeholder="الخيار 4" /></div>
+            <div class="form-group" style="grid-column:1/-1;"><label>السؤال #${idx}</label><input class="form-control q-text" required placeholder="نص السؤال..." value="${BRISK.escapeHtml(qData?.question || "")}" /></div>
+            <div class="form-group"><input class="form-control q-opt0" required placeholder="الخيار 1" value="${BRISK.escapeHtml(opts[0] || "")}" /></div>
+            <div class="form-group"><input class="form-control q-opt1" required placeholder="الخيار 2" value="${BRISK.escapeHtml(opts[1] || "")}" /></div>
+            <div class="form-group"><input class="form-control q-opt2" required placeholder="الخيار 3" value="${BRISK.escapeHtml(opts[2] || "")}" /></div>
+            <div class="form-group"><input class="form-control q-opt3" required placeholder="الخيار 4" value="${BRISK.escapeHtml(opts[3] || "")}" /></div>
             <div class="form-group">
               <label>الإجابة الصحيحة</label>
               <select class="form-control q-correct">
-                <option value="0">الخيار 1</option><option value="1">الخيار 2</option><option value="2">الخيار 3</option><option value="3">الخيار 4</option>
+                <option value="0" ${corr == 0 ? "selected" : ""}>الخيار 1</option>
+                <option value="1" ${corr == 1 ? "selected" : ""}>الخيار 2</option>
+                <option value="2" ${corr == 2 ? "selected" : ""}>الخيار 3</option>
+                <option value="3" ${corr == 3 ? "selected" : ""}>الخيار 4</option>
               </select>
             </div>
-            <div class="form-group"><label>الدرجة</label><input type="number" class="form-control q-pts" value="10" required /></div>
+            <div class="form-group"><label>الدرجة</label><input type="number" class="form-control q-pts" value="${pts}" required /></div>
           </div>
         </div>
       `);
+    }
+
+    function editExam(id) {
+      const ex = currentExams.find(x => x.id === id);
+      if (!ex) return;
+      document.getElementById("exEditId").value = ex.id;
+      document.getElementById("exTitle").value = ex.title || "";
+      document.getElementById("exDuration").value = ex.duration_minutes || 30;
+      document.getElementById("exMarks").value = ex.total_marks || 100;
+      document.getElementById("exDue").value = toLocalDatetimeValue(ex.due_date);
+      document.getElementById("examQuestionsBuilder").innerHTML = "";
+      const qs = Array.isArray(ex.questions) ? ex.questions : [];
+      if (qs.length) qs.forEach(q => addQuestionBlock(q));
+      else addQuestionBlock();
+      document.getElementById("exFormHeading").textContent = "تعديل الاختبار: " + (ex.title || "");
+      document.getElementById("saveExamBtn").textContent = "💾 حفظ تعديل الاختبار";
+      document.getElementById("cancelExEditBtn").style.display = "inline-flex";
+      document.getElementById("tab-exams").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function cancelExamEdit() {
+      document.getElementById("addExamForm").reset();
+      document.getElementById("exEditId").value = "";
+      document.getElementById("examQuestionsBuilder").innerHTML = "";
+      addQuestionBlock();
+      document.getElementById("exFormHeading").textContent = "إنشاء اختبار جديد";
+      document.getElementById("saveExamBtn").textContent = "💾 نشر الاختبار للطلاب";
+      document.getElementById("cancelExEditBtn").style.display = "none";
     }
 
     document.getElementById("addExamForm").addEventListener("submit", async (e) => {
@@ -464,46 +712,90 @@
         correct: Number(b.querySelector(".q-correct").value),
         points: Number(b.querySelector(".q-pts").value || 10)
       }));
-      const { error } = await window.sb.from("exams").insert({
-        course_id: selectedCourseId,
+      const editId = document.getElementById("exEditId").value;
+      const payload = {
         title: document.getElementById("exTitle").value.trim(),
         duration_minutes: Number(document.getElementById("exDuration").value || 30),
         total_marks: Number(document.getElementById("exMarks").value || 100),
         due_date: document.getElementById("exDue").value || null,
-        questions,
-        created_by: ctx.user.id
-      });
+        questions
+      };
+      let error;
+      if (editId) {
+        ({ error } = await window.sb.from("exams").update(payload).eq("id", editId));
+      } else {
+        payload.course_id = selectedCourseId;
+        payload.created_by = ctx.user.id;
+        ({ error } = await window.sb.from("exams").insert(payload));
+      }
       if (error) return BRISK.toast("خطأ: " + error.message, "error");
-      e.target.reset();
-      document.getElementById("examQuestionsBuilder").innerHTML = "";
-      addQuestionBlock();
-      BRISK.toast("تم نشر الاختبار بنجاح!", "success");
+      BRISK.toast(editId ? "تم تحديث الاختبار بنجاح!" : "تم نشر الاختبار بنجاح!", "success");
+      cancelExamEdit();
       await loadSelectedCourseDetails();
+      await loadTrainerOverview();
     });
 
     async function deleteExam(id) {
       if (!confirm("حذف الاختبار؟")) return;
       await window.sb.from("exams").delete().eq("id", id);
       await loadSelectedCourseDetails();
+      await loadTrainerOverview();
     }
 
-    // ADD ASSIGNMENT
+    // ASSIGNMENTS ADD & EDIT
+    function editAssignment(id) {
+      const a = currentAssignments.find(x => x.id === id);
+      if (!a) return;
+      document.getElementById("asEditId").value = a.id;
+      document.getElementById("asTitle").value = a.title || "";
+      document.getElementById("asDue").value = toLocalDatetimeValue(a.due_date);
+      document.getElementById("asMax").value = a.max_score || 20;
+      document.getElementById("asDesc").value = a.description || "";
+      document.getElementById("asFormHeading").textContent = "تعديل الواجب: " + (a.title || "");
+      document.getElementById("saveAssignBtn").textContent = "💾 حفظ تعديل الواجب";
+      document.getElementById("cancelAsEditBtn").style.display = "inline-flex";
+      document.getElementById("tab-assignments").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function cancelAssignEdit() {
+      document.getElementById("addAssignForm").reset();
+      document.getElementById("asEditId").value = "";
+      document.getElementById("asFormHeading").textContent = "إضافة واجب جديد";
+      document.getElementById("saveAssignBtn").textContent = "➕ نشر الواجب";
+      document.getElementById("cancelAsEditBtn").style.display = "none";
+    }
+
     document.getElementById("addAssignForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!selectedCourseId) return BRISK.toast("اختر دورة أولاً", "error");
-      const { error } = await window.sb.from("assignments").insert({
-        course_id: selectedCourseId,
+      const editId = document.getElementById("asEditId").value;
+      const payload = {
         title: document.getElementById("asTitle").value.trim(),
         due_date: document.getElementById("asDue").value,
         max_score: Number(document.getElementById("asMax").value || 20),
-        description: document.getElementById("asDesc").value.trim(),
-        created_by: ctx.user.id
-      });
+        description: document.getElementById("asDesc").value.trim()
+      };
+      let error;
+      if (editId) {
+        ({ error } = await window.sb.from("assignments").update(payload).eq("id", editId));
+      } else {
+        payload.course_id = selectedCourseId;
+        payload.created_by = ctx.user.id;
+        ({ error } = await window.sb.from("assignments").insert(payload));
+      }
       if (error) return BRISK.toast("خطأ: " + error.message, "error");
-      e.target.reset();
-      BRISK.toast("تم نشر الواجب بنجاح!", "success");
+      BRISK.toast(editId ? "تم تحديث الواجب بنجاح!" : "تم نشر الواجب بنجاح!", "success");
+      cancelAssignEdit();
       await loadSelectedCourseDetails();
     });
+
+    async function deleteAssignment(id) {
+      if (!confirm("هل تريد حذف هذا الواجب؟")) return;
+      const { error } = await window.sb.from("assignments").delete().eq("id", id);
+      if (error) return BRISK.toast(error.message, "error");
+      BRISK.toast("تم حذف الواجب", "success");
+      await loadSelectedCourseDetails();
+    }
 
     async function openSubmissionFile(path) {
       try {
@@ -537,10 +829,10 @@
       const { error } = await window.sb.from("attendance_records").upsert(rows, { onConflict: "course_id,student_id,session_date" });
       if (error) return BRISK.toast(error.message, "error");
       BRISK.toast("تم حفظ كشف الحضور بنجاح!", "success");
+      await loadSelectedCourseDetails();
     }
 
     async function requestCertificate(studentId) {
-      // Trainer can only create pending_admin certificates; Admin approves!
       const { error } = await window.sb.from("certificates").insert({
         course_id: selectedCourseId,
         student_id: studentId,
@@ -574,6 +866,7 @@
       if (error) return BRISK.toast(error.message, "error");
       e.target.reset();
       BRISK.toast("تم نشر الإعلان لطلاب الدورة!", "success");
+      await loadTrainerOverview();
     });
 
     async function replyStudentMsg(msgId) {
@@ -590,7 +883,7 @@
     (async () => {
       ctx = await BRISK.initPortal(["trainer"], "بوابة المدرب");
       if (!ctx) return;
-      document.getElementById("trWelcome").textContent = `أهلاً بك، المدرب ${ctx.profile.full_name || ""} 👨‍🏫`;
+      document.getElementById("trWelcome").textContent = `أهلاً بك، ${ctx.profile.full_name || "المدرب"} 👨‍🏫`;
       document.getElementById("portalMainContent").style.display = "block";
       addQuestionBlock();
       await loadTrainerOverview();

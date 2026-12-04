@@ -1,11 +1,13 @@
 /* ==========================================================================
-   BRISK Platform 1.0 - Shared Portal Shell, Auth Guard, Drawer & Dynamic CMS
+   BRISK Platform 1.0 - Shared Portal Shell, Auth Guard, Drawer, i18n & CMS
    ========================================================================== */
 window.BRISK = (function () {
   let currentUser = null;
   let currentProfile = null;
   let notifications = [];
   let cmsPagesCache = null;
+  let currentLang = localStorage.getItem("brisk_lang") || "ar";
+  let currentOverlayPage = null;
 
   const CMS_STORAGE_BUCKET = "cms-media";
   const CMS_IMAGE_EXTS = ["jpg", "jpeg", "png", "webp"];
@@ -66,7 +68,9 @@ window.BRISK = (function () {
     absent: { label: "غائب", cls: "badge-red" },
     present: { label: "حاضر", cls: "badge-green" },
     late: { label: "متأخر", cls: "badge-gold" },
-    excused: { label: "بعذر", cls: "badge-blue" }
+    excused: { label: "بعذر", cls: "badge-blue" },
+    active: { label: "نشطة", cls: "badge-green" },
+    ended: { label: "منتهية", cls: "badge-gray" }
   };
 
   const PRIORITY_MAP = {
@@ -89,14 +93,14 @@ window.BRISK = (function () {
   function formatDate(d) {
     if (!d) return "—";
     try {
-      return new Date(d).toLocaleDateString("ar-EG", { year: "numeric", month: "short", day: "numeric" });
+      return new Date(d).toLocaleDateString(currentLang === "en" ? "en-US" : "ar-EG", { year: "numeric", month: "short", day: "numeric" });
     } catch { return d; }
   }
 
   function formatDateTime(d) {
     if (!d) return "—";
     try {
-      return new Date(d).toLocaleString("ar-EG", { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+      return new Date(d).toLocaleString(currentLang === "en" ? "en-US" : "ar-EG", { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
     } catch { return d; }
   }
 
@@ -135,6 +139,30 @@ window.BRISK = (function () {
   function toggleTheme() {
     const cur = document.documentElement.getAttribute("data-theme") || "light";
     applyTheme(cur === "dark" ? "light" : "dark");
+  }
+
+  function applyLang(lang) {
+    currentLang = lang === "en" ? "en" : "ar";
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = currentLang === "en" ? "ltr" : "rtl";
+    localStorage.setItem("brisk_lang", currentLang);
+    const btn = document.getElementById("briskLangBtn");
+    if (btn) btn.textContent = currentLang === "en" ? "عربي" : "EN";
+    // Refresh drawer CMS labels
+    document.querySelectorAll(".drawer-cms-item").forEach(el => {
+      const slug = el.dataset.slug;
+      const p = (cmsPagesCache || DEFAULT_CMS_PAGES).find(x => x.slug === slug);
+      if (p) {
+        el.textContent = `${p.icon || "📄"} ${currentLang === "en" ? (p.title_en || p.title_ar) : p.title_ar}`;
+      }
+    });
+    if (currentOverlayPage && currentOverlayPage !== "home" && currentOverlayPage !== "profile") {
+      showInfoPage(currentOverlayPage);
+    }
+  }
+
+  function toggleLang() {
+    applyLang(currentLang === "ar" ? "en" : "ar");
   }
 
   function validateFile(file, allowedExts, maxMB = 15) {
@@ -178,7 +206,7 @@ window.BRISK = (function () {
     rows.forEach(r => {
       csvRows.push(r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
     });
-    const blob = new Blob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob(["﻿" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = filename;
@@ -248,17 +276,23 @@ window.BRISK = (function () {
   }
 
   function renderCmsBlocksHTML(pageMeta, blocks, targetContext = "website") {
-    const title = pageMeta?.title_ar || pageMeta?.slug || "محتوى الصفحة";
+    const title = currentLang === "en"
+      ? (pageMeta?.title_en || pageMeta?.title_ar || pageMeta?.slug || "Page Content")
+      : (pageMeta?.title_ar || pageMeta?.slug || "محتوى الصفحة");
+
     if (!blocks || !blocks.length) {
       return `
         <div class="card">
           <div class="card-header"><span class="card-title">${escapeHtml(title)}</span></div>
-          <div class="empty-state" style="padding:24px;">لا يوجد محتوى منشور لهذا القسم حالياً في (${escapeHtml(targetContext)}).</div>
+          <div class="empty-state" style="padding:24px;">${currentLang === "en" ? "No published content available for this section yet." : "لا يوجد محتوى منشور لهذا القسم حالياً في (" + escapeHtml(targetContext) + ")."}</div>
         </div>
       `;
     }
 
     const itemsHTML = blocks.map(b => {
+      const bTitle = currentLang === "en" ? (b.title_en || b.title) : b.title;
+      const bSubtitle = currentLang === "en" ? (b.subtitle_en || b.subtitle) : b.subtitle;
+      const bBody = currentLang === "en" ? (b.body_en || b.body) : b.body;
       const paragraphs = Array.isArray(b.paragraphs) ? b.paragraphs.filter(Boolean) : [];
       const subheadings = Array.isArray(b.subheadings) ? b.subheadings.filter(Boolean) : [];
       const bullets = Array.isArray(b.bullet_items) ? b.bullet_items.filter(Boolean) : [];
@@ -268,22 +302,23 @@ window.BRISK = (function () {
 
       const metaBadges = [
         b.category ? `<span class="badge badge-purple">${escapeHtml(b.category)}</span>` : "",
-        b.partner_type ? `<span class="badge badge-gold">${escapeHtml(b.partner_type)}</span>` : "",
+        b.partner_type && b.page_slug === "partnerships" ? `<span class="badge badge-gold">${escapeHtml(b.partner_type)}</span>` : "",
+        b.partner_status && b.page_slug === "partnerships" ? statusBadge(b.partner_status) : "",
         b.event_date ? `<span class="badge badge-gray">${escapeHtml(formatDate(b.event_date))}</span>` : "",
         b.job_title ? `<span class="badge badge-blue">${escapeHtml(b.job_title)}${b.department ? " — " + escapeHtml(b.department) : ""}</span>` : ""
       ].filter(Boolean).join(" ");
 
       const textBodyHTML = `
-        ${b.subtitle ? `<div style="font-weight:700;color:var(--purple);margin-bottom:8px;">${escapeHtml(b.subtitle)}</div>` : ""}
-        ${b.body ? `<p style="line-height:1.85;margin-bottom:10px;">${escapeHtml(b.body)}</p>` : ""}
+        ${bSubtitle ? `<div style="font-weight:700;color:var(--purple);margin-bottom:8px;">${escapeHtml(bSubtitle)}</div>` : ""}
+        ${bBody ? `<p style="line-height:1.85;margin-bottom:10px;">${escapeHtml(bBody)}</p>` : ""}
         ${b.bio ? `<p style="line-height:1.85;margin-bottom:10px;">${escapeHtml(b.bio)}</p>` : ""}
         ${b.extra_description ? `<p class="course-desc" style="margin-bottom:10px;">${escapeHtml(b.extra_description)}</p>` : ""}
         ${paragraphs.map(p => `<p style="line-height:1.85;margin-bottom:10px;">${escapeHtml(typeof p === "string" ? p : (p.text || ""))}</p>`).join("")}
         ${subheadings.map(sh => `<h4 style="color:var(--purple);margin:14px 0 6px;">${escapeHtml(typeof sh === "string" ? sh : (sh.title || ""))}</h4>`).join("")}
-        ${bullets.length ? `<ul style="padding-right:20px;margin:10px 0;line-height:1.8;">${bullets.map(item => `<li>${escapeHtml(typeof item === "string" ? item : (item.text || ""))}</li>`).join("")}</ul>` : ""}
+        ${bullets.length ? `<ul style="padding-inline-start:20px;margin:10px 0;line-height:1.8;">${bullets.map(item => `<li>${escapeHtml(typeof item === "string" ? item : (item.text || ""))}</li>`).join("")}</ul>` : ""}
         ${links.length ? `
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-            ${links.map(l => `<a href="${escapeHtml(l.url || l.href)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">${escapeHtml(l.label || l.title || "فتح الرابط")} ↗</a>`).join("")}
+            ${links.map(l => `<a href="${escapeHtml(l.url || l.href)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">${escapeHtml(l.label || l.title || (currentLang === "en" ? "Open Link" : "فتح الرابط"))} ↗</a>`).join("")}
           </div>
         ` : ""}
       `;
@@ -295,7 +330,7 @@ window.BRISK = (function () {
       return `
         <article class="partner-card" style="margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
-            <h3 style="color:var(--purple);margin:0;">${escapeHtml(b.title)}</h3>
+            <h3 style="color:var(--purple);margin:0;">${escapeHtml(bTitle)}</h3>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">${metaBadges}</div>
           </div>
           ${contentBody}
@@ -307,7 +342,7 @@ window.BRISK = (function () {
       <div class="card">
         <div class="card-header">
           <span class="card-title">${escapeHtml(title)}</span>
-          ${pageMeta?.description_ar ? `<span class="course-desc">${escapeHtml(pageMeta.description_ar)}</span>` : ""}
+          ${pageMeta?.description_ar && currentLang === "ar" ? `<span class="course-desc">${escapeHtml(pageMeta.description_ar)}</span>` : ""}
         </div>
         ${itemsHTML}
       </div>
@@ -348,6 +383,7 @@ window.BRISK = (function () {
 
   async function showInfoPage(pageKey) {
     closeDrawer();
+    currentOverlayPage = pageKey;
     const portalMain = document.getElementById("portalMainContent");
     const infoOverlay = document.getElementById("briskInfoOverlay");
     if (pageKey === "home") {
@@ -358,10 +394,12 @@ window.BRISK = (function () {
     if (portalMain) portalMain.style.display = "none";
     if (!infoOverlay) return;
 
+    const backLabel = currentLang === "en" ? "← Back to Dashboard" : "← العودة إلى لوحة التحكم";
+
     if (pageKey === "profile") {
       infoOverlay.innerHTML = `
         <div style="margin-bottom:14px;">
-          <button class="btn btn-outline" onclick="BRISK.showInfoPage('home')">← العودة إلى لوحة التحكم</button>
+          <button class="btn btn-outline" onclick="BRISK.showInfoPage('home')">${backLabel}</button>
         </div>
         <div class="card">
           <div class="card-header"><span class="card-title">الملف الشخصي</span></div>
@@ -432,7 +470,7 @@ window.BRISK = (function () {
 
     infoOverlay.innerHTML = `
       <div style="margin-bottom:14px;">
-        <button class="btn btn-outline" onclick="BRISK.showInfoPage('home')">← العودة إلى لوحة التحكم</button>
+        <button class="btn btn-outline" onclick="BRISK.showInfoPage('home')">${backLabel}</button>
       </div>
       <div class="card"><div class="empty-state" style="padding:24px;">جاري تحميل المحتوى من قاعدة البيانات...</div></div>
     `;
@@ -440,7 +478,7 @@ window.BRISK = (function () {
     const bodyHTML = await loadCmsPage(pageKey, currentProfile?.role || "website");
     infoOverlay.innerHTML = `
       <div style="margin-bottom:14px;">
-        <button class="btn btn-outline" onclick="BRISK.showInfoPage('home')">← العودة إلى لوحة التحكم</button>
+        <button class="btn btn-outline" onclick="BRISK.showInfoPage('home')">${backLabel}</button>
       </div>
       ${bodyHTML}
     `;
@@ -462,33 +500,35 @@ window.BRISK = (function () {
 
   async function loadNotifications() {
     if (!currentUser) return;
-    const { data } = await window.sb
-      .from("notifications")
-      .select("*")
-      .eq("user_id", currentUser.id)
-      .order("created_at", { ascending: false })
-      .limit(25);
-    notifications = data || [];
-    const unreadCount = notifications.filter(n => !n.is_read).length;
-    const badge = document.getElementById("briskNotifBadge");
-    if (badge) {
-      badge.textContent = unreadCount;
-      badge.style.display = unreadCount > 0 ? "flex" : "none";
-    }
-    const list = document.getElementById("briskNotifList");
-    if (list) {
-      if (!notifications.length) {
-        list.innerHTML = `<div class="empty-state" style="padding:20px;">لا توجد إشعارات حالياً.</div>`;
-      } else {
-        list.innerHTML = notifications.map(n => `
-          <div class="notif-item ${n.is_read ? "" : "unread"}" onclick="BRISK.markNotifRead('${n.id}')">
-            <div class="notif-title">${escapeHtml(n.title)}</div>
-            <div class="notif-body">${escapeHtml(n.body)}</div>
-            <div class="notif-time">${formatDateTime(n.created_at)}</div>
-          </div>
-        `).join("");
+    try {
+      const { data } = await window.sb
+        .from("notifications")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false })
+        .limit(25);
+      notifications = data || [];
+      const unreadCount = notifications.filter(n => !n.is_read).length;
+      const badge = document.getElementById("briskNotifBadge");
+      if (badge) {
+        badge.textContent = unreadCount;
+        badge.style.display = unreadCount > 0 ? "flex" : "none";
       }
-    }
+      const list = document.getElementById("briskNotifList");
+      if (list) {
+        if (!notifications.length) {
+          list.innerHTML = `<div class="empty-state" style="padding:20px;">لا توجد إشعارات حالياً.</div>`;
+        } else {
+          list.innerHTML = notifications.map(n => `
+            <div class="notif-item ${n.is_read ? "" : "unread"}" onclick="BRISK.markNotifRead('${n.id}')">
+              <div class="notif-title">${escapeHtml(n.title)}</div>
+              <div class="notif-body">${escapeHtml(n.body)}</div>
+              <div class="notif-time">${formatDateTime(n.created_at)}</div>
+            </div>
+          `).join("");
+        }
+      }
+    } catch (_) {}
     return notifications;
   }
 
@@ -511,7 +551,7 @@ window.BRISK = (function () {
 
   function renderShell(portalTitle) {
     const drawerLinksHTML = DEFAULT_CMS_PAGES.map(p =>
-      `<button class="drawer-item" onclick="BRISK.showInfoPage('${escapeHtml(p.slug)}')">${escapeHtml(p.icon)} ${escapeHtml(p.title_ar)}</button>`
+      `<button class="drawer-item drawer-cms-item" data-slug="${escapeHtml(p.slug)}" onclick="BRISK.showInfoPage('${escapeHtml(p.slug)}')">${escapeHtml(p.icon)} ${escapeHtml(currentLang === "en" ? p.title_en : p.title_ar)}</button>`
     ).join("\n          ");
 
     const shellHTML = `
@@ -527,6 +567,7 @@ window.BRISK = (function () {
           </div>
         </div>
         <div class="header-left">
+          <button id="briskLangBtn" class="icon-btn" onclick="BRISK.toggleLang()" title="تبديل اللغة" style="width:auto;padding:0 10px;font-size:13px;font-weight:800;">${currentLang === "en" ? "عربي" : "EN"}</button>
           <button id="briskThemeBtn" class="icon-btn" onclick="BRISK.toggleTheme()" title="الوضع الليلي / النهاري">🌙</button>
           <button class="icon-btn" onclick="BRISK.toggleNotifications()" title="الإشعارات">
             🔔<span id="briskNotifBadge" class="notif-badge">0</span>
@@ -557,6 +598,7 @@ window.BRISK = (function () {
         </div>
         <nav class="drawer-nav">
           <button class="drawer-item active" onclick="BRISK.showInfoPage('home')">🏠 الرئيسية (لوحة التحكم)</button>
+          <a class="drawer-item" href="./index.html">🌐 الموقع العام (الرئيسية للزوار)</a>
           <div class="drawer-divider"></div>
           ${drawerLinksHTML}
           <div class="drawer-divider"></div>
@@ -568,6 +610,7 @@ window.BRISK = (function () {
     `;
     document.body.insertAdjacentHTML("afterbegin", shellHTML);
     applyTheme(localStorage.getItem("brisk_theme") || "light");
+    applyLang(currentLang);
   }
 
   async function initPortal(allowedRoles, portalTitle) {
@@ -625,6 +668,7 @@ window.BRISK = (function () {
     openDrawer,
     closeDrawer,
     toggleTheme,
+    toggleLang,
     toggleNotifications,
     loadNotifications,
     markNotifRead,
@@ -647,264 +691,7 @@ window.BRISK = (function () {
     ROLE_LABELS,
     CMS_STORAGE_BUCKET,
     CMS_IMAGE_EXTS,
-    getNotifications: () => notifications,
-    getProfile: () => currentProfile,
-    getUser: () => currentUser
-  };
-})();
- </div>
-          </form>
-        </div>`
-    };
-    return pages[pageKey] || pages.about;
-  }
-
-  function showInfoPage(pageKey) {
-    closeDrawer();
-    const portalMain = document.getElementById("portalMainContent");
-    const infoOverlay = document.getElementById("briskInfoOverlay");
-    if (pageKey === "home") {
-      if (infoOverlay) infoOverlay.classList.remove("active");
-      if (portalMain) portalMain.style.display = "block";
-      return;
-    }
-    if (portalMain) portalMain.style.display = "none";
-    if (infoOverlay) {
-      infoOverlay.innerHTML = `
-        <div style="margin-bottom:14px;">
-          <button class="btn btn-outline" onclick="BRISK.showInfoPage('home')">← العودة إلى لوحة التحكم</button>
-        </div>
-        ${getInfoPageHTML(pageKey)}
-      `;
-      infoOverlay.classList.add("active");
-      if (pageKey === "profile") {
-        const form = document.getElementById("briskProfileForm");
-        if (form) {
-          form.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const updates = {
-              full_name: document.getElementById("profFullName").value.trim(),
-              whatsapp: document.getElementById("profWhatsapp").value.trim()
-            };
-            if (currentProfile.role === "employee") {
-              updates.department = document.getElementById("profUniv").value.trim();
-              updates.job_title = document.getElementById("profMajor").value.trim();
-            } else {
-              updates.university = document.getElementById("profUniv").value.trim();
-              updates.major = document.getElementById("profMajor").value.trim();
-            }
-            const { error } = await window.sb.from("profiles").update(updates).eq("id", currentUser.id);
-            if (error) return toast("تعذر تحديث الملف الشخصي: " + error.message, "error");
-            Object.assign(currentProfile, updates);
-            toast("تم تحديث بيانات ملفك الشخصي بنجاح", "success");
-            const nameEl = document.getElementById("briskUserNameText");
-            if (nameEl) nameEl.textContent = currentProfile.full_name;
-          });
-        }
-      }
-    }
-  }
-
-  function openDrawer() {
-    document.getElementById("briskDrawer")?.classList.add("open");
-    document.getElementById("briskDrawerBackdrop")?.classList.add("open");
-  }
-
-  function closeDrawer() {
-    document.getElementById("briskDrawer")?.classList.remove("open");
-    document.getElementById("briskDrawerBackdrop")?.classList.remove("open");
-  }
-
-  function toggleNotifications() {
-    document.getElementById("briskNotifDropdown")?.classList.toggle("open");
-  }
-
-  async function loadNotifications() {
-    if (!currentUser) return;
-    const { data } = await window.sb
-      .from("notifications")
-      .select("*")
-      .eq("user_id", currentUser.id)
-      .order("created_at", { ascending: false })
-      .limit(25);
-    notifications = data || [];
-    const unreadCount = notifications.filter(n => !n.is_read).length;
-    const badge = document.getElementById("briskNotifBadge");
-    if (badge) {
-      badge.textContent = unreadCount;
-      badge.style.display = unreadCount > 0 ? "flex" : "none";
-    }
-    const list = document.getElementById("briskNotifList");
-    if (list) {
-      if (!notifications.length) {
-        list.innerHTML = `<div class="empty-state" style="padding:20px;">لا توجد إشعارات حالياً.</div>`;
-      } else {
-        list.innerHTML = notifications.map(n => `
-          <div class="notif-item ${n.is_read ? "" : "unread"}" onclick="BRISK.markNotifRead('${n.id}')">
-            <div class="notif-title">${escapeHtml(n.title)}</div>
-            <div class="notif-body">${escapeHtml(n.body)}</div>
-            <div class="notif-time">${formatDateTime(n.created_at)}</div>
-          </div>
-        `).join("");
-      }
-    }
-    return notifications;
-  }
-
-  async function markNotifRead(id) {
-    await window.sb.from("notifications").update({ is_read: true }).eq("id", id);
-    await loadNotifications();
-  }
-
-  async function markAllNotifsRead() {
-    if (!currentUser) return;
-    await window.sb.from("notifications").update({ is_read: true }).eq("user_id", currentUser.id).eq("is_read", false);
-    await loadNotifications();
-    toast("تم تعليم جميع الإشعارات كمقروءة", "success");
-  }
-
-  async function logout() {
-    await window.sb.auth.signOut();
-    window.location.href = "./login.html";
-  }
-
-  function renderShell(portalTitle) {
-    const shellHTML = `
-      <header class="brisk-header">
-        <div class="header-right">
-          <button class="hamburger-btn" onclick="BRISK.openDrawer()" title="القائمة الرئيسية">☰</button>
-          <div class="brand-wrap" onclick="BRISK.showInfoPage('home')">
-            <img src="./brisk-logo.png" alt="BRISK" />
-            <div>
-              <div class="brand-title">BRISK 1.0</div>
-              <div class="brand-sub">${escapeHtml(portalTitle)}</div>
-            </div>
-          </div>
-        </div>
-        <div class="header-left">
-          <button id="briskThemeBtn" class="icon-btn" onclick="BRISK.toggleTheme()" title="الوضع الليلي / النهاري">🌙</button>
-          <button class="icon-btn" onclick="BRISK.toggleNotifications()" title="الإشعارات">
-            🔔<span id="briskNotifBadge" class="notif-badge">0</span>
-          </button>
-          <div class="user-pill" onclick="BRISK.showInfoPage('profile')" title="الملف الشخصي">
-            <span id="briskUserNameText" class="user-name-text">${escapeHtml(currentProfile.full_name || currentProfile.email)}</span>
-            <span class="role-tag">${escapeHtml(ROLE_LABELS[currentProfile.role] || "مستخدم")}</span>
-          </div>
-        </div>
-      </header>
-
-      <div id="briskNotifDropdown" class="notif-dropdown">
-        <div class="notif-header">
-          <span>الإشعارات</span>
-          <button class="btn btn-outline btn-sm" onclick="BRISK.markAllNotifsRead()">قراءة الكل</button>
-        </div>
-        <div id="briskNotifList" class="notif-list"></div>
-      </div>
-
-      <div id="briskDrawerBackdrop" class="drawer-backdrop" onclick="BRISK.closeDrawer()"></div>
-      <aside id="briskDrawer" class="brisk-drawer">
-        <div class="drawer-head">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <img src="./brisk-logo.png" alt="BRISK" />
-            <div style="font-weight:800;">منصة BRISK</div>
-          </div>
-          <button class="drawer-close" onclick="BRISK.closeDrawer()">✕</button>
-        </div>
-        <nav class="drawer-nav">
-          <button class="drawer-item active" onclick="BRISK.showInfoPage('home')">🏠 الرئيسية (لوحة التحكم)</button>
-          <div class="drawer-divider"></div>
-          <button class="drawer-item" onclick="BRISK.showInfoPage('about')">🏢 من نحن</button>
-          <button class="drawer-item" onclick="BRISK.showInfoPage('mission')">🎯 رسالتنا</button>
-          <button class="drawer-item" onclick="BRISK.showInfoPage('vision')">👁️ رؤيتنا</button>
-          <button class="drawer-item" onclick="BRISK.showInfoPage('goals')">📌 أهدافنا</button>
-          <button class="drawer-item" onclick="BRISK.showInfoPage('why')">⭐ لماذا BRISK؟</button>
-          <button class="drawer-item" onclick="BRISK.showInfoPage('fields')">💻 مجالات عملنا</button>
-          <button class="drawer-item" onclick="BRISK.showInfoPage('services')">🛠️ خدماتنا</button>
-          <button class="drawer-item" onclick="BRISK.showInfoPage('team')">👥 فريق العمل</button>
-          <button class="drawer-item" onclick="BRISK.showInfoPage('partners')">🤝 شركاؤنا (خطوة & TechNova)</button>
-          <button class="drawer-item" onclick="BRISK.showInfoPage('contact')">📞 تواصل معنا</button>
-          <div class="drawer-divider"></div>
-          <button class="drawer-item" onclick="BRISK.showInfoPage('profile')">👤 الملف الشخصي</button>
-          <button class="drawer-item danger" onclick="BRISK.logout()">🚪 تسجيل الخروج</button>
-        </nav>
-      </aside>
-      <div id="briskInfoOverlay" class="info-view-overlay"></div>
-    `;
-    document.body.insertAdjacentHTML("afterbegin", shellHTML);
-    applyTheme(localStorage.getItem("brisk_theme") || "light");
-  }
-
-  async function initPortal(allowedRoles, portalTitle) {
-    const { data: { session } } = await window.sb.auth.getSession();
-    if (!session) {
-      window.location.href = "./login.html";
-      return null;
-    }
-    currentUser = session.user;
-
-    const { data: profile, error } = await window.sb
-      .from("profiles")
-      .select("*")
-      .eq("id", currentUser.id)
-      .maybeSingle();
-
-    if (error || !profile) {
-      toast("تعذر تحميل ملف المستخدم، يرجى تسجيل الدخول مجدداً.", "error");
-      window.location.href = "./login.html";
-      return null;
-    }
-
-    if (profile.is_active === false) {
-      await window.sb.auth.signOut();
-      alert("حسابك غير مفعّل حالياً. يرجى التواصل مع الإدارة.");
-      window.location.href = "./login.html";
-      return null;
-    }
-
-    currentProfile = profile;
-    if (!allowedRoles.includes(profile.role)) {
-      window.location.href = ROLE_ROUTES[profile.role] || "./login.html";
-      return null;
-    }
-
-    renderShell(portalTitle);
-    await loadNotifications();
-
-    document.addEventListener("click", (e) => {
-      const dd = document.getElementById("briskNotifDropdown");
-      if (dd && dd.classList.contains("open") && !dd.contains(e.target) && !e.target.closest(".icon-btn")) {
-        dd.classList.remove("open");
-      }
-    });
-
-    return { user: currentUser, profile: currentProfile, notifications };
-  }
-
-  return {
-    initPortal,
-    showInfoPage,
-    openDrawer,
-    closeDrawer,
-    toggleTheme,
-    toggleNotifications,
-    loadNotifications,
-    markNotifRead,
-    markAllNotifsRead,
-    logout,
-    toast,
-    escapeHtml,
-    formatDate,
-    formatDateTime,
-    statusBadge,
-    priorityBadge,
-    validateFile,
-    uploadFile,
-    getSignedUrl,
-    exportCSV,
-    openModal,
-    closeModal,
-    logAudit,
-    ROLE_LABELS,
+    getLang: () => currentLang,
     getNotifications: () => notifications,
     getProfile: () => currentProfile,
     getUser: () => currentUser
