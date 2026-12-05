@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BRISK 2.0 | منظومة واحدة، إمكانات بلا حدود</title>
+  <title>BRISK | منظومة واحدة، إمكانات بلا حدود</title>
   <link rel="icon" href="./brisk-logo.png" type="image/png" />
   <link rel="stylesheet" href="./portal-styles.css" />
   <style>
@@ -272,10 +272,10 @@
   <header class="brisk-header">
     <div class="header-right">
       <button class="hamburger-btn" onclick="openPubDrawer()" aria-label="القائمة الرئيسية" title="القائمة الرئيسية">☰</button>
-      <div class="brand-wrap" onclick="showView('home')">
+      <div class="brand-wrap" onclick="onBrandLogoClick()">
         <img src="./brisk-logo.png" alt="BRISK" />
         <div>
-          <div class="brand-title">BRISK 2.0</div>
+          <div class="brand-title">BRISK</div>
           <div id="pubBrandSub" class="brand-sub">ابتكر • طوّر • أمّن</div>
         </div>
       </div>
@@ -298,7 +298,7 @@
       <div style="display:flex;align-items:center;gap:10px;">
         <img src="./brisk-logo.png" alt="BRISK" />
         <div>
-          <div style="font-weight:900;font-size:15px;">منصة BRISK 2.0</div>
+          <div style="font-weight:900;font-size:15px;">BRISK</div>
           <div style="font-size:11px;opacity:0.88;">ابتكر • طوّر • أمّن</div>
         </div>
       </div>
@@ -430,7 +430,7 @@
     <!-- FOCUSED SINGLE-SECTION VIEW (Triggered exclusively from ☰ Drawer) -->
     <div id="focusedSectionView" style="display:none;">
       <div style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <button class="btn btn-outline" onclick="showView('home')" id="backToHomeBtn">← العودة إلى الصفحة الرئيسية</button>
+        <button class="btn btn-outline" onclick="showView('home')" id="backToHomeBtn">← العودة إلى BRISK</button>
         <button class="btn btn-primary btn-sm" onclick="openPubDrawer()" id="openMenuAgainBtn">☰ تصفح باقي الأقسام</button>
       </div>
       <div id="focusedSectionContainer"></div>
@@ -456,7 +456,7 @@
       <div style="display:flex;align-items:center;gap:10px;">
         <img src="./brisk-logo.png" alt="BRISK" style="height:34px;background:#fff;padding:2px 6px;border-radius:8px;" />
         <div>
-          <strong style="color:var(--purple);">BRISK 2.0</strong> — <span id="footerSlogan">ابتكر • طوّر • أمّن</span>
+          <strong style="color:var(--purple);">BRISK</strong> — <span id="footerSlogan">ابتكر • طوّر • أمّن</span>
         </div>
       </div>
       <div id="footerCopy">© 2026 شركة BRISK — جميع الحقوق محفوظة</div>
@@ -493,7 +493,7 @@
         login: "تسجيل الدخول",
         signup: "حساب جديد",
         myPortal: "🚀 دخول إلى بوابتك",
-        homeDrawer: "🏠 الصفحة الرئيسية",
+        homeDrawer: "🏛️ BRISK",
         verifyDrawer: "🔍 التحقق من العضوية والشهادات",
         heroBadge: "✨ BRISK — ابتكر • طوّر • أمّن",
         heroTitle: 'فكرة. معرفة. تقنية. تنفيذ.<br /><span>كلها تبدأ من BRISK</span>',
@@ -522,7 +522,7 @@
         teamSec: "👥 فريق عمل BRISK",
         allTeam: "عرض الفريق",
         contactSec: "📞 تواصل معنا",
-        backHome: "← العودة إلى الصفحة الرئيسية",
+        backHome: "← العودة إلى BRISK",
         openMenuAgain: "☰ تصفح باقي الأقسام",
         viewDetails: "عرض التفاصيل",
         close: "إغلاق",
@@ -559,7 +559,7 @@
         login: "Sign In",
         signup: "Sign Up",
         myPortal: "🚀 My Portal",
-        homeDrawer: "🏠 Home Page",
+        homeDrawer: "🏛️ BRISK",
         verifyDrawer: "🔍 Verify Membership & Certificates",
         heroBadge: "✨ BRISK — Innovate • Develop • Secure",
         heroTitle: 'Idea. Knowledge. Tech. Execution.<br /><span>It all starts at BRISK</span>',
@@ -588,7 +588,7 @@
         teamSec: "👥 BRISK Team",
         allTeam: "View Team",
         contactSec: "📞 Contact Us",
-        backHome: "← Back to Home Page",
+        backHome: "← Back to BRISK",
         openMenuAgain: "☰ Browse All Sections",
         viewDetails: "View Details",
         close: "Close",
@@ -677,6 +677,14 @@
 
     function pageTitle(p) {
       return lang === "en" ? (p.title_en || p.title_ar || p.slug) : (p.title_ar || p.title_en || p.slug);
+    }
+
+    function onBrandLogoClick() {
+      if (isLoggedIn) {
+        window.location.href = "./dashboard.html";
+      } else {
+        showView("home");
+      }
     }
 
     function showView(viewSlug) {

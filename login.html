@@ -10,21 +10,26 @@
 <body>
   <div class="auth-card">
     <div class="logo-box">
-      <img src="./brisk-logo.png" alt="BRISK" />
+      <a href="./index.html"><img src="./brisk-logo.png" alt="BRISK" /></a>
     </div>
+    <div class="brand-heading">BRISK</div>
     <h1>تسجيل الدخول</h1>
-    <p class="subtitle">أدخل بيانات حسابك للوصول إلى منصة بريسك</p>
+    <p class="subtitle">أدخل بيانات حسابك للوصول إلى حسابك في شركة بريسك</p>
     <div id="loginAlert" class="alert-box"></div>
+    <div id="loginResendWrap" style="display:none;margin-bottom:14px;text-align:center;">
+      <button type="button" id="loginResendBtn" class="btn btn-outline">إعادة إرسال رسالة تأكيد البريد الإلكتروني</button>
+    </div>
+
     <form id="loginForm">
       <div class="form-group">
-        <label for="email">البريد الإلكتروني (اسم المستخدم)</label>
-        <input id="email" type="email" class="form-control" dir="ltr" placeholder="name@example.com" required />
+        <label for="email">البريد الإلكتروني</label>
+        <input id="email" type="email" class="form-control" dir="ltr" placeholder="name@example.com" required autocomplete="email" />
       </div>
       <div class="form-group">
         <label for="password">كلمة المرور</label>
         <div class="input-wrap">
-          <input id="password" type="password" class="form-control" dir="ltr" placeholder="••••••••" required />
-          <button type="button" class="pass-toggle" onclick="togglePass('password', this)">👁️</button>
+          <input id="password" type="password" class="form-control" dir="ltr" placeholder="••••••••" required autocomplete="current-password" />
+          <button type="button" class="pass-toggle" onclick="togglePass('password', this)" aria-label="إظهار أو إخفاء كلمة المرور">👁️</button>
         </div>
       </div>
       <div class="links-row">
@@ -33,60 +38,135 @@
       </div>
       <button type="submit" id="loginBtn" class="btn btn-primary">تسجيل الدخول</button>
     </form>
+
     <div style="text-align:center;margin-top:18px;font-size:14px;">
       ليس لديك حساب؟ <a href="./signup.html" class="text-link">إنشاء حساب جديد</a>
+      <span style="margin:0 6px;color:#ccc;">|</span>
+      <a href="./index.html" class="text-link">BRISK</a>
     </div>
   </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-config.js"></script>
   <script>
-const ROLE_DESTINATIONS = {
-  student: "./student-portal.html",
-  trainer: "./trainer-portal.html",
-  employee: "./employee-portal.html",
-  admin: "./admin-dashboard.html"
-};
+    const ROLE_DESTINATIONS = {
+      student: "./student-portal.html",
+      trainer: "./trainer-portal.html",
+      employee: "./employee-portal.html",
+      admin: "./admin-dashboard.html",
+      super_admin: "./admin-dashboard.html"
+    };
 
-document.getElementById("loginForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const btn = document.getElementById("loginBtn");
-  btn.disabled = true;
-  btn.textContent = "جاري التحقق...";
+    const MAX_ATTEMPTS = 5;
+    const LOCK_MS = 60 * 1000;
+    let unconfirmedEmail = "";
 
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+    function getLockState() {
+      try {
+        return JSON.parse(sessionStorage.getItem("brisk_login_guard") || '{"count":0,"until":0}');
+      } catch {
+        return { count: 0, until: 0 };
+      }
+    }
 
-  const { data, error } = await window.sb.auth.signInWithPassword({ email, password });
-  if (error || !data?.user) {
-    showAlert("loginAlert", "يوجد خطأ في البريد الإلكتروني أو كلمة المرور (أو لم يتم تفعيل الحساب بعد).");
-    btn.disabled = false;
-    btn.textContent = "تسجيل الدخول";
-    return;
-  }
+    function setLockState(obj) {
+      try { sessionStorage.setItem("brisk_login_guard", JSON.stringify(obj)); } catch (_) {}
+    }
 
-  const { data: profile, error: profErr } = await window.sb
-    .from("profiles")
-    .select("role, is_active")
-    .eq("id", data.user.id)
-    .maybeSingle();
+    document.getElementById("loginResendBtn").addEventListener("click", async () => {
+      if (!unconfirmedEmail) return;
+      const b = document.getElementById("loginResendBtn");
+      b.disabled = true; b.textContent = "جاري إعادة الإرسال...";
+      try {
+        const { error } = await window.sb.auth.resend({ type: "signup", email: unconfirmedEmail });
+        if (error) throw error;
+        showAlert("loginAlert", "تم إرسال رابط التحقق إلى بريدك الإلكتروني بنجاح. يرجى فحص البريد الوارد ورسائل Spam.", "success");
+      } catch (err) {
+        showAlert("loginAlert", "تعذر إرسال رسالة التحقق: " + (err.message || "حاول لاحقاً."));
+      } finally {
+        b.disabled = false; b.textContent = "إعادة إرسال رسالة تأكيد البريد الإلكتروني";
+      }
+    });
 
-  if (profErr || !profile) {
-    showAlert("loginAlert", "تعذر قراءة ملف الحساب من قاعدة البيانات.");
-    btn.disabled = false;
-    btn.textContent = "تسجيل الدخول";
-    return;
-  }
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const guard = getLockState();
+      if (guard.until && Date.now() < guard.until) {
+        const sec = Math.ceil((guard.until - Date.now()) / 1000);
+        return showAlert("loginAlert", `تم إيقاف محاولات الدخول مؤقتاً لحماية حسابك. يرجى الانتظار ${sec} ثانية ثم المحاولة مجدداً.`);
+      }
 
-  if (profile.is_active === false) {
-    await window.sb.auth.signOut();
-    showAlert("loginAlert", "حسابك غير مفعّل حالياً. يرجى التواصل مع الإدارة.");
-    btn.disabled = false;
-    btn.textContent = "تسجيل الدخول";
-    return;
-  }
+      const btn = document.getElementById("loginBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري التحقق...";
+      document.getElementById("loginResendWrap").style.display = "none";
 
-  window.location.href = ROLE_DESTINATIONS[profile.role] || "./dashboard.html";
-});
-</script>
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      const { data, error } = await window.sb.auth.signInWithPassword({ email, password });
+      if (error || !data?.user) {
+        if (error && /email not confirmed/i.test(error.message)) {
+          unconfirmedEmail = email;
+          document.getElementById("loginResendWrap").style.display = "block";
+          showAlert("loginAlert", "حسابك بانتظار التحقق من البريد الإلكتروني. يرجى تأكيد الرسالة المرسلة إلى بريدك أو إعادة إرسالها أدناه.");
+        } else {
+          const nextCount = (guard.count || 0) + 1;
+          if (nextCount >= MAX_ATTEMPTS) {
+            setLockState({ count: 0, until: Date.now() + LOCK_MS });
+            showAlert("loginAlert", "تجاوزت عدد محاولات الدخول الفاشلة. يرجى الانتظار 60 ثانية قبل المحاولة مرة أخرى.");
+          } else {
+            setLockState({ count: nextCount, until: 0 });
+            showAlert("loginAlert", "البريد الإلكتروني أو كلمة المرور غير صحيحة. يرجى التحقق والمحاولة مجدداً.");
+          }
+        }
+        btn.disabled = false;
+        btn.textContent = "تسجيل الدخول";
+        return;
+      }
+
+      // Reset brute-force counter on valid credentials
+      setLockState({ count: 0, until: 0 });
+
+      const { data: profile, error: profErr } = await window.sb
+        .from("profiles")
+        .select("role, is_active, account_status, rejection_reason")
+        .eq("id", data.user.id)
+        .maybeSingle();
+
+      if (profErr || !profile) {
+        showAlert("loginAlert", "تعذر قراءة بيانات الحساب من قاعدة البيانات. يرجى التواصل مع إدارة BRISK.");
+        btn.disabled = false;
+        btn.textContent = "تسجيل الدخول";
+        return;
+      }
+
+      const st = profile.account_status || (profile.is_active === false ? "suspended" : "approved");
+      if (st === "pending_review" || st === "awaiting_verification") {
+        await window.sb.auth.signOut();
+        showAlert("loginAlert", "حسابك مسجّل بنجاح وهو الآن قيد المراجعة من قِبل إدارة BRISK. ستتمكن من الدخول فور اعتماد عضويتك.", "info");
+        btn.disabled = false;
+        btn.textContent = "تسجيل الدخول";
+        return;
+      }
+      if (st === "rejected") {
+        await window.sb.auth.signOut();
+        const reason = profile.rejection_reason ? ` — السبب: ${profile.rejection_reason}` : "";
+        showAlert("loginAlert", "لم يتم اعتماد طلب التسجيل الخاص بك" + reason);
+        btn.disabled = false;
+        btn.textContent = "تسجيل الدخول";
+        return;
+      }
+      if (st === "suspended" || profile.is_active === false) {
+        await window.sb.auth.signOut();
+        showAlert("loginAlert", "حسابك موقوف حالياً. يرجى التواصل مع إدارة BRISK.");
+        btn.disabled = false;
+        btn.textContent = "تسجيل الدخول";
+        return;
+      }
+
+      window.location.href = ROLE_DESTINATIONS[profile.role] || "./dashboard.html";
+    });
+  </script>
 </body>
 </html>

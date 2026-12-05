@@ -10,7 +10,7 @@
 <body style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;">
   <div class="card" style="max-width:440px;width:100%;text-align:center;padding:34px 24px;">
     <img src="./brisk-logo.png" alt="BRISK" style="height:64px;margin-bottom:14px;" />
-    <h2 style="color:var(--purple);margin-bottom:8px;">منصة شركة بريسك | BRISK 2.0</h2>
+    <h2 style="color:var(--purple);margin-bottom:8px;">منصة شركة بريسك | BRISK</h2>
     <p id="statusMsg" style="color:var(--text-muted);font-size:15px;">جاري التحقق من صلاحيات حسابك وتوجيهك إلى بوابتك...</p>
     <div id="fallbackActions" style="margin-top:18px;display:none;">
       <a href="./login.html" class="btn btn-primary">تسجيل الدخول</a>
@@ -29,7 +29,7 @@
         }
         const { data: profile, error } = await window.sb
           .from("profiles")
-          .select("role, is_active")
+          .select("role, is_active, account_status")
           .eq("id", session.user.id)
           .maybeSingle();
 
@@ -39,7 +39,7 @@
           return;
         }
 
-        if (profile && profile.is_active === false) {
+        if (profile && (profile.is_active === false || (profile.account_status && profile.account_status !== "approved"))) {
           await window.sb.auth.signOut();
           document.getElementById("statusMsg").textContent = "حسابك موقوف مؤقتاً، يرجى التواصل مع إدارة BRISK.";
           document.getElementById("fallbackActions").style.display = "block";
@@ -49,6 +49,7 @@
         const role = (profile && profile.role) || "student";
         const routes = {
           admin: "./admin-dashboard.html",
+          super_admin: "./admin-dashboard.html",
           trainer: "./trainer-portal.html",
           employee: "./employee-portal.html",
           student: "./student-portal.html"

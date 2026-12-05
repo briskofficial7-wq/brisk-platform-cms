@@ -7,7 +7,7 @@ function showAlert(id, message, type = "error") {
   const el = document.getElementById(id);
   if (!el) return;
   el.textContent = message;
-  el.className = "alert-box " + (type === "success" ? "success" : "error");
+  el.className = "alert-box " + (type === "success" ? "success" : type === "info" ? "info" : "error");
   el.style.display = "block";
 }
 

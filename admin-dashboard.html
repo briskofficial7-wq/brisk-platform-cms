@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة المدير العام | منصة BRISK 2.0</title>
+  <title>لوحة المدير العام | BRISK</title>
   <link rel="icon" href="./brisk-logo.png" type="image/png" />
   <link rel="stylesheet" href="./portal-styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
@@ -37,9 +37,30 @@
     .chart-wrap {
       position: relative;
       width: 100%;
-      max-width: 240px;
-      height: 220px;
+      max-width: 260px;
+      height: 225px;
     }
+    .chart-wrap.wide {
+      max-width: 100%;
+      height: 240px;
+    }
+    .charts-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .global-search-results {
+      margin-top: 12px;
+      display: none;
+      max-height: 360px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-alt);
+      padding: 12px;
+    }
+    .global-search-results.open { display: block; }
     .org-level {
       margin-bottom: 18px;
       padding: 14px;
@@ -81,39 +102,44 @@
   <main id="portalMainContent" class="portal-container" style="display:none;">
     <div class="welcome-banner">
       <div>
-        <h1 id="admWelcome">مركز التحكم المؤسسي — منصة BRISK 2.0</h1>
+        <h1 id="admWelcome">مركز التحكم المؤسسي — BRISK</h1>
         <p id="admSubtitle">الإدارة المركزية للشركة: العضويات والـ QR، فريق العمل، المشاريع والمهام، الأكاديمية، الإدارة المالية، الـ CMS، والنسخ الاحتياطي.</p>
       </div>
       <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn btn-gold btn-sm" onclick="BRISK.showInfoPage('card')">🪪 بطاقة عضويتي (QR)</button>
-        <button class="btn btn-outline btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.45);" onclick="exportExecutiveExcel()">📊 تصدير Excel</button>
+        <button class="btn btn-outline btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.45);" onclick="exportExecutiveExcel()">📊 Excel</button>
+        <button class="btn btn-outline btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.45);" onclick="exportMembersCSV()">📄 CSV</button>
         <button class="btn btn-outline btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.45);" onclick="window.print()">🖨️ تصدير PDF</button>
       </div>
     </div>
 
     <div class="portal-tabs no-print">
-      <button class="portal-tab active" data-tab="overview" onclick="switchTab('overview')">📊 الملخص والرسوم</button>
-      <button class="portal-tab" data-tab="users" onclick="switchTab('users')">🪪 الأعضاء والصلاحيات</button>
-      <button class="portal-tab" data-tab="team" onclick="switchTab('team')">👥 فريق العمل والهيكل</button>
-      <button class="portal-tab" data-tab="projects" onclick="switchTab('projects')">📁 المشاريع والمهام</button>
-      <button class="portal-tab" data-tab="courses" onclick="switchTab('courses')">🎓 الأكاديمية والدورات</button>
+      <button class="portal-tab active" data-tab="overview" onclick="switchTab('overview')">🏛️ BRISK — الملخص</button>
+      <button class="portal-tab" data-tab="users" onclick="switchTab('users')">👥 الحسابات والعضويات</button>
+      <button class="portal-tab" data-tab="smartid" onclick="switchTab('smartid')">🪪 استوديو البطاقة الذكية</button>
+      <button class="portal-tab" data-tab="courses" onclick="switchTab('courses')">🎓 الدورات والمدربون</button>
       <button class="portal-tab" data-tab="enrollments" onclick="switchTab('enrollments')">💳 التسجيل والإيصالات</button>
-      <button class="portal-tab" data-tab="finance" onclick="switchTab('finance')">💰 الإدارة المالية</button>
+      <button class="portal-tab" data-tab="tasks" onclick="switchTab('tasks')">📋 مهام الموظفين</button>
+      <button class="portal-tab" data-tab="projects" onclick="switchTab('projects')">📁 المشاريع</button>
       <button class="portal-tab" data-tab="meetings" onclick="switchTab('meetings')">📅 الاجتماعات</button>
       <button class="portal-tab" data-tab="reports" onclick="switchTab('reports')">⭐ التقارير والتقييم</button>
       <button class="portal-tab" data-tab="certs" onclick="switchTab('certs')">🏆 الشهادات والإعلانات</button>
+      <button class="portal-tab" data-tab="team" onclick="switchTab('team')">🏛️ فريق العمل والهيكل</button>
+      <button class="portal-tab" data-tab="finance" onclick="switchTab('finance')">💰 الإدارة المالية</button>
+      <button class="portal-tab" data-tab="archive" onclick="switchTab('archive')">🗂️ أرشيف المستندات</button>
       <button class="portal-tab" data-tab="cms" onclick="switchTab('cms')">🌐 إدارة المحتوى CMS</button>
-      <button class="portal-tab" data-tab="audit" onclick="switchTab('audit')">🛡️ التدقيق والنسخ الاحتياطي</button>
+      <button class="portal-tab" data-tab="audit" onclick="switchTab('audit')">🛡️ التدقيق والرسائل والنسخ</button>
     </div>
 
     <!-- ================================================================ -->
-    <!-- 1. OVERVIEW, PERIOD REPORTS & DONUT CHARTS                       -->
+    <!-- 1. OVERVIEW, GLOBAL SEARCH, MULTI-TYPE CHARTS, RECENT REG & LOGS -->
     <!-- ================================================================ -->
     <section id="tab-overview" class="tab-section active">
-      <div class="card no-print" style="padding:14px 18px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <strong>📅 نطاق التقارير والإحصائيات:</strong>
+      <!-- Global Search & Period Controls -->
+      <div class="card no-print" style="padding:16px 18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:1;min-width:260px;">
+            <input id="globalSearchInput" type="search" class="form-control" style="flex:1;min-width:220px;" placeholder="🔎 بحث شامل في المنصة (أعضاء، أرقام عضوية، دورات، مشاريع، مهام، عمليات مالية، مستندات)..." oninput="runGlobalSearch()" />
             <select id="overviewPeriodFilter" class="form-control" style="width:auto;" onchange="renderOverviewAnalytics()">
               <option value="all">جميع الفترات (الإجمالي)</option>
               <option value="daily">تقرير يومي (اليوم)</option>
@@ -122,73 +148,258 @@
             </select>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" onclick="exportExecutiveExcel()">📥 تصدير تقرير Excel (.xlsx)</button>
-            <button class="btn btn-gold btn-sm" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+            <button class="btn btn-primary btn-sm" onclick="exportExecutiveExcel()">📊 Excel</button>
+            <button class="btn btn-outline btn-sm" onclick="exportMembersCSV()">📄 CSV</button>
+            <button class="btn btn-gold btn-sm" onclick="window.print()">🖨️ PDF / طباعة</button>
           </div>
+        </div>
+        <div id="globalSearchResults" class="global-search-results"></div>
+      </div>
+
+      <!-- Comprehensive Real-Data KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">إجمالي المستخدمين</div><div id="kUsers" class="kpi-value">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">الطلاب / المدربون</div><div id="kStuTr" class="kpi-value" style="font-size:22px;">0 / 0</div></div>
+        <div class="kpi-card gold"><div class="kpi-label">الموظفون / المدراء</div><div id="kEmpAdm" class="kpi-value" style="font-size:22px;">0 / 0</div></div>
+        <div class="kpi-card"><div class="kpi-label">أعضاء فريق العمل</div><div id="kTeamCnt" class="kpi-value">0</div></div>
+        <div class="kpi-card green"><div class="kpi-label">عضويات فعالة / غير فعالة</div><div id="kMemActiveSplit" class="kpi-value" style="font-size:22px;">0 / 0</div></div>
+        <div class="kpi-card"><div class="kpi-label">الدورات / المشاريع</div><div id="kCoursesProj" class="kpi-value" style="font-size:22px;">0 / 0</div></div>
+        <div class="kpi-card gold"><div class="kpi-label">الشهادات المعتمدة</div><div id="kCertsIssued" class="kpi-value">0</div></div>
+        <div class="kpi-card green"><div class="kpi-label" id="kIncomeLbl">إجمالي الإيرادات</div><div id="kIncome" class="kpi-value">$0</div></div>
+        <div class="kpi-card red"><div class="kpi-label" id="kExpenseLbl">إجمالي المصروفات</div><div id="kExpense" class="kpi-value">$0</div></div>
+        <div class="kpi-card gold"><div class="kpi-label" id="kNetLbl">صافي الرصيد المالي</div><div id="kNet" class="kpi-value">$0</div></div>
+        <div class="kpi-card"><div class="kpi-label">طلبات تسجيل معلقة</div><div id="kPendEnr" class="kpi-value">0</div></div>
+        <div class="kpi-card red"><div class="kpi-label">حسابات / مهام / شهادات للمراجعة</div><div id="kPendReview" class="kpi-value" style="font-size:20px;">0 / 0 / 0</div></div>
+      </div>
+
+      <!-- Multi-Type Charts Row 1: Bar Chart + Line Chart -->
+      <div class="charts-grid-2">
+        <div class="chart-card">
+          <h4>📈 تطور التسجيلات والنشاط مع الوقت (Line Chart — آخر 6 أشهر)</h4>
+          <div class="chart-wrap wide"><canvas id="chartGrowthLine"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h4>📊 أداء الأقسام وإنجاز المهام (Bar Chart — رسوم عمودية)</h4>
+          <div class="chart-wrap wide"><canvas id="chartDeptsBar"></canvas></div>
         </div>
       </div>
 
-      <div class="kpi-grid">
-        <div class="kpi-card"><div class="kpi-label">إجمالي الأعضاء والمستخدمين</div><div id="kUsers" class="kpi-value">0</div></div>
-        <div class="kpi-card gold"><div class="kpi-label">الموظفون / المدربون / الطلاب</div><div id="kRolesSplit" class="kpi-value" style="font-size:20px;">0 / 0 / 0</div></div>
-        <div class="kpi-card"><div class="kpi-label">الدورات / المشاريع</div><div id="kCoursesProj" class="kpi-value" style="font-size:22px;">0 / 0</div></div>
-        <div class="kpi-card green"><div class="kpi-label">إجمالي الإيرادات ($)</div><div id="kIncome" class="kpi-value">$0</div></div>
-        <div class="kpi-card red"><div class="kpi-label">إجمالي المصروفات ($)</div><div id="kExpense" class="kpi-value">$0</div></div>
-        <div class="kpi-card gold"><div class="kpi-label">صافي الرصيد المالي ($)</div><div id="kNet" class="kpi-value">$0</div></div>
-        <div class="kpi-card"><div class="kpi-label">طلبات تسجيل معلقة</div><div id="kPendEnr" class="kpi-value">0</div></div>
-        <div class="kpi-card red"><div class="kpi-label">مهام / شهادات للمراجعة</div><div id="kPendReview" class="kpi-value" style="font-size:22px;">0 / 0</div></div>
-      </div>
-
+      <!-- Multi-Type Charts Row 2: Donut & Pie Charts -->
       <div class="charts-grid">
         <div class="chart-card">
-          <h4>👥 توزيع الأعضاء حسب الدور</h4>
+          <h4>👥 توزيع الأعضاء حسب الدور (Donut)</h4>
           <div class="chart-wrap"><canvas id="chartUsersDonut"></canvas></div>
         </div>
         <div class="chart-card">
-          <h4>💰 التوازن المالي (إيرادات / مصروفات)</h4>
+          <h4>💰 التوازن المالي بالعملة الأساسية (Pie)</h4>
           <div class="chart-wrap"><canvas id="chartFinanceDonut"></canvas></div>
         </div>
         <div class="chart-card">
-          <h4>📋 حالات المهام والمشاريع</h4>
+          <h4>📋 حالات المهام والمشاريع (Donut)</h4>
           <div class="chart-wrap"><canvas id="chartTasksDonut"></canvas></div>
         </div>
         <div class="chart-card">
-          <h4>🎓 حالات طلبات التسجيل</h4>
+          <h4>🎓 حالات طلبات التسجيل (Pie)</h4>
           <div class="chart-wrap"><canvas id="chartEnrollDonut"></canvas></div>
         </div>
       </div>
 
+      <!-- Recent Registrations with Search, Date, Role & Status Filters -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🆕 آخر التسجيلات وحالات الحسابات</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="regSearchInput" class="form-control" style="width:170px;" placeholder="بحث بالاسم أو البريد..." oninput="renderRecentRegistrations()" />
+            <input id="regDateFilter" type="date" class="form-control" style="width:auto;" onchange="renderRecentRegistrations()" />
+            <select id="regRoleFilter" class="form-control" style="width:auto;" onchange="renderRecentRegistrations()">
+              <option value="all">جميع الأدوار</option>
+              <option value="student">طالب</option>
+              <option value="trainer">مدرب</option>
+              <option value="employee">موظف</option>
+              <option value="admin">مدير</option>
+              <option value="super_admin">الإدارة العليا</option>
+            </select>
+            <select id="regStatusFilter" class="form-control" style="width:auto;" onchange="renderRecentRegistrations()">
+              <option value="all">جميع الحالات</option>
+              <option value="pending_review">قيد المراجعة</option>
+              <option value="awaiting_verification">بانتظار البريد</option>
+              <option value="approved">معتمد</option>
+              <option value="rejected">مرفوض</option>
+              <option value="suspended">موقوف</option>
+            </select>
+          </div>
+        </div>
+        <div id="recentRegistrationsBox"></div>
+      </div>
+
+      <!-- Department Performance & Detailed Recent Activities -->
       <div class="grid-2">
         <div class="card">
-          <div class="card-header"><span class="card-title">📈 أداء الأقسام ونسب الإنجاز</span></div>
+          <div class="card-header"><span class="card-title">📈 لوحة متابعة أداء الأقسام</span></div>
           <div id="deptStatsBox"></div>
         </div>
         <div class="card">
-          <div class="card-header"><span class="card-title">🕒 آخر العمليات والنشاطات</span></div>
+          <div class="card-header">
+            <span class="card-title">🕒 آخر النشاطات والعمليات الإدارية</span>
+            <input id="actSearchInput" class="form-control" style="width:170px;" placeholder="تصفية النشاطات..." oninput="renderRecentActivities()" />
+          </div>
           <div id="recentActivityBox"></div>
         </div>
       </div>
     </section>
 
     <!-- ================================================================ -->
-    <!-- 2. USERS, MEMBERSHIPS & QR CARDS                                 -->
+    <!-- 2. USERS, MEMBERSHIPS, COUNTERS & ROLE-CHANGE HISTORY            -->
     <!-- ================================================================ -->
     <section id="tab-users" class="tab-section">
+      <!-- Membership Category Counters & Active/Inactive Summary -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">🪪 إدارة المستخدمين والعضويات (BRISK_BRK_XXXX)</span>
+          <span class="card-title">🪪 إدارة العضويات والتسلسل المستقل لكل فئة</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <input id="userSearchInput" class="form-control" style="width:220px;" placeholder="بحث بالاسم أو رقم العضوية..." oninput="renderUsersTable()" />
+            <span id="memActiveBadge" class="badge badge-green">فعالة: 0</span>
+            <span id="memInactiveBadge" class="badge badge-red">غير فعالة: 0</span>
+            <button class="btn btn-outline btn-sm" onclick="exportMembersCSV()">📄 تصدير العضويات CSV</button>
+          </div>
+        </div>
+        <div id="membershipCountersGrid" class="grid-3"></div>
+      </div>
+
+      <!-- Accounts & Memberships Table -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">👥 قائمة الحسابات والعضويات (BRISK-2026 / TRN / EMP / MGR)</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="userSearchInput" class="form-control" style="width:200px;" placeholder="بحث بالاسم أو رقم العضوية..." oninput="renderUsersTable()" />
             <select id="userRoleFilter" class="form-control" style="width:auto;" onchange="renderUsersTable()">
-              <option value="all">جميع الأدوار</option>
-              <option value="admin">مدير</option>
-              <option value="employee">موظف</option>
-              <option value="trainer">مدرب</option>
-              <option value="student">طالب</option>
+              <option value="all">جميع الفئات</option>
+              <option value="student">الطلاب (BRISK-السنة)</option>
+              <option value="trainer">المدربون (BRISK-TRN)</option>
+              <option value="employee">الموظفون (BRISK-EMP)</option>
+              <option value="admin">المدراء (BRISK-MGR)</option>
+              <option value="super_admin">الإدارة العليا (BRISK-MGR)</option>
+            </select>
+            <select id="userStatusFilter" class="form-control" style="width:auto;" onchange="renderUsersTable()">
+              <option value="all">جميع الحالات</option>
+              <option value="pending_review">قيد المراجعة</option>
+              <option value="awaiting_verification">بانتظار البريد</option>
+              <option value="approved">معتمد ونشط</option>
+              <option value="rejected">مرفوض</option>
+              <option value="suspended">موقوف</option>
             </select>
           </div>
         </div>
         <div id="adminUsersTable"></div>
+      </div>
+
+      <!-- Membership Role-Change History & Old Codes Archive -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📜 سجل تغيير الصفة وأرشيف أرقام العضوية السابقة</span>
+          <span class="badge badge-purple">لا يُعاد استخدام الأرقام القديمة مطلقاً</span>
+        </div>
+        <div id="membershipHistoryTable"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- 2B. BRISK SMART ID STUDIO (FULL ADMIN CARD DESIGN CONTROL)       -->
+    <!-- ================================================================ -->
+    <section id="tab-smartid" class="tab-section">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🎨 تحكم المدير بتصميم بطاقة BRISK Smart ID</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetSmartIdDefaults()">استعادة الافتراضي</button>
+          </div>
+          <form id="smartIdStudioForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label>اختر عضواً للمعاينة المباشرة</label>
+                <select id="sidPreviewUser" class="form-control" onchange="renderSmartIdLivePreview()"></select>
+              </div>
+              <div class="form-group">
+                <label>شكل الصورة الشخصية داخل البطاقة</label>
+                <select id="sidShape" class="form-control" onchange="renderSmartIdLivePreview()">
+                  <option value="circle">دائرية (Circle)</option>
+                  <option value="rounded">مربعة بحواف ناعمة (Rounded)</option>
+                  <option value="square">مربعة حادة (Square)</option>
+                  <option value="rectangle">مستطيلة عمودية (Rectangle)</option>
+                  <option value="oval">بيضاوية (Oval)</option>
+                  <option value="hexagon">سداسية هندسية (Hexagon)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>طريقة عرض الصورة داخل الإطار</label>
+                <select id="sidFit" class="form-control" onchange="renderSmartIdLivePreview()">
+                  <option value="cover">قص الصورة وملء الإطار (Crop / Cover)</option>
+                  <option value="contain">عرض الصورة كاملة دون قص (Contain)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>مكان الصورة داخل البطاقة</label>
+                <select id="sidPosition" class="form-control" onchange="renderSmartIdLivePreview()">
+                  <option value="top-center">أعلى المنتصف (رسمي)</option>
+                  <option value="top-right">أعلى اليمين</option>
+                  <option value="top-left">أعلى اليسار</option>
+                  <option value="center">المنتصف (أسفل الاسم)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="img-editor-sliders">
+              <label><span>عرض الصورة (Width)</span><span id="sidWLbl">118px</span></label>
+              <input id="sidWidth" type="range" min="70" max="180" value="118" oninput="renderSmartIdLivePreview()" />
+
+              <label><span>ارتفاع الصورة (Height)</span><span id="sidHLbl">118px</span></label>
+              <input id="sidHeight" type="range" min="70" max="180" value="118" oninput="renderSmartIdLivePreview()" />
+
+              <label><span>التكبير والتصغير (Zoom)</span><span id="sidZoomLbl">100%</span></label>
+              <input id="sidZoom" type="range" min="60" max="240" value="100" oninput="renderSmartIdLivePreview()" />
+
+              <label><span>تحريك الصورة أفقياً (يمين / يسار)</span><span id="sidXLbl">50%</span></label>
+              <input id="sidOffX" type="range" min="0" max="100" value="50" oninput="renderSmartIdLivePreview()" />
+
+              <label><span>تحريك الصورة عمودياً (أعلى / أسفل)</span><span id="sidYLbl">50%</span></label>
+              <input id="sidOffY" type="range" min="0" max="100" value="50" oninput="renderSmartIdLivePreview()" />
+            </div>
+
+            <div class="form-row" style="margin-top:12px;">
+              <div class="form-group"><label>اللون الأساسي للبطاقة</label><input id="sidPrimary" type="color" class="form-control" style="height:42px;padding:4px;" value="#4C2481" oninput="renderSmartIdLivePreview()" /></div>
+              <div class="form-group"><label>اللون الذهبي / الثانوي</label><input id="sidAccent" type="color" class="form-control" style="height:42px;padding:4px;" value="#e6b036" oninput="renderSmartIdLivePreview()" /></div>
+            </div>
+
+            <div class="form-group">
+              <label>رفع شعار BRISK مخصص للبطاقة (من الاستديو — اختياري)</label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <input id="sidLogoFile" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" class="form-control" style="flex:1;" />
+                <button type="button" class="btn btn-outline btn-sm" onclick="clearCustomSmartLogo()">استعادة شعار BRISK</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>العناصر الظاهرة في البطاقة</label>
+              <div style="display:flex;gap:14px;flex-wrap:wrap;padding:6px 0;">
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sidShowDept" checked onchange="renderSmartIdLivePreview()" /> إظهار القسم</label>
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sidShowJoin" checked onchange="renderSmartIdLivePreview()" /> تاريخ العضوية</label>
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sidShowStatus" checked onchange="renderSmartIdLivePreview()" /> حالة العضوية</label>
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sidShowQr" checked onchange="renderSmartIdLivePreview()" /> رمز QR</label>
+              </div>
+            </div>
+
+            <button type="submit" id="saveSmartIdBtn" class="btn btn-primary" style="width:100%;">💾 حفظ واعتماد التصميم على جميع بطاقات الأعضاء</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">👁️ معاينة فورية للبطاقة (الوجه الأمامي والخلفي)</span>
+          </div>
+          <div id="smartIdLivePreviewBox"></div>
+        </div>
       </div>
     </section>
 
@@ -301,6 +512,12 @@
         <div id="adminProjectsList"></div>
       </div>
 
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- 4B. RESTORED STANDALONE SECTION: EMPLOYEE TASKS (مهام الموظفين)  -->
+    <!-- ================================================================ -->
+    <section id="tab-tasks" class="tab-section">
       <div class="card">
         <div class="card-header"><span class="card-title">📋 إنشاء مهمة وتوزيعها على موظف (مرتبطة بمشروع أو مستقلة)</span></div>
         <form id="createTaskForm">
@@ -393,41 +610,108 @@
     </section>
 
     <!-- ================================================================ -->
-    <!-- 7. PROTECTED FINANCIAL MANAGEMENT                                -->
+    <!-- 7. PROTECTED FINANCIAL MANAGEMENT (3 CURRENCIES: USD / ILS / JOD) -->
     <!-- ================================================================ -->
     <section id="tab-finance" class="tab-section">
-      <div class="kpi-grid">
-        <div class="kpi-card green"><div class="kpi-label">إجمالي الإيرادات (النشطة)</div><div id="finTotalIncome" class="kpi-value">$0</div></div>
-        <div class="kpi-card red"><div class="kpi-label">إجمالي المصروفات (النشطة)</div><div id="finTotalExpense" class="kpi-value">$0</div></div>
-        <div class="kpi-card"><div class="kpi-label">صافي الربح / الرصيد</div><div id="finNetProfit" class="kpi-value">$0</div></div>
-        <div class="kpi-card gold"><div class="kpi-label">إجمالي الميزانيات المرصودة</div><div id="finTotalBudgets" class="kpi-value">$0</div></div>
+      <!-- Finance Currency & Exchange Rate Settings (Manual Admin Control) -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">⚙️ إعدادات العملات وأسعار الصرف اليدوية (USD / ILS / JOD)</span>
+          <span id="finBaseCurrBadge" class="badge badge-purple">العملة الأساسية للتقارير: USD ($)</span>
+        </div>
+        <form id="financeSettingsForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label>العملة الأساسية للتقارير المجمّعة</label>
+              <select id="finBaseCurrency" class="form-control">
+                <option value="USD">الدولار الأمريكي (USD — $)</option>
+                <option value="ILS">الشيكل الإسرائيلي (ILS — ₪)</option>
+                <option value="JOD">الدينار الأردني (JOD — د.أ)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>سعر الصرف: 1 دولار أمريكي ($) = كم شيكل (₪)؟</label>
+              <input id="finRateIls" type="number" step="0.0001" min="0.0001" class="form-control" dir="ltr" value="3.7000" required />
+            </div>
+            <div class="form-group">
+              <label>سعر الصرف: 1 دولار أمريكي ($) = كم دينار أردني (د.أ)؟</label>
+              <input id="finRateJod" type="number" step="0.0001" min="0.0001" class="form-control" dir="ltr" value="0.7100" required />
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <small id="finCrossRateHint" class="course-desc">تُحفظ كل عملية بعملتها الأصلية ولا تتغير قيمتها الأصلية عند تحديث أسعار الصرف.</small>
+            <button type="submit" id="saveFinSettingsBtn" class="btn btn-primary btn-sm">💾 حفظ العملة الأساسية وأسعار الصرف</button>
+          </div>
+        </form>
       </div>
 
+      <!-- Independent Balances Per Currency (NO Forced Mixing) -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">💱 الأرصدة المستقلة حسب كل عملة (دون خلط أو تحويل إجباري)</span>
+          <span class="badge badge-gold">قِيَم أصلية دقيقة</span>
+        </div>
+        <div id="finPerCurrencyGrid" class="grid-3"></div>
+      </div>
+
+      <!-- Consolidated Report Converted to Base Currency -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title" id="finConvertedHeading">📊 التقرير المالي المجمّع (محوّل إلى العملة الأساسية)</span>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="finShowConvertedToggle" checked onchange="renderFinanceUI()" />
+            تفعيل تحويل العملات في التقرير المجمّع
+          </label>
+        </div>
+        <div id="finConvertedSection">
+          <div class="kpi-grid" style="margin-bottom:0;">
+            <div class="kpi-card green"><div class="kpi-label" id="finTotalIncomeLbl">إجمالي الإيرادات المحوّلة</div><div id="finTotalIncome" class="kpi-value">$0</div></div>
+            <div class="kpi-card red"><div class="kpi-label" id="finTotalExpenseLbl">إجمالي المصروفات المحوّلة</div><div id="finTotalExpense" class="kpi-value">$0</div></div>
+            <div class="kpi-card"><div class="kpi-label" id="finNetProfitLbl">صافي الرصيد المحوّل</div><div id="finNetProfit" class="kpi-value">$0</div></div>
+            <div class="kpi-card gold"><div class="kpi-label" id="finTotalBudgetsLbl">إجمالي الميزانيات المحوّلة</div><div id="finTotalBudgets" class="kpi-value">$0</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add / Edit Transaction + Add Budget -->
       <div class="grid-2">
-        <div class="card">
-          <div class="card-header"><span class="card-title">💵 تسجيل عملية مالية (إيراد / مصروف)</span></div>
+        <div id="financeTxCard" class="card">
+          <div class="card-header">
+            <span id="txFormHeading" class="card-title">💵 تسجيل عملية مالية (إيراد / مصروف)</span>
+            <button type="button" id="cancelTxEditBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="cancelTxEdit()">إلغاء التعديل</button>
+          </div>
           <form id="financeTxForm">
+            <input type="hidden" id="txEditId" value="" />
             <div class="form-row">
               <div class="form-group">
-                <label>نوع العملية</label>
+                <label>نوع العملية *</label>
                 <select id="txType" class="form-control">
                   <option value="income">إيراد (+ Income)</option>
                   <option value="expense">مصروف (- Expense)</option>
                 </select>
               </div>
-              <div class="form-group"><label>المبلغ ($)</label><input id="txAmount" type="number" step="0.01" min="0" class="form-control" required /></div>
-              <div class="form-group"><label>التاريخ</label><input id="txDate" type="date" class="form-control" required /></div>
+              <div class="form-group">
+                <label>العملة الرسمية *</label>
+                <select id="txCurrency" class="form-control">
+                  <option value="USD">دولار أمريكي (USD — $)</option>
+                  <option value="ILS">شيكل إسرائيلي (ILS — ₪)</option>
+                  <option value="JOD">دينار أردني (JOD — د.أ)</option>
+                </select>
+              </div>
+              <div class="form-group"><label>المبلغ *</label><input id="txAmount" type="number" step="0.01" min="0" class="form-control" dir="ltr" required /></div>
+              <div class="form-group"><label>التاريخ *</label><input id="txDate" type="date" class="form-control" required /></div>
             </div>
             <div class="form-row">
-              <div class="form-group"><label>البيان / العنوان *</label><input id="txTitle" class="form-control" required placeholder="مثال: رسوم دورة Python / مصروف استضافة" /></div>
-              <div class="form-group"><label>التصنيف</label><input id="txCat" class="form-control" required placeholder="دورات / مشاريع / تشغيل / تسويق" /></div>
+              <div class="form-group"><label>البيان / العنوان *</label><input id="txTitle" class="form-control" required placeholder="مثال: رسوم دورة تدريبية / مصروف تشغيلي" /></div>
+              <div class="form-group"><label>التصنيف *</label><input id="txCat" class="form-control" required placeholder="دورات / مشاريع / تشغيل / تسويق" /></div>
+              <div class="form-group"><label>الجهة المسؤولة *</label><input id="txResponsible" class="form-control" required placeholder="مثال: اللجنة المالية / الإدارة التنفيذية" /></div>
             </div>
             <div class="form-row">
               <div class="form-group"><label>ربط بمشروع (اختياري)</label><select id="txProject" class="form-control"></select></div>
               <div class="form-group"><label>ربط بدورة (اختياري)</label><select id="txCourse" class="form-control"></select></div>
             </div>
             <div class="form-group"><label>ملاحظات</label><input id="txNotes" class="form-control" /></div>
-            <button type="submit" class="btn btn-primary">💾 تسجيل العملية المالية</button>
+            <button type="submit" id="saveTxBtn" class="btn btn-primary">💾 تسجيل العملية المالية</button>
           </form>
         </div>
 
@@ -436,11 +720,19 @@
           <form id="financeBudgetForm">
             <div class="form-row">
               <div class="form-group"><label>عنوان الميزانية *</label><input id="bdTitle" class="form-control" required placeholder="ميزانية الربع الأول - التدريب" /></div>
-              <div class="form-group"><label>القسم</label><input id="bdDept" class="form-control" required value="الإدارة العامة" /></div>
+              <div class="form-group"><label>القسم *</label><input id="bdDept" class="form-control" required value="الإدارة العامة" /></div>
             </div>
             <div class="form-row">
-              <div class="form-group"><label>الفترة</label><input id="bdPeriod" class="form-control" required placeholder="ديسمبر 2026 / 2026" /></div>
-              <div class="form-group"><label>المبلغ المرصود ($)</label><input id="bdAmount" type="number" step="0.01" min="0" class="form-control" required /></div>
+              <div class="form-group"><label>الفترة *</label><input id="bdPeriod" class="form-control" required placeholder="ديسمبر 2026 / 2026" /></div>
+              <div class="form-group">
+                <label>العملة *</label>
+                <select id="bdCurrency" class="form-control">
+                  <option value="USD">دولار (USD — $)</option>
+                  <option value="ILS">شيكل (ILS — ₪)</option>
+                  <option value="JOD">دينار (JOD — د.أ)</option>
+                </select>
+              </div>
+              <div class="form-group"><label>المبلغ المرصود *</label><input id="bdAmount" type="number" step="0.01" min="0" class="form-control" dir="ltr" required /></div>
             </div>
             <div class="form-group"><label>ملاحظات</label><textarea id="bdNotes" class="form-control" rows="2"></textarea></div>
             <button type="submit" class="btn btn-gold">💾 اعتماد الميزانية</button>
@@ -449,28 +741,69 @@
         </div>
       </div>
 
+      <!-- Financial Ledger with Currency, Type, Date Range & Search Filters -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">📑 كشف العمليات المالية</span>
+          <span class="card-title">📑 السجل المالي الشامل (بحث وتصفية حسب العملة والنوع والفترة)</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <select id="finPeriodFilter" class="form-control" style="width:auto;" onchange="renderFinanceUI()">
-              <option value="all">جميع الفترات</option>
-              <option value="monthly">كشف الشهر الحالي</option>
-              <option value="yearly">كشف السنة الحالية</option>
+            <button class="btn btn-primary btn-sm" onclick="exportFinanceExcel()">📊 تصدير Excel</button>
+            <button class="btn btn-outline btn-sm" onclick="exportFinanceCSV()">📄 تصدير CSV</button>
+          </div>
+        </div>
+        <div class="form-row" style="margin-bottom:14px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>بحث في السجل</label>
+            <input id="finSearchInput" class="form-control" placeholder="البيان، التصنيف، أو الجهة المسؤولة..." oninput="renderFinanceUI()" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>تصفية حسب العملة</label>
+            <select id="finCurrencyFilter" class="form-control" onchange="renderFinanceUI()">
+              <option value="all">جميع العملات (USD / ILS / JOD)</option>
+              <option value="USD">دولار أمريكي (USD — $)</option>
+              <option value="ILS">شيكل إسرائيلي (ILS — ₪)</option>
+              <option value="JOD">دينار أردني (JOD — د.أ)</option>
             </select>
-            <select id="finArchiveFilter" class="form-control" style="width:auto;" onchange="renderFinanceUI()">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>نوع العملية</label>
+            <select id="finTypeFilter" class="form-control" onchange="renderFinanceUI()">
+              <option value="all">الكل (إيرادات ومصروفات)</option>
+              <option value="income">إيرادات فقط (+)</option>
+              <option value="expense">مصروفات فقط (-)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>الفترة الزمنية</label>
+            <select id="finPeriodFilter" class="form-control" onchange="renderFinanceUI()">
+              <option value="all">جميع الفترات</option>
+              <option value="daily">اليوم</option>
+              <option value="monthly">الشهر الحالي</option>
+              <option value="yearly">السنة الحالية</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>من تاريخ</label>
+            <input id="finDateFrom" type="date" class="form-control" onchange="renderFinanceUI()" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>إلى تاريخ</label>
+            <input id="finDateTo" type="date" class="form-control" onchange="renderFinanceUI()" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>الحالة</label>
+            <select id="finArchiveFilter" class="form-control" onchange="renderFinanceUI()">
               <option value="active">العمليات النشطة</option>
               <option value="archived">المؤرشفة فقط</option>
               <option value="all">الكل</option>
             </select>
-            <button class="btn btn-primary btn-sm" onclick="exportFinanceExcel()">📊 تصدير الكشف Excel</button>
           </div>
         </div>
+        <div id="finFilterSummary" style="margin-bottom:12px;"></div>
         <div id="adminFinanceTxTable"></div>
       </div>
 
       <div class="card">
-        <div class="card-header"><span class="card-title">📈 متابعة أرباح المشاريع</span></div>
+        <div class="card-header"><span class="card-title" id="projProfitHeading">📈 متابعة أرباح المشاريع (بالعملة الأساسية)</span></div>
         <div id="projectProfitTable"></div>
       </div>
     </section>
@@ -566,12 +899,66 @@
     </section>
 
     <!-- ================================================================ -->
+    <!-- ================================================================ -->
+    <!-- 10B. DOCUMENTS & FILES ARCHIVE SYSTEM (أرشيف الملفات والمستندات) -->
+    <!-- ================================================================ -->
+    <section id="tab-archive" class="tab-section">
+      <div class="card">
+        <div class="card-header"><span class="card-title">🗂️ رفع وأرشفة مستند أو ملف رسمي جديد</span></div>
+        <form id="archiveDocForm">
+          <div class="form-row">
+            <div class="form-group"><label>عنوان المستند *</label><input id="docTitle" class="form-control" required placeholder="مثال: عقد شراكة / تقرير سنوي / كتاب رسمي" /></div>
+            <div class="form-group">
+              <label>التصنيف *</label>
+              <select id="docCat" class="form-control">
+                <option value="إداري">إداري</option>
+                <option value="مالي">مالي</option>
+                <option value="أكاديمي">أكاديمي وتدريبي</option>
+                <option value="عقود وشراكات">عقود وشراكات</option>
+                <option value="تقني وهندسي">تقني وهندسي</option>
+                <option value="إعلامي">إعلامي وهوية بصرية</option>
+              </select>
+            </div>
+            <div class="form-group"><label>القسم</label><input id="docDept" class="form-control" value="الإدارة العامة" /></div>
+            <div class="form-group"><label>اختر الملف (PDF, Word, Excel, PPT, صور, ZIP — حتى 25MB) *</label><input id="docFile" type="file" class="form-control" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.webp,.zip" required /></div>
+          </div>
+          <div class="form-group"><label>ملاحظات / وصف المستند</label><input id="docNotes" class="form-control" placeholder="تفاصيل مختصرة لتسهيل البحث لاحقاً..." /></div>
+          <button type="submit" id="uploadDocBtn" class="btn btn-primary">📤 رفع وحفظ في الأرشيف</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📁 سجل الملفات والمستندات المؤرشفة</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="docSearchInput" class="form-control" style="width:200px;" placeholder="بحث بالعنوان أو القسم..." oninput="renderDocumentsArchive()" />
+            <select id="docCatFilter" class="form-control" style="width:auto;" onchange="renderDocumentsArchive()">
+              <option value="all">جميع التصنيفات</option>
+              <option value="إداري">إداري</option>
+              <option value="مالي">مالي</option>
+              <option value="أكاديمي">أكاديمي وتدريبي</option>
+              <option value="عقود وشراكات">عقود وشراكات</option>
+              <option value="تقني وهندسي">تقني وهندسي</option>
+              <option value="إعلامي">إعلامي وهوية بصرية</option>
+            </select>
+            <select id="docArchivedFilter" class="form-control" style="width:auto;" onchange="renderDocumentsArchive()">
+              <option value="active">النشطة</option>
+              <option value="archived">المؤرشفة فقط</option>
+              <option value="all">الكل</option>
+            </select>
+          </div>
+        </div>
+        <div id="adminDocsArchiveTable"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
     <!-- 11. ENHANCED CMS (Custom Pages, Scheduling, Video, AR/EN, Media) -->
     <!-- ================================================================ -->
     <section id="tab-cms" class="tab-section">
       <div class="card">
         <div class="card-header" style="justify-content:space-between;flex-wrap:wrap;gap:10px;">
-          <span class="card-title">🌐 إدارة محتوى الموقع والصفحات (CMS — BRISK 2.0)</span>
+          <span class="card-title">🌐 إدارة محتوى الموقع والصفحات (CMS — BRISK)</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <select id="cmsStatusFilter" class="form-control" style="width:auto;" onchange="renderCmsBlocksList()">
               <option value="all">جميع الحالات</option>
@@ -754,6 +1141,16 @@
     </div>
   </div>
 
+  <div id="adminMemberProfileModal" class="modal-overlay">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <h3 id="ampModalTitle">👤 إدارة الملف الشخصي والخصوصية للعضو</h3>
+        <button class="drawer-close" onclick="BRISK.closeModal('adminMemberProfileModal')">✕</button>
+      </div>
+      <div id="adminMemberProfileBody" class="modal-body"></div>
+    </div>
+  </div>
+
   <div id="cmsPreviewModal" class="modal-overlay">
     <div class="modal-box wide">
       <div class="modal-header">
@@ -804,7 +1201,11 @@
     let audits = [];
     let financeTxs = [];
     let financeBudgets = [];
+    let financeSettings = { id: 'default', base_currency: 'USD', rate_usd_to_ils: 3.7, rate_usd_to_jod: 0.71 };
     let courseEvals = [];
+    let membershipCounters = [];
+    let membershipHistory = [];
+    let documentsArchive = [];
 
     let cmsPages = [];
     let cmsBlocks = [];
@@ -818,6 +1219,7 @@
       document.querySelectorAll(".tab-section").forEach(s => s.classList.toggle("active", s.id === "tab-" + tab));
       if (tab === "cms") loadCmsAdminAll();
       if (tab === "overview") renderOverviewAnalytics();
+      if (tab === "smartid") initSmartIdStudioUI();
     }
 
     function inPeriod(dateStr, period) {
@@ -831,8 +1233,37 @@
       return true;
     }
 
-    function money(n) {
-      return "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    const CURRENCY_META = {
+      USD: { code: "USD", symbol: "$", name: "دولار أمريكي" },
+      ILS: { code: "ILS", symbol: "₪", name: "شيكل إسرائيلي" },
+      JOD: { code: "JOD", symbol: "د.أ", name: "دينار أردني" }
+    };
+
+    function formatCurrency(amount, curr = "USD") {
+      const c = CURRENCY_META[curr] || CURRENCY_META.USD;
+      const num = Number(amount || 0).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+      return c.code === "JOD" ? `${num} ${c.symbol}` : `${c.symbol}${num}`;
+    }
+
+    function money(n, curr = null) {
+      return formatCurrency(n, curr || (financeSettings?.base_currency || "USD"));
+    }
+
+    function convertCurrency(amount, fromCurr, toCurr = null) {
+      const val = Number(amount || 0);
+      const src = CURRENCY_META[fromCurr] ? fromCurr : "USD";
+      const dst = CURRENCY_META[toCurr || financeSettings?.base_currency] ? (toCurr || financeSettings.base_currency) : "USD";
+      if (src === dst) return val;
+      const rateIls = Math.max(0.0001, Number(financeSettings?.rate_usd_to_ils || 3.7));
+      const rateJod = Math.max(0.0001, Number(financeSettings?.rate_usd_to_jod || 0.71));
+      // Step 1: convert source to USD
+      let usd = val;
+      if (src === "ILS") usd = val / rateIls;
+      else if (src === "JOD") usd = val / rateJod;
+      // Step 2: convert USD to destination
+      if (dst === "ILS") return usd * rateIls;
+      if (dst === "JOD") return usd * rateJod;
+      return usd;
     }
 
     function toLocalDT(iso) {
@@ -843,7 +1274,7 @@
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
-    function buildDonut(canvasId, labels, values, colors) {
+    function buildCircularChart(canvasId, type, labels, values, colors) {
       const el = document.getElementById(canvasId);
       if (!el || typeof Chart === "undefined") return;
       if (chartInstances[canvasId]) chartInstances[canvasId].destroy();
@@ -853,7 +1284,7 @@
       const dataCols = total > 0 ? colors : ["#E4DFEE"];
 
       chartInstances[canvasId] = new Chart(el, {
-        type: "doughnut",
+        type: type === "pie" ? "pie" : "doughnut",
         data: {
           labels: dataLbls,
           datasets: [{ data: dataVals, backgroundColor: dataCols, borderWidth: 2, borderColor: "#ffffff" }]
@@ -861,7 +1292,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: "64%",
+          cutout: type === "pie" ? "0%" : "62%",
           plugins: {
             legend: { position: "bottom", labels: { font: { family: "Tajawal", size: 12, weight: "bold" }, boxWidth: 12 } }
           }
@@ -869,8 +1300,41 @@
       });
     }
 
+    function buildBarChart(canvasId, labels, datasets) {
+      const el = document.getElementById(canvasId);
+      if (!el || typeof Chart === "undefined") return;
+      if (chartInstances[canvasId]) chartInstances[canvasId].destroy();
+      chartInstances[canvasId] = new Chart(el, {
+        type: "bar",
+        data: { labels: labels.length ? labels : ["لا توجد أقسام"], datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+          plugins: { legend: { position: "bottom", labels: { font: { family: "Tajawal", size: 12, weight: "bold" } } } }
+        }
+      });
+    }
+
+    function buildLineChart(canvasId, labels, datasets) {
+      const el = document.getElementById(canvasId);
+      if (!el || typeof Chart === "undefined") return;
+      if (chartInstances[canvasId]) chartInstances[canvasId].destroy();
+      chartInstances[canvasId] = new Chart(el, {
+        type: "line",
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          tension: 0.35,
+          scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+          plugins: { legend: { position: "bottom", labels: { font: { family: "Tajawal", size: 12, weight: "bold" } } } }
+        }
+      });
+    }
+
     async function loadAdminAll() {
-      const [uRes, tmRes, pRes, cRes, eRes, tRes, tsRes, mRes, rRes, ctRes, msgRes, audRes, fxRes, bdRes, ceRes] = await Promise.all([
+      const [uRes, tmRes, pRes, cRes, eRes, tRes, tsRes, mRes, rRes, ctRes, msgRes, audRes, fxRes, bdRes, ceRes, fSetRes, mcRes, mhRes, docRes] = await Promise.all([
         window.sb.from("profiles").select("*").order("created_at", { ascending: false }),
         window.sb.from("team_members").select("*").order("hierarchy_level", { ascending: true }).order("sort_order", { ascending: true }),
         window.sb.from("projects").select("*").order("created_at", { ascending: false }),
@@ -885,7 +1349,11 @@
         window.sb.from("audit_logs").select("*").order("created_at", { ascending: false }).limit(60),
         window.sb.from("finance_transactions").select("*").order("tx_date", { ascending: false }),
         window.sb.from("finance_budgets").select("*").order("created_at", { ascending: false }),
-        window.sb.from("course_evaluations").select("*").order("created_at", { ascending: false })
+        window.sb.from("course_evaluations").select("*").order("created_at", { ascending: false }),
+        window.sb.from("finance_settings").select("*").eq("id", "default").maybeSingle(),
+        window.sb.from("membership_counters").select("*").order("category_key", { ascending: true }),
+        window.sb.from("membership_history").select("*").order("changed_at", { ascending: false }).limit(80),
+        window.sb.from("documents_archive").select("*").order("created_at", { ascending: false })
       ]);
 
       profiles = uRes.data || [];
@@ -903,13 +1371,18 @@
       financeTxs = fxRes.data || [];
       financeBudgets = bdRes.data || [];
       courseEvals = ceRes.data || [];
+      if (fSetRes?.data) financeSettings = { ...financeSettings, ...fSetRes.data };
+      membershipCounters = mcRes.data || [];
+      membershipHistory = mhRes.data || [];
+      documentsArchive = docRes.data || [];
+      syncFinanceSettingsInputs();
 
       const pMap = Object.fromEntries(profiles.map(p => [p.id, p]));
       const cMap = Object.fromEntries(courses.map(c => [c.id, c]));
       const projMap = Object.fromEntries(projects.map(p => [p.id, p]));
       const trainers = profiles.filter(p => p.role === "trainer");
       const employees = profiles.filter(p => p.role === "employee");
-      const staff = profiles.filter(p => p.role === "employee" || p.role === "admin");
+      const staff = profiles.filter(p => p.role === "employee" || p.role === "admin" || p.role === "super_admin");
 
       // Populate dropdowns
       document.getElementById("cTrainer").innerHTML = `<option value="">بدون مدرب حالياً</option>` + trainers.map(t => `<option value="${t.id}">${BRISK.escapeHtml(t.full_name || t.email)}</option>`).join("");
@@ -936,7 +1409,9 @@
       document.getElementById("projectEmpChecks").innerHTML = empCheckHTML("proj-emp-cb", false);
 
       renderOverviewAnalytics();
+      renderMembershipDashboard(pMap);
       renderUsersTable();
+      renderDocumentsArchive();
       renderTeamUI();
       renderProjectsAndTasks(pMap, projMap);
       renderCoursesAndEvals(pMap, cMap, trainers);
@@ -949,8 +1424,50 @@
     }
 
     // =====================================================================
-    // 1. OVERVIEW & DONUT CHARTS + EXCEL EXPORT
+    // 1. OVERVIEW, GLOBAL SEARCH, MULTI-TYPE CHARTS, RECENT REG & LOGS
     // =====================================================================
+    function runGlobalSearch() {
+      const q = (document.getElementById("globalSearchInput")?.value || "").trim().toLowerCase();
+      const box = document.getElementById("globalSearchResults");
+      if (!box) return;
+      if (!q || q.length < 2) {
+        box.classList.remove("open");
+        box.innerHTML = "";
+        return;
+      }
+
+      const hits = [];
+      profiles.filter(p => `${p.full_name || ""} ${p.email || ""} ${p.membership_code || ""} ${p.department || ""}`.toLowerCase().includes(q))
+        .slice(0, 6).forEach(p => hits.push({ kind: "👤 عضو", title: `${p.full_name || p.email} (${p.membership_code || p.role})`, action: `openAdminMemberProfileModal('${p.id}')` }));
+      teamMembers.filter(m => `${m.full_name || ""} ${m.job_title || ""} ${m.department || ""}`.toLowerCase().includes(q))
+        .slice(0, 4).forEach(m => hits.push({ kind: "🏛️ فريق العمل", title: `${m.full_name} — ${m.job_title}`, action: `switchTab('team')` }));
+      courses.filter(c => `${c.title || ""} ${c.description || ""}`.toLowerCase().includes(q))
+        .slice(0, 4).forEach(c => hits.push({ kind: "🎓 دورة", title: c.title, action: `switchTab('courses')` }));
+      projects.filter(p => `${p.title || ""} ${p.department || ""}`.toLowerCase().includes(q))
+        .slice(0, 4).forEach(p => hits.push({ kind: "📁 مشروع", title: `${p.title} (${p.department})`, action: `switchTab('projects')` }));
+      tasks.filter(t => `${t.title || ""} ${t.department || ""}`.toLowerCase().includes(q))
+        .slice(0, 4).forEach(t => hits.push({ kind: "📋 مهمة", title: t.title, action: `switchTab('tasks')` }));
+      financeTxs.filter(f => `${f.title || ""} ${f.category || ""} ${f.responsible_entity || ""}`.toLowerCase().includes(q))
+        .slice(0, 4).forEach(f => hits.push({ kind: "💰 مالية", title: `${f.title} (${formatCurrency(f.amount, f.currency || "USD")})`, action: `switchTab('finance')` }));
+      documentsArchive.filter(d => `${d.title || ""} ${d.category || ""} ${d.department || ""}`.toLowerCase().includes(q))
+        .slice(0, 4).forEach(d => hits.push({ kind: "🗂️ مستند", title: `${d.title} (${d.category})`, action: `switchTab('archive')` }));
+
+      box.classList.add("open");
+      if (!hits.length) {
+        box.innerHTML = `<div class="course-desc" style="text-align:center;padding:8px;">لا توجد نتائج مطابقة لعبارة «${BRISK.escapeHtml(q)}».</div>`;
+        return;
+      }
+      box.innerHTML = `
+        <div style="font-size:12.5px;font-weight:800;color:var(--purple);margin-bottom:8px;">نتائج البحث الشامل (${hits.length}):</div>
+        ${hits.map(h => `
+          <div class="list-item" style="padding:8px 12px;margin-bottom:6px;cursor:pointer;" onclick="${h.action}">
+            <div><span class="badge badge-purple">${h.kind}</span> <strong style="margin-right:6px;">${BRISK.escapeHtml(h.title)}</strong></div>
+            <span class="course-desc">فتح ←</span>
+          </div>
+        `).join("")}
+      `;
+    }
+
     function renderOverviewAnalytics() {
       const period = document.getElementById("overviewPeriodFilter")?.value || "all";
       const fUsers = profiles.filter(u => inPeriod(u.created_at, period));
@@ -958,39 +1475,70 @@
       const fTasks = tasks.filter(t => inPeriod(t.created_at, period));
       const fTx = financeTxs.filter(tx => !tx.is_archived && inPeriod(tx.tx_date || tx.created_at, period));
 
-      const cntEmp = fUsers.filter(u => u.role === "employee").length;
-      const cntTr = fUsers.filter(u => u.role === "trainer").length;
       const cntStu = fUsers.filter(u => u.role === "student").length;
-      const cntAdm = fUsers.filter(u => u.role === "admin").length;
+      const cntTr = fUsers.filter(u => u.role === "trainer").length;
+      const cntEmp = fUsers.filter(u => u.role === "employee").length;
+      const cntAdm = fUsers.filter(u => u.role === "admin" || u.role === "super_admin").length;
 
-      const totInc = fTx.filter(x => x.tx_type === "income").reduce((s, x) => s + Number(x.amount || 0), 0);
-      const totExp = fTx.filter(x => x.tx_type === "expense").reduce((s, x) => s + Number(x.amount || 0), 0);
+      const activeMems = profiles.filter(p => p.is_active !== false && (!p.account_status || p.account_status === "approved")).length;
+      const inactiveMems = profiles.length - activeMems;
+      const pendAccs = profiles.filter(p => p.account_status === "pending_review" || p.account_status === "awaiting_verification").length;
+      const issuedCerts = certs.filter(c => c.status === "approved").length;
+
+      const baseC = financeSettings?.base_currency || "USD";
+      const baseMeta = CURRENCY_META[baseC] || CURRENCY_META.USD;
+      const totInc = fTx.filter(x => x.tx_type === "income").reduce((s, x) => s + convertCurrency(x.amount, x.currency || "USD", baseC), 0);
+      const totExp = fTx.filter(x => x.tx_type === "expense").reduce((s, x) => s + convertCurrency(x.amount, x.currency || "USD", baseC), 0);
       const net = totInc - totExp;
 
       document.getElementById("kUsers").textContent = fUsers.length;
-      document.getElementById("kRolesSplit").textContent = `${cntEmp} / ${cntTr} / ${cntStu}`;
+      document.getElementById("kStuTr").textContent = `${cntStu} / ${cntTr}`;
+      document.getElementById("kEmpAdm").textContent = `${cntEmp} / ${cntAdm}`;
+      document.getElementById("kTeamCnt").textContent = teamMembers.filter(m => m.is_active !== false).length;
+      document.getElementById("kMemActiveSplit").textContent = `${activeMems} / ${inactiveMems}`;
       document.getElementById("kCoursesProj").textContent = `${courses.length} / ${projects.length}`;
-      document.getElementById("kIncome").textContent = money(totInc);
-      document.getElementById("kExpense").textContent = money(totExp);
-      document.getElementById("kNet").textContent = money(net);
+      document.getElementById("kCertsIssued").textContent = issuedCerts;
+      document.getElementById("kIncomeLbl").textContent = `إجمالي الإيرادات (${baseMeta.code})`;
+      document.getElementById("kExpenseLbl").textContent = `إجمالي المصروفات (${baseMeta.code})`;
+      document.getElementById("kNetLbl").textContent = `صافي الرصيد (${baseMeta.code})`;
+      document.getElementById("kIncome").textContent = formatCurrency(totInc, baseC);
+      document.getElementById("kExpense").textContent = formatCurrency(totExp, baseC);
+      document.getElementById("kNet").textContent = formatCurrency(net, baseC);
       document.getElementById("kPendEnr").textContent = fEnr.filter(e => e.status === "pending").length;
-      document.getElementById("kPendReview").textContent = `${fTasks.filter(t => t.status === "pending_review").length} / ${certs.filter(c => c.status === "pending_admin").length}`;
+      document.getElementById("kPendReview").textContent = `${pendAccs} / ${fTasks.filter(t => t.status === "pending_review").length} / ${certs.filter(c => c.status === "pending_admin").length}`;
 
-      // Donut Charts
-      buildDonut("chartUsersDonut", ["طلاب", "مدربون", "موظفون", "مدراء"], [cntStu, cntTr, cntEmp, cntAdm], ["#4C2481", "#e6b036", "#2563EB", "#16A34A"]);
-      buildDonut("chartFinanceDonut", ["الإيرادات", "المصروفات"], [totInc, totExp], ["#16A34A", "#DC2626"]);
+      // 1) Donut & Pie Charts
+      buildCircularChart("chartUsersDonut", "doughnut", ["طلاب", "مدربون", "موظفون", "مدراء"], [cntStu, cntTr, cntEmp, cntAdm], ["#4C2481", "#e6b036", "#2563EB", "#16A34A"]);
+      buildCircularChart("chartFinanceDonut", "pie", [`الإيرادات (${baseC})`, `المصروفات (${baseC})`], [Number(totInc.toFixed(2)), Number(totExp.toFixed(2))], ["#16A34A", "#DC2626"]);
 
       const tDone = fTasks.filter(t => t.status === "completed").length;
       const tProg = fTasks.filter(t => ["in_progress", "new"].includes(t.status)).length;
       const tRev = fTasks.filter(t => ["pending_review", "needs_revision"].includes(t.status)).length;
-      buildDonut("chartTasksDonut", ["مكتملة", "جديدة / قيد التنفيذ", "للمراجعة / التعديل"], [tDone, tProg, tRev], ["#16A34A", "#4C2481", "#e6b036"]);
+      buildCircularChart("chartTasksDonut", "doughnut", ["مكتملة", "جديدة / قيد التنفيذ", "للمراجعة / التعديل"], [tDone, tProg, tRev], ["#16A34A", "#4C2481", "#e6b036"]);
 
       const eAppr = fEnr.filter(e => e.status === "approved" || e.status === "completed").length;
       const ePend = fEnr.filter(e => e.status === "pending").length;
       const eRej = fEnr.filter(e => e.status === "rejected").length;
-      buildDonut("chartEnrollDonut", ["مقبول / مكتمل", "قيد المراجعة", "مرفوض"], [eAppr, ePend, eRej], ["#16A34A", "#e6b036", "#DC2626"]);
+      buildCircularChart("chartEnrollDonut", "pie", ["مقبول / مكتمل", "قيد المراجعة", "مرفوض"], [eAppr, ePend, eRej], ["#16A34A", "#e6b036", "#DC2626"]);
 
-      // Department stats
+      // 2) Line Chart: Registrations & Enrollments Growth over Last 6 Months
+      const monthsLabels = [];
+      const regSeries = [];
+      const enrSeries = [];
+      const now = new Date();
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const y = d.getFullYear(), m = d.getMonth();
+        monthsLabels.push(d.toLocaleDateString("ar-EG", { month: "short", year: "2-digit" }));
+        regSeries.push(profiles.filter(p => { const pd = new Date(p.created_at); return !isNaN(pd) && pd.getFullYear() === y && pd.getMonth() === m; }).length);
+        enrSeries.push(enrollments.filter(e => { const ed = new Date(e.created_at); return !isNaN(ed) && ed.getFullYear() === y && ed.getMonth() === m; }).length);
+      }
+      buildLineChart("chartGrowthLine", monthsLabels, [
+        { label: "تسجيلات الأعضاء", data: regSeries, borderColor: "#4C2481", backgroundColor: "rgba(76,36,129,0.14)", fill: true, borderWidth: 2.5 },
+        { label: "التسجيل بالدورات", data: enrSeries, borderColor: "#e6b036", backgroundColor: "rgba(230,176,54,0.14)", fill: true, borderWidth: 2.5 }
+      ]);
+
+      // 3) Bar Chart + Department Performance Panel
       const pMap = Object.fromEntries(profiles.map(p => [p.id, p]));
       const depts = {};
       tasks.forEach(t => {
@@ -1000,6 +1548,15 @@
         if (t.status === "completed") depts[d].done++;
       });
       const deptEntries = Object.entries(depts);
+      buildBarChart(
+        "chartDeptsBar",
+        deptEntries.map(([d]) => d),
+        [
+          { label: "مهام مكتملة", data: deptEntries.map(([, s]) => s.done), backgroundColor: "#4C2481", borderRadius: 6 },
+          { label: "مهام قيد العمل", data: deptEntries.map(([, s]) => s.total - s.done), backgroundColor: "#e6b036", borderRadius: 6 }
+        ]
+      );
+
       document.getElementById("deptStatsBox").innerHTML = deptEntries.length ? deptEntries.map(([d, st]) => {
         const pct = Math.round((st.done / st.total) * 100);
         return `
@@ -1012,92 +1569,367 @@
           </div>`;
       }).join("") : `<div class="empty-state">لا توجد مهام موزعة على الأقسام بعد.</div>`;
 
-      // Recent Activity
-      document.getElementById("recentActivityBox").innerHTML = audits.length ? audits.slice(0, 6).map(a => `
-        <div class="list-item">
-          <div>
-            <span class="badge badge-purple">${BRISK.escapeHtml(a.action)}</span>
-            <small style="margin-right:6px;">${BRISK.escapeHtml(a.target_table || "")}</small>
-            <div class="course-desc" dir="ltr">${BRISK.escapeHtml(a.actor_email || "النظام")}</div>
-          </div>
-          <small style="color:var(--text-muted);">${BRISK.formatDateTime(a.created_at)}</small>
-        </div>
-      `).join("") : `<div class="empty-state">لا توجد نشاطات مسجلة بعد.</div>`;
+      renderRecentRegistrations();
+      renderRecentActivities();
+    }
+
+    function renderRecentRegistrations() {
+      const box = document.getElementById("recentRegistrationsBox");
+      if (!box) return;
+      const q = (document.getElementById("regSearchInput")?.value || "").trim().toLowerCase();
+      const dFilter = document.getElementById("regDateFilter")?.value || "";
+      const rFilter = document.getElementById("regRoleFilter")?.value || "all";
+      const sFilter = document.getElementById("regStatusFilter")?.value || "all";
+
+      const list = profiles.filter(p => {
+        const st = p.account_status || (p.is_active === false ? "suspended" : "approved");
+        if (rFilter !== "all" && p.role !== rFilter) return false;
+        if (sFilter !== "all" && st !== sFilter) return false;
+        if (dFilter && p.created_at && !String(p.created_at).startsWith(dFilter)) return false;
+        if (q && !`${p.full_name || ""} ${p.email || ""} ${p.membership_code || ""}`.toLowerCase().includes(q)) return false;
+        return true;
+      }).slice(0, 15);
+
+      box.innerHTML = list.length ? `
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>المستخدم</th><th>تاريخ ووقت التسجيل</th><th>نوع الحساب</th><th>الحالة</th><th>الملف الشخصي</th></tr></thead>
+          <tbody>
+            ${list.map(p => {
+              const av = BRISK.getAvatarUrl(p.avatar_path);
+              const init = (p.full_name || p.email || "B").trim().charAt(0);
+              const st = p.account_status || (p.is_active === false ? "suspended" : "approved");
+              const vUrl = p.membership_code ? BRISK.getVerifyUrl("member", p.membership_code) : null;
+              return `
+                <tr>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span class="user-pill-avatar" style="width:36px;height:36px;cursor:${av ? "pointer" : "default"};" ${av ? `onclick="BRISK.openImageLightbox('${BRISK.escapeHtml(av)}','${BRISK.escapeHtml(p.full_name || "")}')"` : ""}>
+                        ${av ? `<img src="${BRISK.escapeHtml(av)}" alt="" />` : BRISK.escapeHtml(init)}
+                      </span>
+                      <div>
+                        <strong>${BRISK.escapeHtml(p.full_name || "—")}</strong>
+                        <div class="course-desc" dir="ltr">${BRISK.escapeHtml(p.membership_code || p.temp_application_code || p.email || "")}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>${BRISK.formatDateTime(p.created_at)}</td>
+                  <td><span class="badge badge-purple">${BRISK.escapeHtml(BRISK.ROLE_LABELS[p.role] || p.role)}</span></td>
+                  <td>${BRISK.statusBadge(st)}</td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn btn-outline btn-sm" onclick="openAdminMemberProfileModal('${p.id}')">👤 فتح الملف</button>
+                    ${vUrl ? `<a href="${BRISK.escapeHtml(vUrl)}" target="_blank" class="btn btn-gold btn-sm">🔍 العام</a>` : ""}
+                  </td>
+                </tr>`;
+            }).join("")}
+          </tbody>
+        </table></div>
+      ` : `<div class="empty-state">لا توجد تسجيلات مطابقة لمعايير التصفية.</div>`;
+    }
+
+    function renderRecentActivities() {
+      const box = document.getElementById("recentActivityBox");
+      if (!box) return;
+      const q = (document.getElementById("actSearchInput")?.value || "").trim().toLowerCase();
+      const pMap = Object.fromEntries(profiles.map(p => [p.id, p]));
+      const list = audits.filter(a => {
+        if (!q) return true;
+        const actorName = pMap[a.actor_id]?.full_name || "";
+        return `${actorName} ${a.actor_email || ""} ${a.action || ""} ${a.target_table || ""}`.toLowerCase().includes(q);
+      }).slice(0, 12);
+
+      box.innerHTML = list.length ? list.map(a => {
+        const actor = pMap[a.actor_id];
+        const actorLabel = actor?.full_name ? `${actor.full_name} (${a.actor_email || ""})` : (a.actor_email || "النظام");
+        const detStr = a.details && Object.keys(a.details).length ? JSON.stringify(a.details).slice(0, 80) : "تم التنفيذ بنجاح";
+        return `
+          <div class="list-item" style="display:block;">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+              <div>
+                <span class="badge badge-purple">${BRISK.escapeHtml(a.action)}</span>
+                <span class="badge badge-gray">${BRISK.escapeHtml(a.target_table || "system")}</span>
+              </div>
+              <small style="color:var(--text-muted);">${BRISK.formatDateTime(a.created_at)}</small>
+            </div>
+            <div class="course-desc" style="margin-top:5px;">
+              <strong>المنفّذ:</strong> ${BRISK.escapeHtml(actorLabel)} | <strong>النتيجة:</strong> <span dir="ltr">${BRISK.escapeHtml(detStr)}</span>
+            </div>
+          </div>`;
+      }).join("") : `<div class="empty-state">لا توجد نشاطات مطابقة.</div>`;
+    }
+
+    function exportMembersCSV() {
+      const rows = profiles.map(p => [
+        p.membership_code || p.temp_application_code || "",
+        p.full_name || "",
+        p.email || "",
+        p.whatsapp || "",
+        BRISK.ROLE_LABELS[p.role] || p.role || "",
+        p.department || p.university || "",
+        p.job_title || p.major || "",
+        p.account_status || (p.is_active === false ? "suspended" : "approved"),
+        BRISK.formatDate(p.joined_at || p.created_at)
+      ]);
+      BRISK.exportCSV(
+        `BRISK-Members-${new Date().toISOString().slice(0,10)}.csv`,
+        ["رقم العضوية", "الاسم الكامل", "البريد الإلكتروني", "الهاتف", "الصفة", "القسم / الجامعة", "المسمى / التخصص", "الحالة", "تاريخ الانضمام"],
+        rows
+      );
+      BRISK.toast("تم تصدير قائمة العضويات بصيغة CSV!", "success");
     }
 
     function exportExecutiveExcel() {
       if (typeof XLSX === "undefined") return BRISK.toast("مكتبة Excel قيد التحميل، حاول بعد ثوانٍ.", "error");
       const wb = XLSX.utils.book_new();
-      const totInc = financeTxs.filter(x => !x.is_archived && x.tx_type === "income").reduce((s, x) => s + Number(x.amount || 0), 0);
-      const totExp = financeTxs.filter(x => !x.is_archived && x.tx_type === "expense").reduce((s, x) => s + Number(x.amount || 0), 0);
+      const baseC = financeSettings?.base_currency || "USD";
+      const totInc = financeTxs.filter(x => !x.is_archived && x.tx_type === "income").reduce((s, x) => s + convertCurrency(x.amount, x.currency || "USD", baseC), 0);
+      const totExp = financeTxs.filter(x => !x.is_archived && x.tx_type === "expense").reduce((s, x) => s + convertCurrency(x.amount, x.currency || "USD", baseC), 0);
 
       const summaryRows = [
         { المؤشر: "إجمالي المستخدمين", القيمة: profiles.length },
-        { المؤشر: "أعضاء فريق العمل المضافين", القيمة: teamMembers.length },
+        { المؤشر: "أعضاء فريق العمل", القيمة: teamMembers.length },
         { المؤشر: "عدد الدورات", القيمة: courses.length },
         { المؤشر: "عدد المشاريع", القيمة: projects.length },
-        { المؤشر: "إجمالي الإيرادات ($)", القيمة: totInc },
-        { المؤشر: "إجمالي المصروفات ($)", القيمة: totExp },
-        { المؤشر: "صافي الرصيد ($)", القيمة: totInc - totExp }
+        { المؤشر: "الشهادات المعتمدة", القيمة: certs.filter(c => c.status === "approved").length },
+        { المؤشر: `إجمالي الإيرادات المحوّلة (${baseC})`, القيمة: Number(totInc.toFixed(2)) },
+        { المؤشر: `إجمالي المصروفات المحوّلة (${baseC})`, القيمة: Number(totExp.toFixed(2)) },
+        { المؤشر: `صافي الرصيد المحوّل (${baseC})`, القيمة: Number((totInc - totExp).toFixed(2)) }
       ];
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows), "الملخص");
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(profiles.map(p => ({
         رقم_العضوية: p.membership_code || "", الاسم: p.full_name || "", البريد: p.email || "",
-        الدور: p.role, القسم: p.department || p.university || "", الحالة: p.is_active === false ? "موقوف" : "نشط"
-      }))), "الأعضاء");
+        الدور: p.role, القسم: p.department || p.university || "", الحالة: p.account_status || (p.is_active === false ? "موقوف" : "نشط")
+      }))), "العضويات");
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(projects.map(p => ({
         المشروع: p.title, القسم: p.department, الحالة: p.status, الإنجاز: (p.progress_percent || 0) + "%",
         الميزانية: p.budget || 0, الإيراد: p.revenue || 0
       }))), "المشاريع");
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(financeTxs.map(f => ({
         التاريخ: f.tx_date, النوع: f.tx_type === "income" ? "إيراد" : "مصروف", التصنيف: f.category,
-        البيان: f.title, المبلغ: f.amount, مؤرشف: f.is_archived ? "نعم" : "لا"
+        البيان: f.title, الجهة_المسؤولة: f.responsible_entity || "—", القيمة_الأصلية: f.amount,
+        العملة_الأصلية: f.currency || "USD", المعادل_بالعملة_الأساسية: Number(convertCurrency(f.amount, f.currency || "USD", baseC).toFixed(2)),
+        العملة_الأساسية: baseC, مؤرشف: f.is_archived ? "نعم" : "لا"
       }))), "المالية");
 
-      XLSX.writeFile(wb, `BRISK-2.0-Report-${new Date().toISOString().slice(0,10)}.xlsx`);
+      XLSX.writeFile(wb, `BRISK-Report-${new Date().toISOString().slice(0,10)}.xlsx`);
       BRISK.toast("تم تصدير التقرير الشامل بصيغة Excel بنجاح!", "success");
     }
 
-    // =====================================================================
     // 2. USERS & MEMBERSHIPS TABLE + QR CARD PREVIEW
     // =====================================================================
+    function renderMembershipDashboard(pMap) {
+      const activeCnt = profiles.filter(p => p.is_active !== false && (!p.account_status || p.account_status === "approved")).length;
+      const inactiveCnt = profiles.length - activeCnt;
+      if (document.getElementById("memActiveBadge")) document.getElementById("memActiveBadge").textContent = `عضويات فعالة: ${activeCnt}`;
+      if (document.getElementById("memInactiveBadge")) document.getElementById("memInactiveBadge").textContent = `غير فعالة / معلقة: ${inactiveCnt}`;
+
+      const yr = new Date().getFullYear();
+      const catDefs = [
+        { key: `STU-${yr}`, title: `الطلاب (${yr})`, prefix: `BRISK-${yr}-`, roles: ["student"] },
+        { key: "TRN", title: "المدربون", prefix: "BRISK-TRN-", roles: ["trainer"] },
+        { key: "EMP", title: "الموظفون", prefix: "BRISK-EMP-", roles: ["employee"] },
+        { key: "MGR", title: "المدراء والإدارة العليا", prefix: "BRISK-MGR-", roles: ["admin", "super_admin"] }
+      ];
+      const cntMap = Object.fromEntries(membershipCounters.map(c => [c.category_key, c]));
+
+      const grid = document.getElementById("membershipCountersGrid");
+      if (grid) {
+        grid.innerHTML = catDefs.map(cd => {
+          const rec = cntMap[cd.key];
+          const lastNum = rec ? rec.last_number : 0;
+          const lastFormatted = lastNum > 0 ? `${cd.prefix}${String(lastNum).padStart(4, "0")}` : `${cd.prefix}0000`;
+          const membersInCat = profiles.filter(p => cd.roles.includes(p.role));
+          const actInCat = membersInCat.filter(p => p.is_active !== false && (!p.account_status || p.account_status === "approved")).length;
+          return `
+            <div class="partner-card" style="margin:0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <strong style="color:var(--purple);">${cd.title}</strong>
+                <span class="badge badge-purple">${membersInCat.length} عضو</span>
+              </div>
+              <div class="course-desc">آخر رقم تسلسلي: <strong dir="ltr" style="color:var(--text);">${lastFormatted}</strong></div>
+              <div class="course-desc" style="margin-top:4px;">فعال: <strong style="color:#15803D;">${actInCat}</strong> | غير فعال: <strong style="color:#B91C1C;">${membersInCat.length - actInCat}</strong></div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const histBox = document.getElementById("membershipHistoryTable");
+      if (histBox) {
+        histBox.innerHTML = membershipHistory.length ? `
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>العضو</th><th>تغيير الصفة</th><th>الرقم القديم ← الرقم الجديد</th><th>السبب</th><th>المنفّذ والتاريخ</th></tr></thead>
+            <tbody>
+              ${membershipHistory.map(h => {
+                const usr = pMap[h.user_id] || {};
+                const actor = pMap[h.changed_by] || {};
+                return `
+                  <tr>
+                    <td><strong>${BRISK.escapeHtml(usr.full_name || usr.email || "عضو")}</strong></td>
+                    <td>${BRISK.escapeHtml(BRISK.ROLE_LABELS[h.old_role] || h.old_role || "—")} ← <strong>${BRISK.escapeHtml(BRISK.ROLE_LABELS[h.new_role] || h.new_role || "—")}</strong></td>
+                    <td dir="ltr"><span class="badge badge-gray">${BRISK.escapeHtml(h.old_membership_code || "—")}</span> ← <span class="badge badge-purple">${BRISK.escapeHtml(h.new_membership_code || "—")}</span></td>
+                    <td>${BRISK.escapeHtml(h.reason || "—")}</td>
+                    <td><small>${BRISK.escapeHtml(actor.full_name || "النظام")} — ${BRISK.formatDateTime(h.changed_at)}</small></td>
+                  </tr>`;
+              }).join("")}
+            </tbody>
+          </table></div>
+        ` : `<div class="empty-state">لا توجد تغييرات صفة مسجلة بعد — عند تغيير دور أي عضو يُحفظ رقمه القديم هنا تلقائياً.</div>`;
+      }
+    }
+
+    // =====================================================================
+    // 10B. DOCUMENTS ARCHIVE LOGIC
+    // =====================================================================
+    function renderDocumentsArchive() {
+      const box = document.getElementById("adminDocsArchiveTable");
+      if (!box) return;
+      const q = (document.getElementById("docSearchInput")?.value || "").trim().toLowerCase();
+      const catF = document.getElementById("docCatFilter")?.value || "all";
+      const arcF = document.getElementById("docArchivedFilter")?.value || "active";
+
+      const list = documentsArchive.filter(d => {
+        if (arcF === "active" && d.is_archived) return false;
+        if (arcF === "archived" && !d.is_archived) return false;
+        if (catF !== "all" && d.category !== catF) return false;
+        if (q && !`${d.title || ""} ${d.department || ""} ${d.notes || ""} ${d.file_name || ""}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      box.innerHTML = list.length ? `
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>المستند</th><th>التصنيف والقسم</th><th>تاريخ الرفع</th><th>إجراءات</th></tr></thead>
+          <tbody>
+            ${list.map(d => `
+              <tr>
+                <td><strong>${BRISK.escapeHtml(d.title)}</strong><div class="course-desc">${BRISK.escapeHtml(d.file_name || "")}${d.notes ? " — " + BRISK.escapeHtml(d.notes) : ""}</div></td>
+                <td><span class="badge badge-purple">${BRISK.escapeHtml(d.category)}</span> <span class="badge badge-gray">${BRISK.escapeHtml(d.department || "الإدارة")}</span></td>
+                <td>${BRISK.formatDateTime(d.created_at)}</td>
+                <td style="white-space:nowrap;">
+                  <button class="btn btn-primary btn-sm" onclick="openArchiveDoc('${d.file_path}')">📥 فتح / تحميل</button>
+                  <button class="btn btn-outline btn-sm" onclick="toggleArchiveDoc('${d.id}', ${!d.is_archived})">${d.is_archived ? "استعادة" : "أرشفة"}</button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteArchiveDoc('${d.id}')">حذف</button>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table></div>
+      ` : `<div class="empty-state">لا توجد مستندات مطابقة في الأرشيف.</div>`;
+    }
+
+    document.getElementById("archiveDocForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = document.getElementById("docFile")?.files?.[0];
+      const chk = BRISK.validateFile(f, ["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "png", "jpg", "jpeg", "webp", "zip"], 25);
+      if (!chk.ok) return BRISK.toast(chk.error, "error");
+      const btn = document.getElementById("uploadDocBtn");
+      btn.disabled = true; btn.textContent = "جاري الرفع...";
+      try {
+        const path = `archive/${Date.now()}_${Math.random().toString(36).slice(2,6)}.${chk.ext}`;
+        await BRISK.uploadFile("documents-archive", path, f);
+        const { error } = await window.sb.from("documents_archive").insert({
+          title: document.getElementById("docTitle").value.trim(),
+          category: document.getElementById("docCat").value,
+          department: document.getElementById("docDept").value.trim() || "الإدارة العامة",
+          file_path: path,
+          file_name: f.name,
+          notes: document.getElementById("docNotes").value.trim() || null,
+          uploaded_by: ctx.user.id
+        });
+        if (error) throw error;
+        await BRISK.logAudit("document_archived", "documents_archive", "", { title: document.getElementById("docTitle").value.trim() });
+        e.target.reset();
+        BRISK.toast("تم رفع وحفظ المستند في الأرشيف بنجاح!", "success");
+        await loadAdminAll();
+      } catch (err) {
+        BRISK.toast("خطأ في رفع المستند: " + err.message, "error");
+      } finally {
+        btn.disabled = false; btn.textContent = "📤 رفع وحفظ في الأرشيف";
+      }
+    });
+
+    async function openArchiveDoc(path) {
+      try { window.open(await BRISK.getSignedUrl("documents-archive", path), "_blank"); }
+      catch (err) { BRISK.toast("تعذر فتح المستند: " + err.message, "error"); }
+    }
+
+    async function toggleArchiveDoc(id, archived) {
+      const { error } = await window.sb.from("documents_archive").update({ is_archived: archived }).eq("id", id);
+      if (error) return BRISK.toast(error.message, "error");
+      BRISK.toast(archived ? "تمت أرشفة المستند." : "تمت استعادة المستند.", "success");
+      await loadAdminAll();
+    }
+
+    async function deleteArchiveDoc(id) {
+      if (!confirm("حذف هذا المستند من الأرشيف نهائياً؟")) return;
+      const { error } = await window.sb.from("documents_archive").delete().eq("id", id);
+      if (error) return BRISK.toast(error.message, "error");
+      BRISK.toast("تم حذف المستند.", "success");
+      await loadAdminAll();
+    }
+
     function renderUsersTable() {
       const q = (document.getElementById("userSearchInput")?.value || "").trim().toLowerCase();
       const roleF = document.getElementById("userRoleFilter")?.value || "all";
+      const statusF = document.getElementById("userStatusFilter")?.value || "all";
       const list = profiles.filter(p => {
+        const st = p.account_status || (p.is_active === false ? "suspended" : "approved");
         if (roleF !== "all" && p.role !== roleF) return false;
+        if (statusF !== "all" && st !== statusF) return false;
         if (!q) return true;
         return (p.full_name || "").toLowerCase().includes(q)
           || (p.email || "").toLowerCase().includes(q)
-          || (p.membership_code || "").toLowerCase().includes(q);
+          || (p.membership_code || "").toLowerCase().includes(q)
+          || (p.temp_application_code || "").toLowerCase().includes(q);
       });
 
       document.getElementById("adminUsersTable").innerHTML = list.length ? `
         <div class="table-wrap"><table class="data-table">
-          <thead><tr><th>رقم العضوية</th><th>الاسم والبريد</th><th>الدور</th><th>القسم</th><th>المسمى</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+          <thead><tr><th>رقم العضوية</th><th>العضو</th><th>الدور</th><th>القسم</th><th>المسمى</th><th>الحالة</th><th>إجراءات</th></tr></thead>
           <tbody>
             ${list.map(p => {
-              const active = p.is_active !== false;
+              const accSt = p.account_status || (p.is_active === false ? "suspended" : "approved");
+              const isPending = accSt === "pending_review" || accSt === "awaiting_verification";
+              const active = accSt === "approved" && p.is_active !== false;
               const isSelf = p.id === ctx.user.id;
+              const av = BRISK.getAvatarUrl(p.avatar_path);
+              const init = (p.full_name || p.email || "B").trim().charAt(0);
               return `
               <tr>
-                <td><span class="badge badge-purple" dir="ltr">${BRISK.escapeHtml(p.membership_code || "—")}</span></td>
-                <td><strong>${BRISK.escapeHtml(p.full_name || "—")}</strong><div class="course-desc" dir="ltr">${BRISK.escapeHtml(p.email || "—")}</div></td>
+                <td>
+                  ${p.membership_code
+                    ? `<span class="badge badge-purple" dir="ltr">${BRISK.escapeHtml(p.membership_code)}</span>`
+                    : `<span class="badge badge-gold" dir="ltr">${BRISK.escapeHtml(p.temp_application_code || "طلب جديد")}</span>`}
+                </td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="user-pill-avatar" style="width:34px;height:34px;cursor:${av ? "pointer" : "default"};" ${av ? `onclick="BRISK.openImageLightbox('${BRISK.escapeHtml(av)}','${BRISK.escapeHtml(p.full_name || "")}')"` : ""}>
+                      ${av ? `<img src="${BRISK.escapeHtml(av)}" alt="" />` : BRISK.escapeHtml(init)}
+                    </span>
+                    <div>
+                      <strong>${BRISK.escapeHtml(p.full_name || "—")}</strong>
+                      <div class="course-desc" dir="ltr">${BRISK.escapeHtml(p.email || "—")}</div>
+                    </div>
+                  </div>
+                </td>
                 <td>
                   <select id="role_${p.id}" class="form-control" style="min-width:105px;">
                     <option value="student" ${p.role==='student'?'selected':''}>طالب</option>
                     <option value="trainer" ${p.role==='trainer'?'selected':''}>مدرب</option>
                     <option value="employee" ${p.role==='employee'?'selected':''}>موظف</option>
                     <option value="admin" ${p.role==='admin'?'selected':''}>مدير</option>
+                    <option value="super_admin" ${p.role==='super_admin'?'selected':''}>الإدارة العليا</option>
                   </select>
                 </td>
-                <td><input id="dept_${p.id}" class="form-control" style="min-width:110px;" value="${BRISK.escapeHtml(p.department || '')}" placeholder="القسم" /></td>
-                <td><input id="job_${p.id}" class="form-control" style="min-width:110px;" value="${BRISK.escapeHtml(p.job_title || '')}" placeholder="المسمى" /></td>
-                <td>${active ? '<span class="badge badge-green">مفعّل</span>' : '<span class="badge badge-red">موقوف</span>'}</td>
+                <td><input id="dept_${p.id}" class="form-control" style="min-width:105px;" value="${BRISK.escapeHtml(p.department || p.university || '')}" placeholder="القسم" /></td>
+                <td><input id="job_${p.id}" class="form-control" style="min-width:105px;" value="${BRISK.escapeHtml(p.job_title || p.major || '')}" placeholder="المسمى" /></td>
+                <td>${BRISK.statusBadge(accSt)}</td>
                 <td style="white-space:nowrap;">
                   <button class="btn btn-primary btn-sm" onclick="updateUserProfile('${p.id}')">حفظ</button>
-                  <button class="btn btn-gold btn-sm" onclick="previewUserCard('${p.id}')" title="بطاقة العضوية QR">🪪</button>
-                  ${!isSelf ? `<button class="btn ${active ? 'btn-danger' : 'btn-success'} btn-sm" onclick="toggleUserActive('${p.id}', ${!active})">${active ? 'إيقاف' : 'تفعيل'}</button>` : ''}
+                  <button class="btn btn-outline btn-sm" onclick="openAdminMemberProfileModal('${p.id}')" title="إدارة الملف الشخصي والغلاف والخصوصية">👤 ملف</button>
+                  <button class="btn btn-gold btn-sm" onclick="previewUserCard('${p.id}')" title="بطاقة العضوية الذكية QR">🪪</button>
+                  ${isPending ? `
+                    <button class="btn btn-success btn-sm" onclick="approveAccount('${p.id}')">✅ اعتماد</button>
+                    <button class="btn btn-danger btn-sm" onclick="rejectAccount('${p.id}')">رفض</button>
+                  ` : (!isSelf ? `<button class="btn ${active ? 'btn-danger' : 'btn-success'} btn-sm" onclick="toggleUserActive('${p.id}', ${!active})">${active ? 'إيقاف' : 'تفعيل'}</button>` : '')}
                 </td>
               </tr>`;
             }).join("")}
@@ -1106,9 +1938,361 @@
       ` : `<div class="empty-state">لا توجد حسابات مطابقة للبحث.</div>`;
     }
 
-    function previewUserCard(uid) {
+    async function approveAccount(uid) {
+      const { error } = await window.sb.from("profiles").update({
+        account_status: "approved",
+        membership_status: "active",
+        is_active: true,
+        rejection_reason: null
+      }).eq("id", uid);
+      if (error) return BRISK.toast("تعذر اعتماد الحساب: " + error.message, "error");
+      await BRISK.logAudit("account_approved", "profiles", uid, {});
+      BRISK.toast("تم اعتماد الحساب وإصدار رقم العضوية الرسمي تلقائياً!", "success");
+      await loadAdminAll();
+    }
+
+    async function rejectAccount(uid) {
+      const reason = prompt("أدخل سبب رفض الطلب (سيظهر للمستخدم):");
+      if (reason === null) return;
+      const { error } = await window.sb.from("profiles").update({
+        account_status: "rejected",
+        membership_status: "rejected",
+        is_active: false,
+        rejection_reason: reason.trim() || "لم يستوفِ الطلب المتطلبات."
+      }).eq("id", uid);
+      if (error) return BRISK.toast(error.message, "error");
+      await BRISK.logAudit("account_rejected", "profiles", uid, { reason });
+      BRISK.toast("تم رفض الطلب وتسجيل السبب.", "success");
+      await loadAdminAll();
+    }
+
+    // =====================================================================
+    // 2B. SMART ID STUDIO & ADMIN MEMBER PROFILE / PRIVACY MANAGER
+    // =====================================================================
+    let currentSmartIdCfg = { ...BRISK.DEFAULT_SMART_ID };
+
+    async function initSmartIdStudioUI() {
+      currentSmartIdCfg = await BRISK.getSmartIdSettings(true);
+      const sel = document.getElementById("sidPreviewUser");
+      if (sel) {
+        sel.innerHTML = profiles.length
+          ? profiles.map(p => `<option value="${p.id}">${BRISK.escapeHtml(p.full_name || p.email)} (${BRISK.escapeHtml(p.membership_code || p.role)})</option>`).join("")
+          : `<option value="">لا يوجد أعضاء</option>`;
+      }
+      document.getElementById("sidShape").value = currentSmartIdCfg.photo_shape || "circle";
+      document.getElementById("sidFit").value = currentSmartIdCfg.photo_fit || "cover";
+      document.getElementById("sidPosition").value = currentSmartIdCfg.photo_position || "top-center";
+      document.getElementById("sidWidth").value = currentSmartIdCfg.photo_width || 118;
+      document.getElementById("sidHeight").value = currentSmartIdCfg.photo_height || 118;
+      document.getElementById("sidZoom").value = Math.round(Number(currentSmartIdCfg.photo_zoom || 1) * 100);
+      document.getElementById("sidOffX").value = currentSmartIdCfg.photo_offset_x ?? 50;
+      document.getElementById("sidOffY").value = currentSmartIdCfg.photo_offset_y ?? 50;
+      document.getElementById("sidPrimary").value = currentSmartIdCfg.primary_color || "#4C2481";
+      document.getElementById("sidAccent").value = currentSmartIdCfg.accent_color || "#e6b036";
+      document.getElementById("sidShowDept").checked = currentSmartIdCfg.show_department !== false;
+      document.getElementById("sidShowJoin").checked = currentSmartIdCfg.show_join_date !== false;
+      document.getElementById("sidShowStatus").checked = currentSmartIdCfg.show_status !== false;
+      document.getElementById("sidShowQr").checked = currentSmartIdCfg.show_qr !== false;
+      renderSmartIdLivePreview();
+    }
+
+    function readSmartIdFormCfg() {
+      const w = Number(document.getElementById("sidWidth").value || 118);
+      const h = Number(document.getElementById("sidHeight").value || 118);
+      const zPct = Number(document.getElementById("sidZoom").value || 100);
+      const ox = Number(document.getElementById("sidOffX").value || 50);
+      const oy = Number(document.getElementById("sidOffY").value || 50);
+      document.getElementById("sidWLbl").textContent = w + "px";
+      document.getElementById("sidHLbl").textContent = h + "px";
+      document.getElementById("sidZoomLbl").textContent = zPct + "%";
+      document.getElementById("sidXLbl").textContent = ox + "%";
+      document.getElementById("sidYLbl").textContent = oy + "%";
+      return {
+        ...currentSmartIdCfg,
+        photo_shape: document.getElementById("sidShape").value,
+        photo_fit: document.getElementById("sidFit").value,
+        photo_position: document.getElementById("sidPosition").value,
+        photo_width: w,
+        photo_height: h,
+        photo_zoom: Number((zPct / 100).toFixed(2)),
+        photo_offset_x: ox,
+        photo_offset_y: oy,
+        primary_color: document.getElementById("sidPrimary").value,
+        accent_color: document.getElementById("sidAccent").value,
+        show_department: document.getElementById("sidShowDept").checked,
+        show_join_date: document.getElementById("sidShowJoin").checked,
+        show_status: document.getElementById("sidShowStatus").checked,
+        show_qr: document.getElementById("sidShowQr").checked
+      };
+    }
+
+    function renderSmartIdLivePreview() {
+      const cfg = readSmartIdFormCfg();
+      const uid = document.getElementById("sidPreviewUser")?.value;
+      const previewMember = profiles.find(p => p.id === uid) || ctx?.profile || {};
+      const box = document.getElementById("smartIdLivePreviewBox");
+      if (box) box.innerHTML = BRISK.renderMembershipCardHTML(previewMember, cfg, { dual: true });
+    }
+
+    function resetSmartIdDefaults() {
+      currentSmartIdCfg = { ...BRISK.DEFAULT_SMART_ID };
+      document.getElementById("sidShape").value = "circle";
+      document.getElementById("sidFit").value = "cover";
+      document.getElementById("sidPosition").value = "top-center";
+      document.getElementById("sidWidth").value = 118;
+      document.getElementById("sidHeight").value = 118;
+      document.getElementById("sidZoom").value = 100;
+      document.getElementById("sidOffX").value = 50;
+      document.getElementById("sidOffY").value = 50;
+      document.getElementById("sidPrimary").value = "#4C2481";
+      document.getElementById("sidAccent").value = "#e6b036";
+      document.getElementById("sidShowDept").checked = true;
+      document.getElementById("sidShowJoin").checked = true;
+      document.getElementById("sidShowStatus").checked = true;
+      document.getElementById("sidShowQr").checked = true;
+      renderSmartIdLivePreview();
+    }
+
+    async function clearCustomSmartLogo() {
+      currentSmartIdCfg.custom_logo_path = null;
+      renderSmartIdLivePreview();
+      BRISK.toast("تمت استعادة شعار BRISK الرسمي في المعاينة — اضغط حفظ لاعتماده.", "info");
+    }
+
+    document.getElementById("smartIdStudioForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("saveSmartIdBtn");
+      btn.disabled = true; btn.textContent = "جاري حفظ التصميم...";
+      try {
+        const cfg = readSmartIdFormCfg();
+        const logoFile = document.getElementById("sidLogoFile")?.files?.[0];
+        if (logoFile) {
+          const chk = BRISK.validateFile(logoFile, BRISK.CMS_IMAGE_EXTS, 5);
+          if (!chk.ok) throw new Error(chk.error);
+          const lpath = `branding/smart_id_logo_${Date.now()}.${chk.ext}`;
+          await BRISK.uploadFile(BRISK.CMS_STORAGE_BUCKET, lpath, logoFile);
+          cfg.custom_logo_path = lpath;
+          document.getElementById("sidLogoFile").value = "";
+        }
+        const payload = {
+          id: "default",
+          photo_shape: cfg.photo_shape,
+          photo_width: cfg.photo_width,
+          photo_height: cfg.photo_height,
+          photo_zoom: cfg.photo_zoom,
+          photo_offset_x: cfg.photo_offset_x,
+          photo_offset_y: cfg.photo_offset_y,
+          photo_fit: cfg.photo_fit,
+          photo_position: cfg.photo_position,
+          show_department: cfg.show_department,
+          show_join_date: cfg.show_join_date,
+          show_status: cfg.show_status,
+          show_qr: cfg.show_qr,
+          primary_color: cfg.primary_color,
+          accent_color: cfg.accent_color,
+          custom_logo_path: cfg.custom_logo_path || null,
+          updated_by: ctx.user.id,
+          updated_at: new Date().toISOString()
+        };
+        const { error } = await window.sb.from("smart_id_settings").upsert(payload);
+        if (error) throw error;
+        currentSmartIdCfg = await BRISK.getSmartIdSettings(true);
+        await BRISK.logAudit("smart_id_design_saved", "smart_id_settings", "default", { shape: cfg.photo_shape, fit: cfg.photo_fit });
+        BRISK.toast("تم حفظ واعتماد تصميم البطاقة الذكية لجميع الأعضاء بنجاح!", "success");
+        renderSmartIdLivePreview();
+      } catch (err) {
+        BRISK.toast("تعذر حفظ تصميم البطاقة: " + err.message, "error");
+      } finally {
+        btn.disabled = false; btn.textContent = "💾 حفظ واعتماد التصميم على جميع بطاقات الأعضاء";
+      }
+    });
+
+    function openAdminMemberProfileModal(uid) {
       const p = profiles.find(x => x.id === uid);
       if (!p) return;
+      const av = BRISK.getAvatarUrl(p.avatar_path);
+      const cov = BRISK.getAvatarUrl(p.cover_path);
+      const avSet = { zoom: 1, posX: 50, posY: 50, fit: "cover", ...(p.avatar_settings || {}) };
+      const covSet = { zoom: 1, posX: 50, posY: 50, ...(p.cover_settings || {}) };
+      const vis = { show_email: false, show_phone: false, show_department: true, show_bio: true, ...(p.public_visibility || {}) };
+      const perms = { can_edit_avatar: true, can_edit_cover: true, can_edit_bio: true, can_edit_contact: true, ...(p.editable_permissions || {}) };
+      const verifyHref = BRISK.getVerifyUrl("member", p.membership_code || "");
+
+      document.getElementById("ampModalTitle").textContent = `👤 ملف وخصوصية العضو: ${p.full_name || p.email}`;
+      document.getElementById("adminMemberProfileBody").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+          <span class="badge badge-purple" dir="ltr">${BRISK.escapeHtml(p.membership_code || p.temp_application_code || "—")}</span>
+          <a href="${BRISK.escapeHtml(verifyHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm">👁️ معاينة الملف كما يظهر للزوار</a>
+        </div>
+
+        <div class="fb-profile-shell" style="margin-bottom:16px;">
+          <div class="fb-cover-wrap" style="height:150px;" ${cov ? `onclick="BRISK.openImageLightbox('${BRISK.escapeHtml(cov)}','غلاف العضو')"` : ""}>
+            ${cov ? `<img id="ampCovImg" src="${BRISK.escapeHtml(cov)}" style="${BRISK.buildImgTransformStyle(covSet.zoom, covSet.posX, covSet.posY, "cover")}" />` : `<div class="fb-cover-pattern"></div>`}
+          </div>
+          <div class="fb-header-body" style="padding:0 16px 14px;">
+            <div class="fb-identity-group">
+              <div class="fb-avatar-ring" style="width:94px;height:94px;margin-top:-47px;font-size:30px;" ${av ? `onclick="BRISK.openImageLightbox('${BRISK.escapeHtml(av)}','${BRISK.escapeHtml(p.full_name || "")}')"` : ""}>
+                ${av ? `<img id="ampAvImg" src="${BRISK.escapeHtml(av)}" style="${BRISK.buildImgTransformStyle(avSet.zoom, avSet.posX, avSet.posY, avSet.fit)}" />` : BRISK.escapeHtml((p.full_name || "B").charAt(0))}
+              </div>
+              <div class="fb-name-block">
+                <h2 style="font-size:18px;">${BRISK.escapeHtml(p.full_name || "—")}</h2>
+                <div class="course-desc">${BRISK.escapeHtml(p.job_title || p.major || "")} — ${BRISK.escapeHtml(p.department || p.university || "")}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card" style="margin:0;">
+            <strong style="color:var(--purple);display:block;margin-bottom:8px;">📸 الصورة الشخصية للعضو (من الاستديو)</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <input id="ampAvFile" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" class="form-control" style="flex:1;" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="adminUploadMemberImg('${p.id}','avatar')">رفع</button>
+              ${av ? `<button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteMemberImg('${p.id}','avatar')">حذف</button>` : ""}
+            </div>
+            <div class="img-editor-sliders">
+              <label><span>تكبير</span><span id="ampAvZLbl">${Math.round(avSet.zoom * 100)}%</span></label>
+              <input id="ampAvZ" type="range" min="100" max="240" value="${Math.round(avSet.zoom * 100)}" oninput="syncAmpImgPreview()" />
+              <label><span>أفقي (X)</span><span id="ampAvXLbl">${avSet.posX}%</span></label>
+              <input id="ampAvX" type="range" min="0" max="100" value="${avSet.posX}" oninput="syncAmpImgPreview()" />
+              <label><span>عمودي (Y)</span><span id="ampAvYLbl">${avSet.posY}%</span></label>
+              <input id="ampAvY" type="range" min="0" max="100" value="${avSet.posY}" oninput="syncAmpImgPreview()" />
+              <select id="ampAvFit" class="form-control" onchange="syncAmpImgPreview()">
+                <option value="cover" ${avSet.fit !== "contain" ? "selected" : ""}>قص وملء الإطار</option>
+                <option value="contain" ${avSet.fit === "contain" ? "selected" : ""}>عرض كاملة دون قص</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card" style="margin:0;">
+            <strong style="color:var(--purple);display:block;margin-bottom:8px;">🖼️ صورة الغلاف (من الاستديو)</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <input id="ampCovFile" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" class="form-control" style="flex:1;" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="adminUploadMemberImg('${p.id}','cover')">رفع</button>
+              ${cov ? `<button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteMemberImg('${p.id}','cover')">حذف</button>` : ""}
+            </div>
+            <div class="img-editor-sliders">
+              <label><span>تكبير الغلاف</span><span id="ampCovZLbl">${Math.round(covSet.zoom * 100)}%</span></label>
+              <input id="ampCovZ" type="range" min="100" max="200" value="${Math.round(covSet.zoom * 100)}" oninput="syncAmpImgPreview()" />
+              <label><span>موضع عمودي (Y)</span><span id="ampCovYLbl">${covSet.posY}%</span></label>
+              <input id="ampCovY" type="range" min="0" max="100" value="${covSet.posY}" oninput="syncAmpImgPreview()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px;">
+          <div class="form-group">
+            <label>النبذة التعريفية للعضو</label>
+            <textarea id="ampBio" class="form-control" rows="2">${BRISK.escapeHtml(p.bio || "")}</textarea>
+          </div>
+          <div class="grid-2">
+            <div>
+              <strong style="color:var(--purple);display:block;margin-bottom:6px;">🌐 المعلومات الظاهرة للزوار (عبر QR)</strong>
+              <label style="display:flex;gap:6px;margin-bottom:4px;"><input type="checkbox" id="visEmail" ${vis.show_email ? "checked" : ""} /> إظهار البريد الإلكتروني</label>
+              <label style="display:flex;gap:6px;margin-bottom:4px;"><input type="checkbox" id="visPhone" ${vis.show_phone ? "checked" : ""} /> إظهار رقم الهاتف</label>
+              <label style="display:flex;gap:6px;margin-bottom:4px;"><input type="checkbox" id="visDept" ${vis.show_department !== false ? "checked" : ""} /> إظهار القسم / الجامعة</label>
+              <label style="display:flex;gap:6px;margin-bottom:4px;"><input type="checkbox" id="visBio" ${vis.show_bio !== false ? "checked" : ""} /> إظهار النبذة التعريفية</label>
+            </div>
+            <div>
+              <strong style="color:var(--purple);display:block;margin-bottom:6px;">🔐 صلاحيات التعديل المسموحة للعضو</strong>
+              <label style="display:flex;gap:6px;margin-bottom:4px;"><input type="checkbox" id="permAv" ${perms.can_edit_avatar !== false ? "checked" : ""} /> السماح بتغيير الصورة الشخصية</label>
+              <label style="display:flex;gap:6px;margin-bottom:4px;"><input type="checkbox" id="permCov" ${perms.can_edit_cover !== false ? "checked" : ""} /> السماح بتغيير صورة الغلاف</label>
+              <label style="display:flex;gap:6px;margin-bottom:4px;"><input type="checkbox" id="permBio" ${perms.can_edit_bio !== false ? "checked" : ""} /> السماح بتعديل النبذة التعريفية</label>
+              <label style="display:flex;gap:6px;margin-bottom:4px;"><input type="checkbox" id="permContact" ${perms.can_edit_contact !== false ? "checked" : ""} /> السماح بتعديل رقم التواصل</label>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" style="margin-top:12px;width:100%;" onclick="saveAdminMemberProfile('${p.id}')">💾 حفظ إعدادات الملف والصور والخصوصية</button>
+        </div>
+      `;
+      BRISK.openModal("adminMemberProfileModal");
+    }
+
+    function syncAmpImgPreview() {
+      const az = Number(document.getElementById("ampAvZ")?.value || 100) / 100;
+      const ax = Number(document.getElementById("ampAvX")?.value || 50);
+      const ay = Number(document.getElementById("ampAvY")?.value || 50);
+      const af = document.getElementById("ampAvFit")?.value || "cover";
+      if (document.getElementById("ampAvZLbl")) document.getElementById("ampAvZLbl").textContent = Math.round(az * 100) + "%";
+      if (document.getElementById("ampAvXLbl")) document.getElementById("ampAvXLbl").textContent = ax + "%";
+      if (document.getElementById("ampAvYLbl")) document.getElementById("ampAvYLbl").textContent = ay + "%";
+      const avImg = document.getElementById("ampAvImg");
+      if (avImg) avImg.setAttribute("style", BRISK.buildImgTransformStyle(az, ax, ay, af));
+
+      const cz = Number(document.getElementById("ampCovZ")?.value || 100) / 100;
+      const cy = Number(document.getElementById("ampCovY")?.value || 50);
+      if (document.getElementById("ampCovZLbl")) document.getElementById("ampCovZLbl").textContent = Math.round(cz * 100) + "%";
+      if (document.getElementById("ampCovYLbl")) document.getElementById("ampCovYLbl").textContent = cy + "%";
+      const covImg = document.getElementById("ampCovImg");
+      if (covImg) covImg.setAttribute("style", BRISK.buildImgTransformStyle(cz, 50, cy, "cover"));
+    }
+
+    async function adminUploadMemberImg(uid, kind) {
+      const inputId = kind === "cover" ? "ampCovFile" : "ampAvFile";
+      const f = document.getElementById(inputId)?.files?.[0];
+      const chk = BRISK.validateFile(f, BRISK.CMS_IMAGE_EXTS, 8);
+      if (!chk.ok) return BRISK.toast(chk.error, "error");
+      try {
+        const path = `${uid}/${kind}_${Date.now()}.${chk.ext}`;
+        await BRISK.uploadFile(BRISK.AVATAR_BUCKET, path, f);
+        const col = kind === "cover" ? { cover_path: path } : { avatar_path: path };
+        const { error } = await window.sb.from("profiles").update(col).eq("id", uid);
+        if (error) throw error;
+        await BRISK.logAudit(`member_${kind}_updated`, "profiles", uid, {});
+        BRISK.toast(kind === "cover" ? "تم تحديث غلاف العضو!" : "تم تحديث صورة العضو!", "success");
+        await loadAdminAll();
+        openAdminMemberProfileModal(uid);
+      } catch (err) { BRISK.toast("خطأ: " + err.message, "error"); }
+    }
+
+    async function adminDeleteMemberImg(uid, kind) {
+      if (!confirm(kind === "cover" ? "حذف صورة غلاف العضو؟" : "حذف الصورة الشخصية للعضو؟")) return;
+      const col = kind === "cover" ? { cover_path: null } : { avatar_path: null };
+      const { error } = await window.sb.from("profiles").update(col).eq("id", uid);
+      if (error) return BRISK.toast(error.message, "error");
+      BRISK.toast("تم حذف الصورة.", "success");
+      await loadAdminAll();
+      openAdminMemberProfileModal(uid);
+    }
+
+    async function saveAdminMemberProfile(uid) {
+      const payload = {
+        bio: document.getElementById("ampBio").value.trim() || null,
+        avatar_settings: {
+          zoom: Number(document.getElementById("ampAvZ").value || 100) / 100,
+          posX: Number(document.getElementById("ampAvX").value || 50),
+          posY: Number(document.getElementById("ampAvY").value || 50),
+          fit: document.getElementById("ampAvFit").value || "cover"
+        },
+        cover_settings: {
+          zoom: Number(document.getElementById("ampCovZ").value || 100) / 100,
+          posX: 50,
+          posY: Number(document.getElementById("ampCovY").value || 50)
+        },
+        public_visibility: {
+          show_email: document.getElementById("visEmail").checked,
+          show_phone: document.getElementById("visPhone").checked,
+          show_department: document.getElementById("visDept").checked,
+          show_bio: document.getElementById("visBio").checked
+        },
+        editable_permissions: {
+          can_edit_avatar: document.getElementById("permAv").checked,
+          can_edit_cover: document.getElementById("permCov").checked,
+          can_edit_bio: document.getElementById("permBio").checked,
+          can_edit_contact: document.getElementById("permContact").checked
+        }
+      };
+      const { error } = await window.sb.from("profiles").update(payload).eq("id", uid);
+      if (error) return BRISK.toast("خطأ الحفظ: " + error.message, "error");
+      await BRISK.logAudit("member_profile_privacy_updated", "profiles", uid, {});
+      BRISK.toast("تم حفظ إعدادات الملف الشخصي والخصوصية بنجاح!", "success");
+      await loadAdminAll();
+      BRISK.closeModal("adminMemberProfileModal");
+    }
+
+    async function previewUserCard(uid) {
+      const p = profiles.find(x => x.id === uid);
+      if (!p) return;
+      await BRISK.getSmartIdSettings(true);
       document.getElementById("memberCardModalBody").innerHTML = BRISK.renderMembershipCardHTML(p);
       BRISK.openModal("memberCardModal");
     }
@@ -1708,83 +2892,245 @@
     }
 
     // =====================================================================
-    // 7. PROTECTED FINANCIAL MANAGEMENT
+    // 7. PROTECTED FINANCIAL MANAGEMENT (USD / ILS / JOD + MANUAL RATES)
     // =====================================================================
-    function renderFinanceUI() {
+    function syncFinanceSettingsInputs() {
+      const bc = financeSettings?.base_currency || "USD";
+      const rIls = Number(financeSettings?.rate_usd_to_ils || 3.7);
+      const rJod = Number(financeSettings?.rate_usd_to_jod || 0.71);
+      if (document.getElementById("finBaseCurrency")) document.getElementById("finBaseCurrency").value = bc;
+      if (document.getElementById("finRateIls")) document.getElementById("finRateIls").value = rIls;
+      if (document.getElementById("finRateJod")) document.getElementById("finRateJod").value = rJod;
+      const meta = CURRENCY_META[bc] || CURRENCY_META.USD;
+      if (document.getElementById("finBaseCurrBadge")) {
+        document.getElementById("finBaseCurrBadge").textContent = `العملة الأساسية للتقارير: ${meta.code} (${meta.symbol})`;
+      }
+      const jodToIls = (rIls / Math.max(0.0001, rJod)).toFixed(3);
+      if (document.getElementById("finCrossRateHint")) {
+        document.getElementById("finCrossRateHint").textContent =
+          `الأسعار الحالية: 1 USD = ${rIls} ILS | 1 USD = ${rJod} JOD | (مشتق: 1 JOD ≈ ${jodToIls} ILS) — القيم الأصلية للعمليات لا تتغير أبداً.`;
+      }
+    }
+
+    document.getElementById("financeSettingsForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("saveFinSettingsBtn");
+      btn.disabled = true; btn.textContent = "جاري الحفظ...";
+      try {
+        const base_currency = document.getElementById("finBaseCurrency").value;
+        const rate_usd_to_ils = Number(document.getElementById("finRateIls").value);
+        const rate_usd_to_jod = Number(document.getElementById("finRateJod").value);
+        if (!(rate_usd_to_ils > 0 && rate_usd_to_jod > 0)) {
+          throw new Error("يجب إدخال أسعار صرف موجبة وأكبر من الصفر.");
+        }
+        const payload = {
+          id: "default",
+          base_currency,
+          rate_usd_to_ils,
+          rate_usd_to_jod,
+          updated_by: ctx.user.id,
+          updated_at: new Date().toISOString()
+        };
+        const { error } = await window.sb.from("finance_settings").upsert(payload);
+        if (error) throw error;
+        financeSettings = { ...financeSettings, ...payload };
+        syncFinanceSettingsInputs();
+        await BRISK.logAudit("finance_settings_updated", "finance_settings", "default", { base_currency, rate_usd_to_ils, rate_usd_to_jod });
+        BRISK.toast("تم تحديث العملة الأساسية وأسعار الصرف وإعادة حساب التقارير تلقائياً!", "success");
+        renderFinanceUI();
+        renderOverviewAnalytics();
+      } catch (err) {
+        BRISK.toast("خطأ في حفظ إعدادات العملات: " + err.message, "error");
+      } finally {
+        btn.disabled = false; btn.textContent = "💾 حفظ العملة الأساسية وأسعار الصرف";
+      }
+    });
+
+    function getFilteredFinanceTxs() {
+      const q = (document.getElementById("finSearchInput")?.value || "").trim().toLowerCase();
+      const cFilter = document.getElementById("finCurrencyFilter")?.value || "all";
+      const tFilter = document.getElementById("finTypeFilter")?.value || "all";
       const pFilter = document.getElementById("finPeriodFilter")?.value || "all";
       const aFilter = document.getElementById("finArchiveFilter")?.value || "active";
+      const dFrom = document.getElementById("finDateFrom")?.value || "";
+      const dTo = document.getElementById("finDateTo")?.value || "";
 
-      const activeTxs = financeTxs.filter(t => !t.is_archived);
-      const totInc = activeTxs.filter(t => t.tx_type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
-      const totExp = activeTxs.filter(t => t.tx_type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
-      const totBd = financeBudgets.filter(b => !b.is_archived).reduce((s, b) => s + Number(b.allocated_amount || 0), 0);
-
-      document.getElementById("finTotalIncome").textContent = money(totInc);
-      document.getElementById("finTotalExpense").textContent = money(totExp);
-      document.getElementById("finNetProfit").textContent = money(totInc - totExp);
-      document.getElementById("finTotalBudgets").textContent = money(totBd);
-
-      const list = financeTxs.filter(t => {
+      return financeTxs.filter(t => {
         if (aFilter === "active" && t.is_archived) return false;
         if (aFilter === "archived" && !t.is_archived) return false;
-        return inPeriod(t.tx_date || t.created_at, pFilter);
+        const curr = t.currency || "USD";
+        if (cFilter !== "all" && curr !== cFilter) return false;
+        if (tFilter !== "all" && t.tx_type !== tFilter) return false;
+        if (!inPeriod(t.tx_date || t.created_at, pFilter)) return false;
+        if (dFrom && t.tx_date && t.tx_date < dFrom) return false;
+        if (dTo && t.tx_date && t.tx_date > dTo) return false;
+        if (q) {
+          const hay = `${t.title || ""} ${t.category || ""} ${t.responsible_entity || ""} ${t.notes || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
       });
+    }
+
+    function renderFinanceUI() {
+      const baseC = financeSettings?.base_currency || "USD";
+      const baseMeta = CURRENCY_META[baseC] || CURRENCY_META.USD;
+      const activeTxs = financeTxs.filter(t => !t.is_archived);
+      const activeBudgets = financeBudgets.filter(b => !b.is_archived);
+
+      // 1) Independent per-currency summary cards (NEVER mix different currencies without conversion)
+      const perCurrGrid = document.getElementById("finPerCurrencyGrid");
+      if (perCurrGrid) {
+        perCurrGrid.innerHTML = ["USD", "ILS", "JOD"].map(code => {
+          const meta = CURRENCY_META[code];
+          const cTxs = activeTxs.filter(t => (t.currency || "USD") === code);
+          const inc = cTxs.filter(t => t.tx_type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
+          const exp = cTxs.filter(t => t.tx_type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
+          const net = inc - exp;
+          const isBase = code === baseC;
+          return `
+            <div class="partner-card" style="margin:0;border-right-color:${isBase ? "var(--purple)" : "var(--gold)"};">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <strong style="color:var(--purple);font-size:15.5px;">${meta.name} (${meta.code} — ${meta.symbol})</strong>
+                ${isBase ? '<span class="badge badge-purple">الأساسية</span>' : `<span class="badge badge-gray">${cTxs.length} عملية</span>`}
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:13.5px;">
+                <span>الإيرادات:</span><strong class="money-pos">+${formatCurrency(inc, code)}</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13.5px;">
+                <span>المصروفات:</span><strong class="money-neg">-${formatCurrency(exp, code)}</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding-top:8px;border-top:1px solid var(--border);font-size:14.5px;">
+                <strong>صافي الرصيد:</strong>
+                <strong class="${net >= 0 ? "money-pos" : "money-neg"}">${formatCurrency(net, code)}</strong>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // 2) Consolidated Report converted using Admin's manual exchange rates
+      const showConv = document.getElementById("finShowConvertedToggle")?.checked !== false;
+      const convSec = document.getElementById("finConvertedSection");
+      if (convSec) convSec.style.display = showConv ? "block" : "none";
+      if (document.getElementById("finConvertedHeading")) {
+        document.getElementById("finConvertedHeading").textContent = `📊 التقرير المالي المجمّع (محوّل إلى ${baseMeta.name} — ${baseMeta.code} ${baseMeta.symbol})`;
+      }
+
+      const convInc = activeTxs.filter(t => t.tx_type === "income").reduce((s, t) => s + convertCurrency(t.amount, t.currency || "USD", baseC), 0);
+      const convExp = activeTxs.filter(t => t.tx_type === "expense").reduce((s, t) => s + convertCurrency(t.amount, t.currency || "USD", baseC), 0);
+      const convBd = activeBudgets.reduce((s, b) => s + convertCurrency(b.allocated_amount, b.currency || "USD", baseC), 0);
+
+      document.getElementById("finTotalIncomeLbl").textContent = `إجمالي الإيرادات (${baseMeta.code})`;
+      document.getElementById("finTotalExpenseLbl").textContent = `إجمالي المصروفات (${baseMeta.code})`;
+      document.getElementById("finNetProfitLbl").textContent = `صافي الرصيد (${baseMeta.code})`;
+      document.getElementById("finTotalBudgetsLbl").textContent = `إجمالي الميزانيات (${baseMeta.code})`;
+
+      document.getElementById("finTotalIncome").textContent = formatCurrency(convInc, baseC);
+      document.getElementById("finTotalExpense").textContent = formatCurrency(convExp, baseC);
+      document.getElementById("finNetProfit").textContent = formatCurrency(convInc - convExp, baseC);
+      document.getElementById("finTotalBudgets").textContent = formatCurrency(convBd, baseC);
+
+      // 3) Filtered Ledger + Filtered Totals Bar
+      const list = getFilteredFinanceTxs();
+      const cFilter = document.getElementById("finCurrencyFilter")?.value || "all";
+      const sumBox = document.getElementById("finFilterSummary");
+      if (sumBox) {
+        if (cFilter !== "all") {
+          const fInc = list.filter(t => t.tx_type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
+          const fExp = list.filter(t => t.tx_type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
+          sumBox.innerHTML = `<div style="display:flex;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--surface-alt);font-size:13px;">
+            <span>العمليات الظاهرة: <strong>${list.length}</strong></span>
+            <span>إيرادات (${cFilter}): <strong class="money-pos">+${formatCurrency(fInc, cFilter)}</strong></span>
+            <span>مصروفات (${cFilter}): <strong class="money-neg">-${formatCurrency(fExp, cFilter)}</strong></span>
+            <span>الصافي (${cFilter}): <strong class="${fInc - fExp >= 0 ? "money-pos" : "money-neg"}">${formatCurrency(fInc - fExp, cFilter)}</strong></span>
+          </div>`;
+        } else {
+          const fConvInc = list.filter(t => t.tx_type === "income").reduce((s, t) => s + convertCurrency(t.amount, t.currency || "USD", baseC), 0);
+          const fConvExp = list.filter(t => t.tx_type === "expense").reduce((s, t) => s + convertCurrency(t.amount, t.currency || "USD", baseC), 0);
+          sumBox.innerHTML = `<div style="display:flex;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--surface-alt);font-size:13px;">
+            <span>العمليات الظاهرة: <strong>${list.length}</strong></span>
+            <span>المجموع المحوّل إلى ${baseC} — إيرادات: <strong class="money-pos">+${formatCurrency(fConvInc, baseC)}</strong></span>
+            <span>مصروفات: <strong class="money-neg">-${formatCurrency(fConvExp, baseC)}</strong></span>
+            <span>الصافي: <strong class="${fConvInc - fConvExp >= 0 ? "money-pos" : "money-neg"}">${formatCurrency(fConvInc - fConvExp, baseC)}</strong></span>
+          </div>`;
+        }
+      }
 
       const projMap = Object.fromEntries(projects.map(p => [p.id, p]));
       const cMap = Object.fromEntries(courses.map(c => [c.id, c]));
 
       document.getElementById("adminFinanceTxTable").innerHTML = list.length ? `
         <div class="table-wrap"><table class="data-table">
-          <thead><tr><th>التاريخ</th><th>النوع</th><th>البيان والتصنيف</th><th>الارتباط</th><th>المبلغ</th><th>إجراء</th></tr></thead>
+          <thead><tr><th>التاريخ</th><th>النوع</th><th>البيان والتصنيف</th><th>الجهة المسؤولة</th><th>الارتباط</th><th>القيمة الأصلية</th><th>المعادل (${baseMeta.code})</th><th>إجراء</th></tr></thead>
           <tbody>
-            ${list.map(tx => `
+            ${list.map(tx => {
+              const curr = tx.currency || "USD";
+              const convVal = convertCurrency(tx.amount, curr, baseC);
+              return `
               <tr>
                 <td>${BRISK.formatDate(tx.tx_date)}</td>
                 <td>${tx.tx_type === "income" ? '<span class="badge badge-green">إيراد +</span>' : '<span class="badge badge-red">مصروف -</span>'}</td>
                 <td><strong>${BRISK.escapeHtml(tx.title)}</strong><div class="course-desc">${BRISK.escapeHtml(tx.category)}${tx.notes ? " — " + BRISK.escapeHtml(tx.notes) : ""}</div></td>
+                <td>${BRISK.escapeHtml(tx.responsible_entity || "الإدارة المالية")}</td>
                 <td>${tx.project_id && projMap[tx.project_id] ? "📁 " + BRISK.escapeHtml(projMap[tx.project_id].title) : (tx.course_id && cMap[tx.course_id] ? "🎓 " + BRISK.escapeHtml(cMap[tx.course_id].title) : "—")}</td>
-                <td class="${tx.tx_type === "income" ? "money-pos" : "money-neg"}">${tx.tx_type === "income" ? "+" : "-"}${money(tx.amount)}</td>
+                <td class="${tx.tx_type === "income" ? "money-pos" : "money-neg"}" style="white-space:nowrap;">
+                  ${tx.tx_type === "income" ? "+" : "-"}${formatCurrency(tx.amount, curr)}
+                  <span class="badge badge-purple" style="margin-right:4px;">${curr}</span>
+                </td>
+                <td style="white-space:nowrap;color:var(--text-muted);font-weight:700;">
+                  ${curr === baseC ? "—" : formatCurrency(convVal, baseC)}
+                </td>
                 <td style="white-space:nowrap;">
+                  <button class="btn btn-outline btn-sm" onclick="editTx('${tx.id}')">تعديل</button>
                   <button class="btn btn-outline btn-sm" onclick="toggleArchiveTx('${tx.id}', ${!tx.is_archived})">${tx.is_archived ? 'استعادة' : 'أرشفة'}</button>
                   <button class="btn btn-danger btn-sm" onclick="deleteTx('${tx.id}')">حذف</button>
                 </td>
-              </tr>
-            `).join("")}
+              </tr>`;
+            }).join("")}
           </tbody>
         </table></div>
-      ` : `<div class="empty-state">لا توجد عمليات مالية مسجلة ضمن هذا الفلتر.</div>`;
+      ` : `<div class="empty-state">لا توجد عمليات مالية مطابقة لمعايير البحث والتصفية.</div>`;
 
-      document.getElementById("adminBudgetsList").innerHTML = financeBudgets.length ? financeBudgets.map(b => `
+      // 4) Budgets List (Original Currency + Converted hint)
+      document.getElementById("adminBudgetsList").innerHTML = financeBudgets.length ? financeBudgets.map(b => {
+        const bc = b.currency || "USD";
+        return `
         <div class="list-item">
           <div>
             <strong>${BRISK.escapeHtml(b.title)}</strong> (${BRISK.escapeHtml(b.department)} — ${BRISK.escapeHtml(b.period_label)})
             <div class="course-desc">${BRISK.escapeHtml(b.notes || "")}</div>
           </div>
           <div style="display:flex;gap:8px;align-items:center;">
-            <span class="badge badge-gold" style="font-size:13.5px;">${money(b.allocated_amount)}</span>
+            <span class="badge badge-gold" style="font-size:13.5px;">${formatCurrency(b.allocated_amount, bc)} (${bc})</span>
             <button class="btn btn-danger btn-sm" onclick="deleteBudget('${b.id}')">حذف</button>
           </div>
-        </div>
-      `).join("") : `<div class="course-desc">لم تُضف ميزانيات بعد.</div>`;
+        </div>`;
+      }).join("") : `<div class="course-desc">لم تُضف ميزانيات بعد.</div>`;
 
-      // Project Profitability Table
+      // 5) Project Profitability Table (Converted cleanly to Base Currency)
+      if (document.getElementById("projProfitHeading")) {
+        document.getElementById("projProfitHeading").textContent = `📈 متابعة أرباح المشاريع (محوّلة إلى ${baseMeta.code} — ${baseMeta.symbol})`;
+      }
       document.getElementById("projectProfitTable").innerHTML = projects.length ? `
         <div class="table-wrap"><table class="data-table">
-          <thead><tr><th>المشروع</th><th>القسم</th><th>الميزانية التقديرية</th><th>الإيرادات المسجلة</th><th>المصروفات المسجلة</th><th>صافي الربح</th></tr></thead>
+          <thead><tr><th>المشروع</th><th>القسم</th><th>الميزانية التقديرية</th><th>الإيرادات (${baseMeta.code})</th><th>المصروفات (${baseMeta.code})</th><th>صافي الربح (${baseMeta.code})</th></tr></thead>
           <tbody>
             ${projects.map(p => {
               const pTxs = activeTxs.filter(t => t.project_id === p.id);
-              const recInc = pTxs.filter(t => t.tx_type === "income").reduce((s, t) => s + Number(t.amount || 0), 0) || Number(p.revenue || 0);
-              const recExp = pTxs.filter(t => t.tx_type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
+              const recInc = pTxs.length
+                ? pTxs.filter(t => t.tx_type === "income").reduce((s, t) => s + convertCurrency(t.amount, t.currency || "USD", baseC), 0)
+                : convertCurrency(p.revenue || 0, "USD", baseC);
+              const recExp = pTxs.filter(t => t.tx_type === "expense").reduce((s, t) => s + convertCurrency(t.amount, t.currency || "USD", baseC), 0);
               const profit = recInc - recExp;
               return `
                 <tr>
                   <td><strong>${BRISK.escapeHtml(p.title)}</strong></td>
                   <td>${BRISK.escapeHtml(p.department || "عام")}</td>
-                  <td>${money(p.budget)}</td>
-                  <td class="money-pos">${money(recInc)}</td>
-                  <td class="money-neg">${money(recExp)}</td>
-                  <td class="${profit >= 0 ? "money-pos" : "money-neg"}">${money(profit)}</td>
+                  <td>${formatCurrency(convertCurrency(p.budget || 0, "USD", baseC), baseC)}</td>
+                  <td class="money-pos">${formatCurrency(recInc, baseC)}</td>
+                  <td class="money-neg">${formatCurrency(recExp, baseC)}</td>
+                  <td class="${profit >= 0 ? "money-pos" : "money-neg"}">${formatCurrency(profit, baseC)}</td>
                 </tr>
               `;
             }).join("")}
@@ -1793,25 +3139,63 @@
       ` : `<div class="empty-state">أضف مشاريع لمتابعة أرباحها هنا.</div>`;
     }
 
+    function editTx(id) {
+      const tx = financeTxs.find(x => x.id === id);
+      if (!tx) return;
+      document.getElementById("txEditId").value = tx.id;
+      document.getElementById("txType").value = tx.tx_type || "income";
+      document.getElementById("txCurrency").value = tx.currency || "USD";
+      document.getElementById("txAmount").value = tx.amount ?? 0;
+      document.getElementById("txDate").value = tx.tx_date || "";
+      document.getElementById("txTitle").value = tx.title || "";
+      document.getElementById("txCat").value = tx.category || "";
+      document.getElementById("txResponsible").value = tx.responsible_entity || "";
+      document.getElementById("txProject").value = tx.project_id || "";
+      document.getElementById("txCourse").value = tx.course_id || "";
+      document.getElementById("txNotes").value = tx.notes || "";
+      document.getElementById("txFormHeading").textContent = "✏️ تعديل العملية المالية: " + (tx.title || "");
+      document.getElementById("saveTxBtn").textContent = "💾 حفظ تعديل العملية";
+      document.getElementById("cancelTxEditBtn").style.display = "inline-flex";
+      document.getElementById("financeTxCard").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function cancelTxEdit() {
+      document.getElementById("financeTxForm").reset();
+      document.getElementById("txEditId").value = "";
+      document.getElementById("txDate").value = new Date().toISOString().split("T")[0];
+      document.getElementById("txFormHeading").textContent = "💵 تسجيل عملية مالية (إيراد / مصروف)";
+      document.getElementById("saveTxBtn").textContent = "💾 تسجيل العملية المالية";
+      document.getElementById("cancelTxEditBtn").style.display = "none";
+    }
+
     document.getElementById("financeTxForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const editId = document.getElementById("txEditId").value;
       const payload = {
         tx_type: document.getElementById("txType").value,
+        currency: document.getElementById("txCurrency").value,
         amount: Number(document.getElementById("txAmount").value || 0),
         tx_date: document.getElementById("txDate").value,
         title: document.getElementById("txTitle").value.trim(),
         category: document.getElementById("txCat").value.trim(),
+        responsible_entity: document.getElementById("txResponsible").value.trim() || "الإدارة المالية",
         project_id: document.getElementById("txProject").value || null,
         course_id: document.getElementById("txCourse").value || null,
         notes: document.getElementById("txNotes").value.trim() || null,
-        created_by: ctx.user.id
+        updated_at: new Date().toISOString()
       };
-      const { error } = await window.sb.from("finance_transactions").insert(payload);
+      let error;
+      if (editId) {
+        ({ error } = await window.sb.from("finance_transactions").update(payload).eq("id", editId));
+        if (!error) await BRISK.logAudit("finance_tx_updated", "finance_transactions", editId, { tx_type: payload.tx_type, amount: payload.amount, currency: payload.currency });
+      } else {
+        payload.created_by = ctx.user.id;
+        ({ error } = await window.sb.from("finance_transactions").insert(payload));
+        if (!error) await BRISK.logAudit("finance_tx_created", "finance_transactions", "", { tx_type: payload.tx_type, amount: payload.amount, currency: payload.currency });
+      }
       if (error) return BRISK.toast("خطأ مالي: " + error.message, "error");
-      await BRISK.logAudit("finance_tx_created", "finance_transactions", "", { tx_type: payload.tx_type, amount: payload.amount });
-      e.target.reset();
-      document.getElementById("txDate").value = new Date().toISOString().split("T")[0];
-      BRISK.toast("تم تسجيل العملية المالية بنجاح!", "success");
+      BRISK.toast(editId ? "تم تحديث العملية المالية وتحديث التقارير تلقائياً!" : "تم تسجيل العملية المالية بنجاح!", "success");
+      cancelTxEdit();
       await loadAdminAll();
     });
 
@@ -1821,6 +3205,7 @@
         title: document.getElementById("bdTitle").value.trim(),
         department: document.getElementById("bdDept").value.trim(),
         period_label: document.getElementById("bdPeriod").value.trim(),
+        currency: document.getElementById("bdCurrency").value || "USD",
         allocated_amount: Number(document.getElementById("bdAmount").value || 0),
         notes: document.getElementById("bdNotes").value.trim() || null,
         created_by: ctx.user.id
@@ -1834,13 +3219,17 @@
     async function toggleArchiveTx(id, archived) {
       const { error } = await window.sb.from("finance_transactions").update({ is_archived: archived }).eq("id", id);
       if (error) return BRISK.toast(error.message, "error");
-      BRISK.toast(archived ? "تمت أرشفة العملية." : "تمت استعادة العملية.", "success");
+      await BRISK.logAudit(archived ? "finance_tx_archived" : "finance_tx_restored", "finance_transactions", id, {});
+      BRISK.toast(archived ? "تمت أرشفة العملية وتحديث الإجماليات." : "تمت استعادة العملية وتحديث الإجماليات.", "success");
       await loadAdminAll();
     }
 
     async function deleteTx(id) {
-      if (!confirm("حذف العملية المالية نهائياً؟")) return;
-      await window.sb.from("finance_transactions").delete().eq("id", id);
+      if (!confirm("حذف العملية المالية نهائياً؟ سيتم تحديث جميع الإجماليات والتقارير تلقائياً.")) return;
+      const { error } = await window.sb.from("finance_transactions").delete().eq("id", id);
+      if (error) return BRISK.toast(error.message, "error");
+      await BRISK.logAudit("finance_tx_deleted", "finance_transactions", id, {});
+      BRISK.toast("تم حذف العملية وتحديث التقارير تلقائياً.", "success");
       await loadAdminAll();
     }
 
@@ -1852,16 +3241,60 @@
 
     function exportFinanceExcel() {
       if (typeof XLSX === "undefined") return BRISK.toast("مكتبة Excel قيد التحميل.", "error");
+      const baseC = financeSettings?.base_currency || "USD";
+      const list = getFilteredFinanceTxs();
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(financeTxs.map(t => ({
-        التاريخ: t.tx_date, النوع: t.tx_type === "income" ? "إيراد" : "مصروف", التصنيف: t.category,
-        البيان: t.title, المبلغ: t.amount, ملاحظات: t.notes || "", مؤرشف: t.is_archived ? "نعم" : "لا"
-      }))), "العمليات_المالية");
+
+      const perCurrRows = ["USD", "ILS", "JOD"].map(code => {
+        const cTxs = list.filter(t => (t.currency || "USD") === code);
+        const inc = cTxs.filter(t => t.tx_type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
+        const exp = cTxs.filter(t => t.tx_type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
+        return { العملة: code, الإيرادات: inc, المصروفات: exp, الصافي: inc - exp };
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(perCurrRows), "ملخص_العملات");
+
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(list.map(t => ({
+        التاريخ: t.tx_date,
+        النوع: t.tx_type === "income" ? "إيراد" : "مصروف",
+        التصنيف: t.category,
+        البيان: t.title,
+        الجهة_المسؤولة: t.responsible_entity || "الإدارة المالية",
+        القيمة_الأصلية: t.amount,
+        العملة_الأصلية: t.currency || "USD",
+        المعادل_بالعملة_الأساسية: Number(convertCurrency(t.amount, t.currency || "USD", baseC).toFixed(2)),
+        العملة_الأساسية: baseC,
+        ملاحظات: t.notes || "",
+        مؤرشف: t.is_archived ? "نعم" : "لا"
+      }))), "السجل_المالي");
+
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(financeBudgets.map(b => ({
-        العنوان: b.title, القسم: b.department, الفترة: b.period_label, المبلغ_المرصود: b.allocated_amount
+        العنوان: b.title, القسم: b.department, الفترة: b.period_label, المبلغ_المرصود: b.allocated_amount, العملة: b.currency || "USD"
       }))), "الميزانيات");
-      XLSX.writeFile(wb, `BRISK-Finance-${new Date().toISOString().slice(0,10)}.xlsx`);
-      BRISK.toast("تم تصدير الكشف المالي بنجاح!", "success");
+
+      XLSX.writeFile(wb, `BRISK-Finance-${baseC}-${new Date().toISOString().slice(0,10)}.xlsx`);
+      BRISK.toast("تم تصدير الكشف المالي متعدد العملات بصيغة Excel!", "success");
+    }
+
+    function exportFinanceCSV() {
+      const baseC = financeSettings?.base_currency || "USD";
+      const list = getFilteredFinanceTxs();
+      const rows = list.map(t => [
+        t.tx_date || "",
+        t.tx_type === "income" ? "إيراد" : "مصروف",
+        t.category || "",
+        t.title || "",
+        t.responsible_entity || "الإدارة المالية",
+        t.amount ?? 0,
+        t.currency || "USD",
+        Number(convertCurrency(t.amount, t.currency || "USD", baseC).toFixed(2)),
+        baseC
+      ]);
+      BRISK.exportCSV(
+        `BRISK-Finance-${baseC}-${new Date().toISOString().slice(0,10)}.csv`,
+        ["التاريخ", "النوع", "التصنيف", "البيان", "الجهة المسؤولة", "القيمة الأصلية", "العملة الأصلية", "القيمة المحوّلة", "العملة الأساسية"],
+        rows
+      );
+      BRISK.toast("تم تصدير السجل المالي بصيغة CSV!", "success");
     }
 
     // =====================================================================
@@ -2485,7 +3918,7 @@
           window.sb.from("announcements").select("*")
         ]);
         const backup = {
-          version: "BRISK-2.0",
+          version: "BRISK-Official",
           exported_at: new Date().toISOString(),
           exported_by: ctx.profile.email,
           tables: {
@@ -2498,6 +3931,11 @@
             enrollments,
             finance_transactions: financeTxs,
             finance_budgets: financeBudgets,
+            finance_settings: [financeSettings],
+            smart_id_settings: [await BRISK.getSmartIdSettings(true)],
+            membership_counters: membershipCounters,
+            membership_history: membershipHistory,
+            documents_archive: documentsArchive,
             certificates: certs,
             meetings,
             announcements: annRes.data || [],
@@ -2509,7 +3947,7 @@
         const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8;" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = `BRISK-2.0-Backup-${new Date().toISOString().slice(0,10)}.json`;
+        a.download = `BRISK-Backup-${new Date().toISOString().slice(0,10)}.json`;
         a.click();
         URL.revokeObjectURL(a.href);
         await BRISK.logAudit("database_backup_exported", "system", "", { tables: Object.keys(backup.tables).length });
@@ -2526,7 +3964,7 @@
         const text = await file.text();
         const parsed = JSON.parse(text);
         if (!parsed?.tables) throw new Error("صيغة ملف النسخة الاحتياطية غير صالحة.");
-        const restorable = ["cms_pages", "cms_blocks", "team_members", "projects", "finance_budgets", "finance_transactions", "announcements"];
+        const restorable = ["cms_pages", "cms_blocks", "team_members", "projects", "finance_settings", "finance_budgets", "finance_transactions", "announcements"];
         let restoredRows = 0;
         for (const tbl of restorable) {
           const rows = parsed.tables[tbl];
@@ -2547,9 +3985,9 @@
     }
 
     (async () => {
-      ctx = await BRISK.initPortal(["admin"], "لوحة المدير العام — BRISK 2.0");
+      ctx = await BRISK.initPortal(["admin", "super_admin"], "لوحة التحكم — BRISK");
       if (!ctx) return;
-      document.getElementById("admSubtitle").innerHTML = `رقم عضويتك: <strong dir="ltr" style="color:#FDE6A8;">${BRISK.escapeHtml(ctx.profile.membership_code || "—")}</strong> — مركز التحكم الكامل بمنصة BRISK 2.0.`;
+      document.getElementById("admSubtitle").innerHTML = `رقم عضويتك: <strong dir="ltr" style="color:#FDE6A8;">${BRISK.escapeHtml(ctx.profile.membership_code || "—")}</strong> — مركز التحكم الكامل لشركة BRISK.`;
       document.getElementById("portalMainContent").style.display = "block";
       await loadAdminAll();
     })();

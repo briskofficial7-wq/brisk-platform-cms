@@ -9,17 +9,25 @@
 </head>
 <body>
   <div class="auth-card">
-    <div class="logo-box"><img src="./brisk-logo.png" alt="BRISK" /></div>
-    <h1>التحقق من رمز البريد</h1>
+    <div class="logo-box"><a href="./index.html"><img src="./brisk-logo.png" alt="BRISK" /></a></div>
+    <div class="brand-heading">BRISK</div>
+    <h1>التحقق من رمز البريد الإلكتروني</h1>
     <p class="subtitle">أدخل رمز التحقق المرسل إلى بريدك الإلكتروني</p>
     <div id="otpAlert" class="alert-box"></div>
     <form id="otpForm">
+      <div class="form-group">
+        <label>البريد الإلكتروني</label>
+        <input id="otpEmail" type="email" class="form-control" dir="ltr" required placeholder="name@example.com" />
+      </div>
       <div class="form-group">
         <label>رمز التحقق (OTP)</label>
         <input id="otpCode" type="text" class="form-control" dir="ltr" required placeholder="123456" />
       </div>
       <button type="submit" id="otpBtn" class="btn btn-primary">تأكيد الرمز</button>
     </form>
+    <div style="margin-top:12px;">
+      <button type="button" id="resendOtpBtn" class="btn btn-outline">إعادة إرسال الرمز إلى البريد الإلكتروني</button>
+    </div>
     <div style="text-align:center;margin-top:16px;font-size:14px;">
       <a href="./login.html" class="text-link">العودة لتسجيل الدخول</a>
     </div>
@@ -27,23 +35,42 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-config.js"></script>
   <script>
-const params = new URLSearchParams(window.location.search);
-const email = params.get("email") || "";
-const mode = params.get("mode") || "recovery";
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get("mode") || "recovery";
+    document.getElementById("otpEmail").value = params.get("email") || "";
 
-document.getElementById("otpForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const token = document.getElementById("otpCode").value.trim();
-  const btn = document.getElementById("otpBtn");
-  btn.disabled = true; btn.textContent = "جاري التحقق...";
-  const { error } = await window.sb.auth.verifyOtp({ email, token, type: mode === "recovery" ? "recovery" : "signup" });
-  if (error) {
-    showAlert("otpAlert", "الرمز غير صحيح أو منتهي الصلاحية: " + error.message);
-    btn.disabled = false; btn.textContent = "تأكيد الرمز";
-    return;
-  }
-  window.location.href = mode === "recovery" ? "./change-password.html" : "./dashboard.html";
-});
+    document.getElementById("otpForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("otpEmail").value.trim();
+      const token = document.getElementById("otpCode").value.trim();
+      const btn = document.getElementById("otpBtn");
+      btn.disabled = true; btn.textContent = "جاري التحقق...";
+      const { error } = await window.sb.auth.verifyOtp({ email, token, type: mode === "recovery" ? "recovery" : "signup" });
+      if (error) {
+        showAlert("otpAlert", "الرمز غير صحيح أو منتهي الصلاحية: " + error.message);
+        btn.disabled = false; btn.textContent = "تأكيد الرمز";
+        return;
+      }
+      window.location.href = mode === "recovery" ? "./change-password.html" : "./dashboard.html";
+    });
+
+    document.getElementById("resendOtpBtn").addEventListener("click", async () => {
+      const email = document.getElementById("otpEmail").value.trim();
+      if (!email) return showAlert("otpAlert", "يرجى إدخال البريد الإلكتروني أولاً.");
+      const b = document.getElementById("resendOtpBtn");
+      b.disabled = true; b.textContent = "جاري إعادة الإرسال...";
+      try {
+        const res = mode === "recovery"
+          ? await window.sb.auth.resetPasswordForEmail(email, { redirectTo: new URL("./change-password.html", window.location.href).href })
+          : await window.sb.auth.resend({ type: "signup", email });
+        if (res.error) throw res.error;
+        showAlert("otpAlert", "تمت إعادة إرسال الرمز إلى بريدك الإلكتروني بنجاح.", "success");
+      } catch (err) {
+        showAlert("otpAlert", "فشل إعادة إرسال الرمز من الخادم: " + (err.message || err));
+      } finally {
+        b.disabled = false; b.textContent = "إعادة إرسال الرمز إلى البريد الإلكتروني";
+      }
+    });
   </script>
 </body>
 </html>

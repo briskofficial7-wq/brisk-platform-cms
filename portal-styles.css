@@ -1,5 +1,5 @@
 /* ==========================================================================
-   BRISK Platform 2.0 - Unified Official Brand Stylesheet (Light + Dark Mode)
+   BRISK - Unified Official Brand Stylesheet (Light + Dark Mode)
    Primary Purple: #4C2481 | Deep Purple: #3A1B66 | Official Gold: #e6b036
    Font: Tajawal
    ========================================================================== */
@@ -794,7 +794,7 @@ table.data-table th {
 [dir="ltr"] .course-price-badge { left: auto; right: 12px; }
 
 /* ==========================================================================
-   BRISK 2.0 Additions: Electronic Membership Card, QR Certificates, Ratings
+   BRISK Additions: Electronic Membership Card, QR Certificates, Ratings
    Official Colors: #4C2481 & #e6b036
    ========================================================================== */
 .user-pill-avatar {
@@ -1026,4 +1026,276 @@ table.data-table th {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+}
+
+/* === BRISK SMART ID & FB-STYLE PROFILE v4 === */
+/* Fullscreen Image Lightbox */
+.brisk-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 2200;
+  background: rgba(15, 10, 26, 0.90);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(4px);
+}
+.brisk-lightbox.open { display: flex; }
+.brisk-lightbox img {
+  max-width: 94vw;
+  max-height: 82vh;
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  border: 2px solid rgba(230, 176, 54, 0.5);
+  object-fit: contain;
+  background: #111;
+}
+.brisk-lightbox-caption {
+  color: #fff;
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+.brisk-lightbox-close {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,0.35);
+  background: rgba(76, 36, 129, 0.85);
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* Facebook-Style Member Profile */
+.fb-profile-shell {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+.fb-cover-wrap {
+  position: relative;
+  width: 100%;
+  height: 240px;
+  background: linear-gradient(135deg, #4C2481 0%, #3A1B66 60%, #6b38b5 100%);
+  overflow: hidden;
+  cursor: pointer;
+}
+.fb-cover-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.2s ease;
+}
+.fb-cover-pattern {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(230, 176, 54, 0.22) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+  pointer-events: none;
+}
+.fb-cover-hint {
+  position: absolute;
+  bottom: 12px;
+  left: 14px;
+  background: rgba(17, 14, 27, 0.65);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  backdrop-filter: blur(4px);
+}
+.fb-header-body {
+  padding: 0 24px 22px;
+  position: relative;
+}
+.fb-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.fb-identity-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 18px;
+}
+.fb-avatar-ring {
+  width: 136px;
+  height: 136px;
+  border-radius: 50%;
+  margin-top: -68px;
+  background: linear-gradient(135deg, #4C2481, #e6b036);
+  border: 5px solid var(--surface);
+  box-shadow: 0 10px 26px rgba(76, 36, 129, 0.24);
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 46px;
+  font-weight: 900;
+  flex-shrink: 0;
+  z-index: 5;
+}
+.fb-avatar-ring img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.fb-name-block {
+  padding-top: 10px;
+}
+.fb-name-block h2 {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--purple);
+  line-height: 1.25;
+}
+[data-theme="dark"] .fb-name-block h2 { color: var(--gold); }
+.fb-sub-role {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+  margin-top: 2px;
+}
+.fb-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.fb-bio-box {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--surface-alt);
+  border-right: 4px solid var(--gold);
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--text);
+}
+[dir="ltr"] .fb-bio-box { border-right: none; border-left: 4px solid var(--gold); }
+
+/* BRISK Smart ID 3D Interactive Luxury Vertical Card (310px x 480px) */
+.smart-id-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.smart-id-scene {
+  width: 310px;
+  height: 480px;
+  max-width: 100%;
+  perspective: 1400px;
+  cursor: pointer;
+}
+.smart-id-flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.smart-id-flipper.flipped {
+  transform: rotateY(180deg);
+}
+.smart-id-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #ffffff;
+  color: #1F1A2E;
+  box-shadow: 0 22px 48px -14px rgba(76, 36, 129, 0.25), 0 0 0 1px rgba(76, 36, 129, 0.12);
+}
+.smart-id-face.back {
+  transform: rotateY(180deg);
+}
+.smart-id-dual {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  justify-content: center;
+  align-items: flex-start;
+}
+.smart-id-static {
+  width: 310px;
+  height: 480px;
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  background: #ffffff;
+  color: #1F1A2E;
+  box-shadow: 0 22px 48px -14px rgba(76, 36, 129, 0.22), 0 0 0 1px rgba(76, 36, 129, 0.12);
+}
+.smart-id-photo-box {
+  position: relative;
+  overflow: hidden;
+  background: #F4F0FA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #4C2481;
+  font-weight: 900;
+  font-size: 38px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+.smart-id-photo-box img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.img-editor-sliders {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  margin-top: 10px;
+}
+.img-editor-sliders label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.img-editor-sliders input[type="range"] {
+  width: 100%;
+  accent-color: var(--purple);
+  margin-bottom: 8px;
+}
+
+@media (max-width: 680px) {
+  .fb-cover-wrap { height: 165px; }
+  .fb-avatar-ring { width: 104px; height: 104px; margin-top: -52px; font-size: 34px; }
+  .fb-header-body { padding: 0 14px 18px; }
+  .fb-name-block h2 { font-size: 20px; }
+  .smart-id-scene, .smart-id-static { transform: scale(0.92); transform-origin: top center; }
+}
+
+@media print {
+  .smart-id-scene { height: auto !important; perspective: none !important; }
+  .smart-id-flipper { transform: none !important; display: flex !important; gap: 18px !important; justify-content: center !important; }
+  .smart-id-face { position: relative !important; inset: auto !important; transform: none !important; backface-visibility: visible !important; width: 310px !important; height: 480px !important; box-shadow: none !important; border: 1px solid #4C2481 !important; }
 }

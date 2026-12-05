@@ -3,17 +3,71 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>إنشاء عضوية وحساب جديد | BRISK 2.0</title>
+  <title>إنشاء حساب جديد | BRISK</title>
   <link rel="icon" href="./brisk-logo.png" type="image/png" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div class="auth-card">
-    <div class="logo-box"><img src="./brisk-logo.png" alt="BRISK" /></div>
-    <h1>إنشاء عضوية جديدة</h1>
-    <p class="subtitle">انضم إلى منصة شركة بريسك | BRISK 2.0 — يُصدر رقم عضويتك تلقائياً</p>
+    <div class="logo-box">
+      <a href="./index.html"><img src="./brisk-logo.png" alt="BRISK" /></a>
+    </div>
+    <div class="brand-heading">BRISK</div>
+    <h1>إنشاء حساب جديد</h1>
+    <p class="subtitle">التسجيل الذاتي متاح للطلاب والمدربين — يتم اعتماد الحساب وإصدار رقم العضوية الرسمي بعد المراجعة</p>
+
     <div id="suAlert" class="alert-box"></div>
+    <div id="resendWrap" style="display:none;margin-bottom:14px;text-align:center;">
+      <button type="button" id="resendVerifyBtn" class="btn btn-outline">إعادة إرسال رسالة التحقق إلى البريد الإلكتروني</button>
+    </div>
+
     <form id="suForm">
+      <!-- Self-registration role selector: Student or Trainer ONLY -->
+      <div class="form-group">
+        <label>صفة التسجيل *</label>
+        <div class="role-switch">
+          <button type="button" class="role-opt-btn active" data-role="student" onclick="setSignupRole('student')">🎓 طالب / متدرب</button>
+          <button type="button" class="role-opt-btn" data-role="trainer" onclick="setSignupRole('trainer')">👨‍🏫 مدرب</button>
+        </div>
+        <input type="hidden" id="suRole" value="student" />
+      </div>
+
+      <!-- Mandatory Profile Photo Upload (Opens Gallery/Studio directly — NO capture attribute) -->
+      <div class="photo-upload-card">
+        <label style="display:block;font-size:13.5px;font-weight:800;color:var(--purple);margin-bottom:8px;text-align:center;">
+          الصورة الشخصية (إلزامية) *
+        </label>
+        <div class="photo-preview-stage" id="suPhotoStage">
+          <div class="photo-placeholder" id="suPhotoPlaceholder">اختر صورة من الاستديو<br />PNG / JPG / WebP</div>
+          <img id="suPhotoImg" alt="معاينة الصورة الشخصية" style="display:none;" />
+        </div>
+        <div style="text-align:center;">
+          <label for="suPhotoFile" class="btn btn-outline" style="display:inline-block;width:auto;cursor:pointer;">
+            🖼️ اختيار صورة من معرض الصور (الاستديو)
+          </label>
+          <input id="suPhotoFile" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" style="display:none;" />
+          <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">
+            الصيغ المدعومة: PNG، JPG، JPEG، WebP — الحد الأقصى 5 ميجابايت
+          </div>
+        </div>
+
+        <div class="crop-sliders" id="suCropSliders">
+          <div class="slider-row">
+            <span>التكبير:</span>
+            <input id="suZoom" type="range" min="100" max="220" value="100" oninput="updatePhotoPreview()" />
+          </div>
+          <div class="slider-row">
+            <span>تحريك أفقي:</span>
+            <input id="suPosX" type="range" min="-50" max="50" value="0" oninput="updatePhotoPreview()" />
+          </div>
+          <div class="slider-row">
+            <span>تحريك عمودي:</span>
+            <input id="suPosY" type="range" min="-50" max="50" value="0" oninput="updatePhotoPreview()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Preserved Existing Registration Fields -->
       <div class="form-group">
         <label>الاسم الرباعي الكامل</label>
         <input id="suName" type="text" class="form-control" required placeholder="الاسم الرباعي كما سيظهر في بطاقة العضوية والشهادات" />
@@ -39,61 +93,279 @@
         <div class="strength-track"><div id="suBar" class="strength-bar"></div></div>
         <span id="suTxt" class="strength-text"></span>
       </div>
-      <button type="submit" id="suBtn" class="btn btn-primary">إنشاء الحساب وإصدار رقم العضوية</button>
+
+      <button type="submit" id="suBtn" class="btn btn-primary">إنشاء الحساب</button>
     </form>
+
     <div style="text-align:center;margin-top:16px;font-size:14px;">
       لديك حساب بالفعل؟ <a href="./login.html" class="text-link">تسجيل الدخول</a>
       <span style="margin:0 6px;color:#ccc;">|</span>
-      <a href="./index.html" class="text-link">الرئيسية</a>
+      <a href="./index.html" class="text-link">BRISK</a>
     </div>
   </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-config.js"></script>
   <script>
-document.getElementById("suForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const full_name = document.getElementById("suName").value.trim();
-  const email = document.getElementById("suEmail").value.trim();
-  const whatsapp = document.getElementById("suPhone").value.trim();
-  const major = document.getElementById("suMajor").value.trim();
-  const password = document.getElementById("suPass").value;
+    const ALLOWED_EXTS = ["png", "jpg", "jpeg", "webp"];
+    let selectedPhotoImg = null;
+    let selectedPhotoRatio = 1;
+    let lastSignupEmail = "";
 
-  if (password.length < 6 || !(/[a-zA-Z]/.test(password) && /[0-9]/.test(password))) {
-    return showAlert("suAlert", "كلمة المرور يجب أن تكون 6 خانات على الأقل وتحتوي حروفاً وأرقاماً.");
-  }
+    function setSignupRole(role) {
+      const safeRole = role === "trainer" ? "trainer" : "student";
+      document.getElementById("suRole").value = safeRole;
+      document.querySelectorAll(".role-opt-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.role === safeRole);
+      });
+    }
 
-  const btn = document.getElementById("suBtn");
-  btn.disabled = true; btn.textContent = "جاري إنشاء الحساب...";
+    document.getElementById("suPhotoFile").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+      if (!ALLOWED_EXTS.includes(ext)) {
+        showAlert("suAlert", "صيغة الصورة غير مدعومة. يرجى اختيار صورة بصيغة PNG أو JPG أو JPEG أو WebP.");
+        e.target.value = "";
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showAlert("suAlert", "حجم الصورة يتجاوز الحد المسموح (5 ميجابايت). يرجى اختيار صورة أصغر.");
+        e.target.value = "";
+        return;
+      }
 
-  const { data, error } = await window.sb.auth.signUp({
-    email,
-    password,
-    options: { data: { full_name, whatsapp, major, role: "student" } }
-  });
-
-  if (error) {
-    showAlert("suAlert", "تعذر إنشاء الحساب: " + error.message);
-    btn.disabled = false; btn.textContent = "إنشاء الحساب وإصدار رقم العضوية";
-    return;
-  }
-
-  if (data?.user) {
-    await window.sb.from("profiles").upsert({
-      id: data.user.id,
-      full_name,
-      email,
-      whatsapp,
-      major: major || null,
-      role: "student",
-      membership_type: "student",
-      membership_status: "active",
-      is_active: true
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          selectedPhotoImg = img;
+          selectedPhotoRatio = (img.width || 1) / (img.height || 1);
+          const prevImg = document.getElementById("suPhotoImg");
+          prevImg.src = ev.target.result;
+          prevImg.style.display = "block";
+          document.getElementById("suPhotoPlaceholder").style.display = "none";
+          document.getElementById("suZoom").value = 100;
+          document.getElementById("suPosX").value = 0;
+          document.getElementById("suPosY").value = 0;
+          document.getElementById("suCropSliders").classList.add("open");
+          updatePhotoPreview();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
     });
-  }
 
-  showAlert("suAlert", "تم إنشاء عضويتك بنجاح وإصدار رقم العضوية التلقائي! يمكنك تسجيل الدخول الآن.", "success");
-  setTimeout(() => window.location.href = "./login.html", 1400);
-});
+    function updatePhotoPreview() {
+      if (!selectedPhotoImg) return;
+      const box = 122;
+      const zoom = Number(document.getElementById("suZoom").value || 100) / 100;
+      const offX = Number(document.getElementById("suPosX").value || 0);
+      const offY = Number(document.getElementById("suPosY").value || 0);
+
+      let w, h;
+      if (selectedPhotoRatio >= 1) {
+        h = box * zoom;
+        w = h * selectedPhotoRatio;
+      } else {
+        w = box * zoom;
+        h = w / selectedPhotoRatio;
+      }
+      const left = (box - w) / 2 + (offX / 100) * box;
+      const top = (box - h) / 2 + (offY / 100) * box;
+
+      const el = document.getElementById("suPhotoImg");
+      el.style.width = w.toFixed(1) + "px";
+      el.style.height = h.toFixed(1) + "px";
+      el.style.left = left.toFixed(1) + "px";
+      el.style.top = top.toFixed(1) + "px";
+    }
+
+    function renderCroppedBlob() {
+      return new Promise((resolve, reject) => {
+        if (!selectedPhotoImg) return reject(new Error("يرجى اختيار الصورة الشخصية."));
+        const size = 512;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+
+        const zoom = Number(document.getElementById("suZoom").value || 100) / 100;
+        const offX = Number(document.getElementById("suPosX").value || 0);
+        const offY = Number(document.getElementById("suPosY").value || 0);
+
+        let w, h;
+        if (selectedPhotoRatio >= 1) {
+          h = size * zoom;
+          w = h * selectedPhotoRatio;
+        } else {
+          w = size * zoom;
+          h = w / selectedPhotoRatio;
+        }
+        const left = (size - w) / 2 + (offX / 100) * size;
+        const top = (size - h) / 2 + (offY / 100) * size;
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, size, size);
+        ctx.drawImage(selectedPhotoImg, left, top, w, h);
+
+        canvas.toBlob((blob) => {
+          if (!blob) return reject(new Error("تعذر معالجة الصورة الشخصية."));
+          resolve(blob);
+        }, "image/jpeg", 0.88);
+      });
+    }
+
+    document.getElementById("resendVerifyBtn").addEventListener("click", async () => {
+      if (!lastSignupEmail) return;
+      const rBtn = document.getElementById("resendVerifyBtn");
+      rBtn.disabled = true;
+      rBtn.textContent = "جاري إعادة الإرسال...";
+      try {
+        const { error } = await window.sb.auth.resend({ type: "signup", email: lastSignupEmail });
+        if (error) throw error;
+        showAlert("suAlert", "تمت إعادة إرسال رسالة التحقق بنجاح. يرجى فحص البريد الوارد أو الرسائل غير المرغوب فيها (Spam).", "success");
+      } catch (err) {
+        showAlert("suAlert", "تعذر إعادة إرسال رسالة التحقق: " + (err.message || "يرجى المحاولة لاحقاً."));
+      } finally {
+        rBtn.disabled = false;
+        rBtn.textContent = "إعادة إرسال رسالة التحقق إلى البريد الإلكتروني";
+      }
+    });
+
+    document.getElementById("suForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!selectedPhotoImg) {
+        return showAlert("suAlert", "إرفاق الصورة الشخصية إلزامي لإتمام التسجيل. يرجى اختيار صورة من معرض الصور.");
+      }
+
+      const full_name = document.getElementById("suName").value.trim();
+      const email = document.getElementById("suEmail").value.trim();
+      const whatsapp = document.getElementById("suPhone").value.trim();
+      const major = document.getElementById("suMajor").value.trim();
+      const password = document.getElementById("suPass").value;
+      const role = document.getElementById("suRole").value === "trainer" ? "trainer" : "student";
+
+      if (password.length < 6 || !(/[a-zA-Z]/.test(password) && /[0-9]/.test(password))) {
+        return showAlert("suAlert", "كلمة المرور يجب أن تكون 6 خانات على الأقل وتحتوي على حروف وأرقام.");
+      }
+
+      const btn = document.getElementById("suBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري رفع الصورة وحفظ البيانات...";
+      document.getElementById("resendWrap").style.display = "none";
+
+      try {
+        const croppedBlob = await renderCroppedBlob();
+        const avatarSettings = {
+          zoom: Number(document.getElementById("suZoom").value || 100) / 100,
+          posX: 50 + Number(document.getElementById("suPosX").value || 0),
+          posY: 50 + Number(document.getElementById("suPosY").value || 0),
+          fit: "cover"
+        };
+
+        // 1) Sign up in Supabase Auth
+        const { data, error } = await window.sb.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: new URL("./login.html", window.location.href).href,
+            data: { full_name, whatsapp, major, role }
+          }
+        });
+
+        if (error) {
+          let msg = "تعذر إنشاء الحساب: " + error.message;
+          if (/already registered/i.test(error.message)) {
+            msg = "هذا البريد الإلكتروني مسجّل مسبقاً في BRISK. يمكنك تسجيل الدخول أو استعادة كلمة المرور.";
+          } else if (/rate limit|too many/i.test(error.message)) {
+            msg = "تم تجاوز حد إرسال رسائل البريد الإلكتروني مؤقتاً. يرجى المحاولة بعد دقائق.";
+          }
+          showAlert("suAlert", msg);
+          btn.disabled = false;
+          btn.textContent = "إنشاء الحساب";
+          return;
+        }
+
+        if (!data?.user) {
+          showAlert("suAlert", "لم يؤكد الخادم إنشاء الحساب. يرجى المحاولة مجدداً.");
+          btn.disabled = false;
+          btn.textContent = "إنشاء الحساب";
+          return;
+        }
+
+        const userId = data.user.id;
+        const requiresEmailConfirm = !data.session;
+        lastSignupEmail = email;
+
+        // 2) Upload cropped photo to permanent Storage (avatars bucket)
+        const storagePath = `registrations/${userId}_${Date.now()}.jpg`;
+        let uploadedPath = null;
+        const upRes = await window.sb.storage.from("avatars").upload(storagePath, croppedBlob, {
+          contentType: "image/jpeg",
+          cacheControl: "3600",
+          upsert: true
+        });
+        if (!upRes.error && upRes.data?.path) {
+          uploadedPath = upRes.data.path;
+        }
+
+        // 3) Persist profile in database with pending_review / awaiting_verification status
+        const nextStatus = requiresEmailConfirm ? "awaiting_verification" : "pending_review";
+        const profilePayload = {
+          id: userId,
+          full_name,
+          email,
+          whatsapp,
+          major: major || null,
+          role,
+          membership_type: role,
+          account_status: nextStatus,
+          membership_status: "pending",
+          is_active: true,
+          avatar_path: uploadedPath,
+          avatar_settings: avatarSettings
+        };
+
+        const { error: profErr } = await window.sb.from("profiles").upsert(profilePayload);
+        if (profErr && !requiresEmailConfirm) {
+          throw profErr;
+        }
+
+        // Sign out pending user if auto-session was created, so admin approves first
+        if (data.session) {
+          await window.sb.auth.signOut();
+        }
+
+        // Exact required success message + clear status info
+        if (requiresEmailConfirm) {
+          showAlert(
+            "suAlert",
+            "تم إنشاء حسابك بنجاح في BRISK. أهلًا بك في منصتنا! — حالة الحساب: بانتظار تأكيد البريد الإلكتروني ثم مراجعة الإدارة لاعتماد العضوية.",
+            "success"
+          );
+          document.getElementById("resendWrap").style.display = "block";
+        } else {
+          showAlert(
+            "suAlert",
+            "تم إنشاء حسابك بنجاح في BRISK. أهلًا بك في منصتنا! — حالة الحساب الآن: قيد المراجعة والاعتماد من قِبل الإدارة.",
+            "success"
+          );
+          setTimeout(() => { window.location.href = "./login.html"; }, 2600);
+        }
+
+        document.getElementById("suForm").reset();
+        selectedPhotoImg = null;
+        document.getElementById("suPhotoImg").style.display = "none";
+        document.getElementById("suPhotoPlaceholder").style.display = "block";
+        document.getElementById("suCropSliders").classList.remove("open");
+      } catch (err) {
+        showAlert("suAlert", "حدث خطأ أثناء إتمام التسجيل: " + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "إنشاء الحساب";
+      }
+    });
   </script>
 </body>
 </html>
