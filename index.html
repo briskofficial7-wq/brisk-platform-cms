@@ -17,7 +17,7 @@
       background: linear-gradient(135deg, #4C2481 0%, #3A1B66 62%, #6333A8 100%);
       color: #fff;
       border-radius: 22px;
-      padding: 40px 30px;
+      padding: 36px 28px;
       margin-bottom: 24px;
       display: flex;
       flex-wrap: wrap;
@@ -63,19 +63,9 @@
       font-weight: 800;
       margin-bottom: 12px;
     }
-    .b2-hero h1 {
-      font-size: 31px;
-      font-weight: 900;
-      line-height: 1.35;
-      margin-bottom: 10px;
-    }
+    .b2-hero h1 { font-size: 30px; font-weight: 900; line-height: 1.35; margin-bottom: 10px; }
     .b2-hero h1 span { color: #e6b036; }
-    .b2-hero p {
-      font-size: 15.5px;
-      opacity: 0.93;
-      max-width: 680px;
-      line-height: 1.8;
-    }
+    .b2-hero p { font-size: 15.5px; opacity: 0.93; max-width: 680px; line-height: 1.8; }
     .b2-hero-logo-card {
       background: #fff;
       padding: 18px 26px;
@@ -91,7 +81,6 @@
     }
     .b2-hero-logo-card img { height: 84px; object-fit: contain; }
     .b2-hero-logo-card small { color: #4C2481; font-weight: 800; font-size: 12.5px; letter-spacing: 0.5px; }
-
     .b2-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
 
     .b2-stats-strip {
@@ -124,21 +113,10 @@
       padding-bottom: 10px;
       border-bottom: 2px solid var(--border);
     }
-    .b2-section-title {
-      font-size: 20px;
-      font-weight: 900;
-      color: var(--purple);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .b2-section-title { font-size: 20px; font-weight: 900; color: var(--purple); display: flex; align-items: center; gap: 8px; }
     [data-theme="dark"] .b2-section-title { color: var(--gold); }
 
-    .b2-pillars-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-    }
+    .b2-pillars-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
     .b2-pillar-card {
       background: var(--surface-alt);
       border: 1px solid var(--border);
@@ -148,127 +126,54 @@
     }
     .b2-pillar-card:hover { transform: translateY(-3px); border-color: var(--gold); }
     .b2-pillar-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: rgba(76, 36, 129, 0.12);
-      color: var(--purple);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      margin-bottom: 10px;
+      width: 42px; height: 42px; border-radius: 12px;
+      background: rgba(76, 36, 129, 0.12); color: var(--purple);
+      display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 10px;
     }
     [data-theme="dark"] .b2-pillar-icon { background: rgba(230, 176, 54, 0.16); color: var(--gold); }
     .b2-pillar-card h3 { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
     .b2-pillar-card p { font-size: 13.5px; color: var(--text-muted); line-height: 1.65; }
 
-    .b2-cms-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 16px;
-    }
+    .b2-cms-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
     .b2-cms-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-top: 4px solid var(--gold);
-      border-radius: 16px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: var(--shadow);
-      transition: transform 0.2s;
+      background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--gold);
+      border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); transition: transform 0.2s;
     }
     .b2-cms-card:hover { transform: translateY(-3px); }
-    .b2-cms-cover {
-      height: 170px;
-      background: linear-gradient(135deg, #4C2481, #3A1B66);
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+    .b2-cms-cover { height: 170px; background: linear-gradient(135deg, #4C2481, #3A1B66); overflow: hidden; display: flex; align-items: center; justify-content: center; }
     .b2-cms-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .b2-cms-body { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
     .b2-cms-footer { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
-    .b2-team-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      text-align: center;
-      box-shadow: var(--shadow);
-    }
+    .b2-team-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; text-align: center; box-shadow: var(--shadow); }
     .b2-avatar {
-      width: 82px;
-      height: 82px;
-      border-radius: 50%;
-      margin: 0 auto 12px;
-      background: linear-gradient(135deg, var(--purple), var(--gold));
-      color: #fff;
-      font-size: 28px;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      border: 3px solid var(--gold);
+      width: 82px; height: 82px; border-radius: 50%; margin: 0 auto 12px;
+      background: linear-gradient(135deg, var(--purple), var(--gold)); color: #fff;
+      font-size: 28px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; border: 3px solid var(--gold);
     }
     .b2-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-    .b2-gallery {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin: 12px 0;
-    }
-    .b2-gallery figure {
-      margin: 0;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px;
-      background: var(--surface-alt);
-    }
+    .b2-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
+    .b2-gallery figure { margin: 0; border: 1px solid var(--border); border-radius: 12px; padding: 8px; background: var(--surface-alt); }
     .b2-gallery img { width: 100%; max-height: 240px; object-fit: cover; border-radius: 8px; display: block; }
 
-    .b2-video-wrap {
-      margin: 14px 0;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #000;
-    }
+    .b2-video-wrap { margin: 14px 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #000; }
     .b2-video-wrap iframe { width: 100%; height: 310px; border: 0; display: block; }
 
-    .b2-footer {
-      margin-top: 42px;
-      padding: 28px 18px;
-      border-top: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-muted);
-      font-size: 13.5px;
-    }
-    .b2-footer-inner {
-      max-width: 1320px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
+    .b2-footer { margin-top: 42px; padding: 28px 18px; border-top: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font-size: 13.5px; }
+    .b2-footer-inner { max-width: 1320px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
 
     @media (max-width: 680px) {
-      .b2-hero { padding: 26px 18px; }
-      .b2-hero h1 { font-size: 23px; }
+      .b2-hero { padding: 24px 18px; }
+      .b2-hero h1 { font-size: 22px; }
       .b2-hero-logo-card { width: 100%; }
       .hide-xs { display: none !important; }
     }
   </style>
 </head>
 <body>
-  <!-- TOP HEADER (Navigation strictly via Hamburger ☰ — NO horizontal category bar) -->
+  <!-- TOP HEADER (Navigation strictly via Hamburger ☰) -->
   <header class="brisk-header">
     <div class="header-right">
       <button class="hamburger-btn" onclick="openPubDrawer()" aria-label="القائمة الرئيسية" title="القائمة الرئيسية">☰</button>
@@ -291,7 +196,7 @@
     </div>
   </header>
 
-  <!-- SLIDE-OUT DRAWER (☰) WITH ALL 14+ DYNAMIC CMS SECTIONS -->
+  <!-- SLIDE-OUT DRAWER (☰) WITH STUDENT HUB (FOR LOGGED-IN STUDENTS) + CMS SECTIONS -->
   <div id="pubDrawerBackdrop" class="drawer-backdrop" onclick="closePubDrawer()"></div>
   <aside id="pubDrawer" class="brisk-drawer">
     <div class="drawer-head">
@@ -309,8 +214,16 @@
 
   <!-- MAIN CONTAINER -->
   <main class="portal-container">
-    <!-- HOME VIEW (Full Institutional Landing Page — NO Horizontal Category Bar) -->
     <div id="homeView">
+      <!-- 1. HERO AUTO-SLIDER (Latest Uploaded Photos & Events — Auto-Slide + Pause on Hover) -->
+      <section id="heroAutoSliderSection" class="brisk-slider" style="display:none;" onmouseenter="pauseSlider()" onmouseleave="resumeSlider()">
+        <div id="heroSlidesTrack" class="brisk-slides-track"></div>
+        <button type="button" class="slider-nav-btn prev" onclick="stepSlide(-1)" aria-label="السابق">❮</button>
+        <button type="button" class="slider-nav-btn next" onclick="stepSlide(1)" aria-label="التالي">❯</button>
+        <div id="heroSliderDots" class="slider-dots"></div>
+      </section>
+
+      <!-- HERO INSTITUTIONAL BANNER -->
       <section class="b2-hero">
         <div style="flex:1;min-width:260px;position:relative;z-index:1;">
           <div id="heroBadge" class="b2-hero-badge">✨ BRISK — ابتكر • طوّر • أمّن</div>
@@ -343,12 +256,12 @@
           <div id="statPartnersLbl" class="b2-stat-lbl">شراكة وتعاون مؤسسي</div>
         </div>
         <div class="b2-stat-box gold">
-          <div id="statSections" class="b2-stat-num">14</div>
-          <div id="statSectionsLbl" class="b2-stat-lbl">قسماً تعريفياً يُدار عبر CMS</div>
+          <div id="statArticles" class="b2-stat-num">0</div>
+          <div id="statArticlesLbl" class="b2-stat-lbl">مقال وخبر تقني منشور</div>
         </div>
       </section>
 
-      <!-- ABOUT, VISION & MISSION (LIVE FROM CMS) -->
+      <!-- ABOUT, VISION & MISSION -->
       <section class="card" id="homeAboutCard">
         <div class="b2-section-title-wrap">
           <h2 id="lblAboutSec" class="b2-section-title">🏢 من نحن — الرؤية والرسالة</h2>
@@ -357,11 +270,9 @@
         <div id="homeAboutContent"><div class="empty-state">جاري تحميل المحتوى المؤسسي...</div></div>
       </section>
 
-      <!-- AUDIENCE & CORE PILLARS (Structured Institutional Showcase from Reference) -->
+      <!-- AUDIENCE & CORE PILLARS -->
       <section class="card">
-        <div class="b2-section-title-wrap">
-          <h2 id="lblAudienceSec" class="b2-section-title">🎯 لمن صُممت BRISK؟</h2>
-        </div>
+        <div class="b2-section-title-wrap"><h2 id="lblAudienceSec" class="b2-section-title">🎯 لمن صُممت BRISK؟</h2></div>
         <div id="audienceGrid" class="b2-pillars-grid"></div>
       </section>
 
@@ -373,7 +284,7 @@
         <div id="pillarsGrid" class="b2-pillars-grid"></div>
       </section>
 
-      <!-- DOMAINS & SERVICES (LIVE FROM CMS) -->
+      <!-- DOMAINS & SERVICES -->
       <section class="card" id="homeDomainsCard">
         <div class="b2-section-title-wrap">
           <h2 id="lblDomainsSec" class="b2-section-title">💻 مجالات عملنا وخدماتنا وحلولنا</h2>
@@ -385,7 +296,7 @@
         <div id="homeDomainsContent"></div>
       </section>
 
-      <!-- ACADEMY / COURSES SHOWCASE (LIVE FROM SUPABASE) -->
+      <!-- ACADEMY / COURSES -->
       <section class="card" id="homeCoursesSection">
         <div class="b2-section-title-wrap">
           <h2 id="lblCoursesSec" class="b2-section-title">🎓 الأكاديمية التدريبية والدورات المتاحة</h2>
@@ -396,7 +307,18 @@
         </div>
       </section>
 
-      <!-- ACHIEVEMENTS, INITIATIVES & PARTNERSHIPS (LIVE FROM CMS WITH DETAILS MODAL) -->
+      <!-- LATEST ARTICLES SECTION (NEW — Auto-sorted by newest publish date) -->
+      <section class="card" id="homeArticlesCard">
+        <div class="b2-section-title-wrap">
+          <h2 id="lblArticlesSec" class="b2-section-title">📰 أحدث المقالات والأخبار المنشورة</h2>
+          <button class="btn btn-outline btn-sm" onclick="showView('articles')" id="btnAllArticles">جميع المقالات ←</button>
+        </div>
+        <div id="homeArticlesGrid" class="articles-grid">
+          <div class="empty-state" style="grid-column:1/-1;">جاري تحميل المقالات...</div>
+        </div>
+      </section>
+
+      <!-- ACHIEVEMENTS, INITIATIVES & PARTNERSHIPS -->
       <section class="card" id="homeHighlightsCard">
         <div class="b2-section-title-wrap">
           <h2 id="lblHighlightsSec" class="b2-section-title">🏆 المشاريع والإنجازات والمبادرات والشراكات</h2>
@@ -408,7 +330,7 @@
         <div id="homeHighlightsGrid" class="b2-cms-grid"></div>
       </section>
 
-      <!-- TEAM SECTION (ONLY VISIBLE WHEN ADMIN ADDS MEMBERS IN team_members TABLE) -->
+      <!-- TEAM SECTION (Visible when admin adds members) -->
       <section class="card" id="homeTeamSection" style="display:none;">
         <div class="b2-section-title-wrap">
           <h2 id="lblTeamSec" class="b2-section-title">👥 فريق عمل BRISK</h2>
@@ -417,17 +339,33 @@
         <div id="homeTeamGrid" class="grid-3"></div>
       </section>
 
-      <!-- CONTACT SECTION (LIVE FROM CMS) -->
+      <!-- FAQ ACCORDION SECTION (NEW — Managed from Admin CMS) -->
+      <section class="card" id="homeFaqCard">
+        <div class="b2-section-title-wrap">
+          <h2 id="lblFaqSec" class="b2-section-title">❓ الأسئلة الشائعة</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="toggleAiChat(true)" id="btnAskAiFromFaq">🤖 اسأل مساعد BRISK الذكي</button>
+            <button class="btn btn-outline btn-sm" onclick="showView('faq')" id="btnAllFaq">عرض الكل</button>
+          </div>
+        </div>
+        <div id="homeFaqList" class="faq-list"></div>
+      </section>
+
+      <!-- CONTACT US + OFFICIAL SOCIAL MEDIA ICONS (Instagram, Facebook, WhatsApp, Email) -->
       <section class="card" id="homeContactCard">
         <div class="b2-section-title-wrap">
           <h2 id="lblContactSec" class="b2-section-title">📞 تواصل معنا</h2>
           <a href="./verify.html" class="btn btn-gold btn-sm" id="btnFooterVerify">🔍 التحقق من عضوية / شهادة</a>
         </div>
         <div id="homeContactContent"></div>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+          <strong id="lblSocialHeading" style="color:var(--purple);display:block;margin-bottom:6px;">📱 تابعنا وتواصل معنا عبر حسابات BRISK الرسمية:</strong>
+          <div id="homeSocialIconsBox"></div>
+        </div>
       </section>
     </div>
 
-    <!-- FOCUSED SINGLE-SECTION VIEW (Triggered exclusively from ☰ Drawer) -->
+    <!-- FOCUSED SINGLE-SECTION VIEW (Triggered from ☰ Drawer) -->
     <div id="focusedSectionView" style="display:none;">
       <div style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
         <button class="btn btn-outline" onclick="showView('home')" id="backToHomeBtn">← العودة إلى BRISK</button>
@@ -437,7 +375,7 @@
     </div>
   </main>
 
-  <!-- DETAILS MODAL (For Achievements, Initiatives, Projects, Partnerships) -->
+  <!-- DETAILS / FULL ARTICLE MODAL -->
   <div id="cmsDetailModal" class="modal-overlay">
     <div class="modal-box wide">
       <div class="modal-header">
@@ -450,6 +388,29 @@
       </div>
     </div>
   </div>
+
+  <!-- FLOATING BRISK SMART AI ASSISTANT (Restricted strictly to BRISK Official KB + Optional Server Edge Function) -->
+  <button type="button" class="brisk-ai-fab" onclick="toggleAiChat()" aria-label="مساعد BRISK الذكي">
+    <span>🤖</span><span id="aiFabLabel">مساعد BRISK الذكي</span>
+  </button>
+  <aside id="briskAiPanel" class="brisk-ai-panel" aria-label="نافذة المساعد الذكي">
+    <div class="ai-panel-head">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:20px;">🤖</span>
+        <div>
+          <div style="font-weight:900;font-size:14px;" id="aiHeadTitle">مساعد BRISK الذكي</div>
+          <div style="font-size:11px;opacity:0.9;" id="aiHeadSub">إجابات رسمية معتمدة على مدار الساعة</div>
+        </div>
+      </div>
+      <button type="button" class="drawer-close" onclick="toggleAiChat(false)">✕</button>
+    </div>
+    <div id="aiMessagesBox" class="ai-messages-box"></div>
+    <div id="aiQuickChips" class="ai-quick-chips"></div>
+    <form id="aiChatForm" class="ai-input-bar">
+      <input id="aiChatInput" type="text" class="form-control" style="padding:8px 10px;font-size:13px;" placeholder="اكتب سؤالك هنا..." required autocomplete="off" />
+      <button type="submit" class="btn btn-primary btn-sm">إرسال</button>
+    </form>
+  </aside>
 
   <footer class="b2-footer">
     <div class="b2-footer-inner">
@@ -479,12 +440,23 @@
       { slug: "domains",      title_ar: "مجالات عملنا",         title_en: "Our Domains",                 icon: "💻", sort_order: 7,  is_visible: true },
       { slug: "services",     title_ar: "خدماتنا وحلولنا",      title_en: "Our Services & Solutions",    icon: "🛠️", sort_order: 8,  is_visible: true },
       { slug: "academy",      title_ar: "الأكاديمية التدريبية", title_en: "Training Academy",            icon: "🎓", sort_order: 9,  is_visible: true },
-      { slug: "achievements", title_ar: "المشاريع والإنجازات",  title_en: "Projects & Achievements",     icon: "🏆", sort_order: 10, is_visible: true },
-      { slug: "initiatives",  title_ar: "المبادرات المجتمعية",  title_en: "Community Initiatives",       icon: "🌱", sort_order: 11, is_visible: true },
-      { slug: "partnerships", title_ar: "الشراكات والتعاون",    title_en: "Partnerships & Collaboration",icon: "🤝", sort_order: 12, is_visible: true },
-      { slug: "team",         title_ar: "فريق العمل",           title_en: "Our Team",                    icon: "👥", sort_order: 13, is_visible: true },
-      { slug: "contact",      title_ar: "تواصل معنا",           title_en: "Contact Us",                  icon: "📞", sort_order: 14, is_visible: true }
+      { slug: "articles",     title_ar: "المقالات والأخبار",    title_en: "Articles & News",             icon: "📰", sort_order: 10, is_visible: true },
+      { slug: "achievements", title_ar: "المشاريع والإنجازات",  title_en: "Projects & Achievements",     icon: "🏆", sort_order: 11, is_visible: true },
+      { slug: "initiatives",  title_ar: "المبادرات المجتمعية",  title_en: "Community Initiatives",       icon: "🌱", sort_order: 12, is_visible: true },
+      { slug: "partnerships", title_ar: "الشراكات والتعاون",    title_en: "Partnerships & Collaboration",icon: "🤝", sort_order: 13, is_visible: true },
+      { slug: "faq",          title_ar: "الأسئلة الشائعة",      title_en: "FAQ",                         icon: "❓", sort_order: 14, is_visible: true },
+      { slug: "team",         title_ar: "فريق العمل",           title_en: "Our Team",                    icon: "👥", sort_order: 15, is_visible: true },
+      { slug: "contact",      title_ar: "تواصل معنا",           title_en: "Contact Us",                  icon: "📞", sort_order: 16, is_visible: true }
     ];
+
+    const DEFAULT_SITE_SETTINGS = {
+      instagram_url: "https://instagram.com/brisk_2026",
+      facebook_url: "https://facebook.com/BRISK.Official",
+      whatsapp_url: "https://wa.me/970593696413",
+      email: "briskofficial7@gmail.com",
+      phone: "+970 59 369-6413",
+      ai_edge_function_url: ""
+    };
 
     const I18N = {
       ar: {
@@ -494,6 +466,10 @@
         signup: "حساب جديد",
         myPortal: "🚀 دخول إلى بوابتك",
         homeDrawer: "🏛️ BRISK",
+        studentHubTitle: "الخدمات الطلابية",
+        stuPortalLink: "🎓 بوابة الطالب",
+        stuInvoicesLink: "🧾 فواتيري",
+        stuCertsLink: "🏆 شهاداتي",
         verifyDrawer: "🔍 التحقق من العضوية والشهادات",
         heroBadge: "✨ BRISK — ابتكر • طوّر • أمّن",
         heroTitle: 'فكرة. معرفة. تقنية. تنفيذ.<br /><span>كلها تبدأ من BRISK</span>',
@@ -505,7 +481,7 @@
         statCourses: "دورة تدريبية متاحة",
         statAchievements: "مشروع وإنجاز ومبادرة",
         statPartners: "شراكة وتعاون مؤسسي",
-        statSections: "قسماً تعريفياً يُدار عبر CMS",
+        statArticles: "مقال وخبر تقني منشور",
         aboutSec: "🏢 من نحن — الرؤية والرسالة",
         moreAbout: "التفاصيل الكاملة ←",
         audienceSec: "🎯 لمن صُممت BRISK؟",
@@ -516,12 +492,21 @@
         allServices: "خدماتنا",
         coursesSec: "🎓 الأكاديمية التدريبية والدورات المتاحة",
         coursesEnroll: "سجّل عبر بوابتك",
+        articlesSec: "📰 أحدث المقالات والأخبار المنشورة",
+        allArticles: "جميع المقالات ←",
+        readArticle: "قراءة المقال كاملاً",
+        noArticles: "لا توجد مقالات منشورة حالياً. يمكن للإدارة نشر المقالات مباشرة من لوحة التحكم (CMS).",
         highlightsSec: "🏆 المشاريع والإنجازات والمبادرات والشراكات",
         allAch: "الإنجازات",
         allPart: "الشراكات",
         teamSec: "👥 فريق عمل BRISK",
         allTeam: "عرض الفريق",
+        faqSec: "❓ الأسئلة الشائعة",
+        askAi: "🤖 اسأل مساعد BRISK الذكي",
+        allFaq: "عرض الكل",
+        noFaq: "لا توجد أسئلة شائعة منشورة حالياً.",
         contactSec: "📞 تواصل معنا",
+        socialHeading: "📱 تابعنا وتواصل معنا عبر حسابات BRISK الرسمية:",
         backHome: "← العودة إلى BRISK",
         openMenuAgain: "☰ تصفح باقي الأقسام",
         viewDetails: "عرض التفاصيل",
@@ -540,6 +525,11 @@
         partnerPending: "قيد التفعيل",
         footerSlogan: "ابتكر • طوّر • أمّن",
         footerCopy: "© 2026 شركة BRISK — جميع الحقوق محفوظة",
+        aiFab: "مساعد BRISK الذكي",
+        aiHeadTitle: "مساعد BRISK الذكي",
+        aiHeadSub: "إجابات رسمية معتمدة على مدار الساعة",
+        aiWelcome: "أهلاً بك في BRISK! 👋 أنا مساعدك الذكي المربوط بقاعدة بيانات BRISK الرسمية. اسألني عن التسجيل، الدورات، بطاقة العضوية، الفواتير، الشهادات، أو طرق التواصل.",
+        aiChips: ["كيف أسجل حساباً جديداً؟", "ما هي الدورات المتاحة؟", "كيف أتحقق من بطاقة العضوية أو الشهادة؟", "أين أجد فواتيري وشهاداتي؟", "التواصل مع فريق BRISK"],
         audience: [
           { icon: "🎓", title: "الطلاب", desc: "يبحثون عن المعرفة والخبرة العملية والتأهيل المهني للتفوق الأكاديمي وسوق العمل." },
           { icon: "💼", title: "المتخصصون", desc: "يسعون لصقل وتطوير مهاراتهم التقنية والهندسية ومواكبة أحدث التقنيات." },
@@ -560,6 +550,10 @@
         signup: "Sign Up",
         myPortal: "🚀 My Portal",
         homeDrawer: "🏛️ BRISK",
+        studentHubTitle: "Student Services",
+        stuPortalLink: "🎓 Student Portal",
+        stuInvoicesLink: "🧾 My Invoices",
+        stuCertsLink: "🏆 My Certificates",
         verifyDrawer: "🔍 Verify Membership & Certificates",
         heroBadge: "✨ BRISK — Innovate • Develop • Secure",
         heroTitle: 'Idea. Knowledge. Tech. Execution.<br /><span>It all starts at BRISK</span>',
@@ -571,7 +565,7 @@
         statCourses: "Available Courses",
         statAchievements: "Projects, Achievements & Initiatives",
         statPartners: "Institutional Partnerships",
-        statSections: "CMS-Managed Sections",
+        statArticles: "Published Articles",
         aboutSec: "🏢 About Us — Vision & Mission",
         moreAbout: "Full Details →",
         audienceSec: "🎯 Who Is BRISK Built For?",
@@ -582,12 +576,21 @@
         allServices: "Services",
         coursesSec: "🎓 Training Academy & Courses",
         coursesEnroll: "Enroll via Portal",
+        articlesSec: "📰 Latest Published Articles",
+        allArticles: "All Articles →",
+        readArticle: "Read Full Article",
+        noArticles: "No published articles available right now.",
         highlightsSec: "🏆 Achievements, Initiatives & Partnerships",
         allAch: "Achievements",
         allPart: "Partnerships",
         teamSec: "👥 BRISK Team",
         allTeam: "View Team",
+        faqSec: "❓ Frequently Asked Questions",
+        askAi: "🤖 Ask BRISK AI Assistant",
+        allFaq: "View All",
+        noFaq: "No FAQs published yet.",
         contactSec: "📞 Contact Us",
+        socialHeading: "📱 Connect with BRISK on Official Channels:",
         backHome: "← Back to BRISK",
         openMenuAgain: "☰ Browse All Sections",
         viewDetails: "View Details",
@@ -598,7 +601,7 @@
         enrollBtn: "Enroll in Course",
         openLink: "Open Link",
         openVideo: "Watch Video",
-        noCms: "No published content is available for this section yet. Administrators can publish it anytime via the CMS.",
+        noCms: "No published content is available for this section yet.",
         noCourses: "No published courses available right now.",
         noTeam: "Official BRISK team members will be published soon via the Admin Dashboard.",
         partnerActive: "Active Partnership",
@@ -606,6 +609,11 @@
         partnerPending: "In Progress",
         footerSlogan: "Innovate • Develop • Secure",
         footerCopy: "© 2026 BRISK Company — All Rights Reserved",
+        aiFab: "BRISK AI Assistant",
+        aiHeadTitle: "BRISK Smart Assistant",
+        aiHeadSub: "Verified 24/7 Official Support",
+        aiWelcome: "Welcome to BRISK! 👋 Ask me about registration, courses, Smart ID verification, student invoices, certificates, or contacting our team.",
+        aiChips: ["How to register?", "Available courses?", "Verify Smart ID / Certificate?", "Where are my invoices?", "Contact BRISK team"],
         audience: [
           { icon: "🎓", title: "Students", desc: "Seeking practical knowledge and career readiness for academic and job-market excellence." },
           { icon: "💼", title: "Specialists", desc: "Looking to sharpen technical and engineering skills with modern industry practices." },
@@ -623,11 +631,21 @@
 
     let lang = localStorage.getItem("brisk_lang") || "ar";
     let isLoggedIn = false;
+    let currentUserRole = null;
     let pages = DEFAULT_PAGES;
     let publishedBlocks = [];
     let publishedCourses = [];
+    let publishedFaqs = [];
     let teamMembers = [];
+    let siteSettings = { ...DEFAULT_SITE_SETTINGS };
     let activeView = "home";
+
+    // Hero Slider state
+    let sliderItems = [];
+    let sliderIdx = 0;
+    let sliderTimer = null;
+    let sliderPaused = false;
+    let aiInitialized = false;
 
     function esc(s) {
       if (s === null || s === undefined) return "";
@@ -636,9 +654,8 @@
 
     function fmtDate(d) {
       if (!d) return "—";
-      try {
-        return new Date(d).toLocaleDateString(lang === "en" ? "en-US" : "ar-EG", { year: "numeric", month: "short", day: "numeric" });
-      } catch { return d; }
+      try { return new Date(d).toLocaleDateString(lang === "en" ? "en-US" : "ar-EG", { year: "numeric", month: "short", day: "numeric" }); }
+      catch { return d; }
     }
 
     function getStorageUrl(bucket, pathOrUrl) {
@@ -654,37 +671,119 @@
       return m ? `https://www.youtube.com/embed/${m[1]}` : null;
     }
 
+    function renderSocialBar() {
+      const s = siteSettings || DEFAULT_SITE_SETTINGS;
+      const isEn = lang === "en";
+      const igSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`;
+      const fbSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>`;
+      const waSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`;
+      const mailSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`;
+      return `<div class="social-icons-bar">
+        ${s.instagram_url ? `<a href="${esc(s.instagram_url)}" target="_blank" rel="noopener noreferrer" class="social-icon-btn instagram">${igSvg}<span>${isEn ? "Instagram" : "إنستغرام"}</span></a>` : ""}
+        ${s.facebook_url ? `<a href="${esc(s.facebook_url)}" target="_blank" rel="noopener noreferrer" class="social-icon-btn facebook">${fbSvg}<span>${isEn ? "Facebook" : "فيسبوك"}</span></a>` : ""}
+        ${s.whatsapp_url ? `<a href="${esc(s.whatsapp_url)}" target="_blank" rel="noopener noreferrer" class="social-icon-btn whatsapp">${waSvg}<span>${isEn ? "WhatsApp" : "واتساب"}</span></a>` : ""}
+        ${s.email ? `<a href="mailto:${esc(s.email)}" class="social-icon-btn email">${mailSvg}<span dir="ltr">${esc(s.email)}</span></a>` : ""}
+      </div>`;
+    }
+
+    // =========================================================================
+    // HERO AUTO-SLIDER LOGIC
+    // =========================================================================
+    function buildHeroSlider() {
+      const sec = document.getElementById("heroAutoSliderSection");
+      const track = document.getElementById("heroSlidesTrack");
+      const dots = document.getElementById("heroSliderDots");
+      if (!sec || !track || !dots) return;
+
+      // Primary source: CMS blocks with page_slug = 'hero-slider'
+      const dedicated = publishedBlocks.filter(b => b.page_slug === "hero-slider");
+      const slides = [];
+      dedicated.forEach(b => {
+        const title = lang === "en" ? (b.title_en || b.title) : b.title;
+        const body = lang === "en" ? (b.body_en || b.body) : b.body;
+        const media = Array.isArray(b.media_items) ? b.media_items : [];
+        if (media.length) {
+          media.forEach(m => {
+            const imgUrl = getStorageUrl(CMS_BUCKET, m.path || m.url);
+            if (imgUrl) slides.push({ img: imgUrl, title, desc: m.caption || body || "", tag: b.category || "BRISK", blockId: b.id });
+          });
+        }
+      });
+
+      // Fallback source: latest uploaded photos from achievements / initiatives / articles
+      if (!slides.length) {
+        const fallbackBlocks = publishedBlocks.filter(b => ["achievements", "initiatives", "articles"].includes(b.page_slug));
+        fallbackBlocks.forEach(b => {
+          const media = Array.isArray(b.media_items) ? b.media_items : [];
+          if (media.length && slides.length < 6) {
+            const imgUrl = getStorageUrl(CMS_BUCKET, media[0].path || media[0].url);
+            if (imgUrl) {
+              slides.push({
+                img: imgUrl,
+                title: lang === "en" ? (b.title_en || b.title) : b.title,
+                desc: (lang === "en" ? (b.body_en || b.body) : b.body || "").slice(0, 140),
+                tag: b.category || "BRISK",
+                blockId: b.id
+              });
+            }
+          }
+        });
+      }
+
+      sliderItems = slides;
+      if (!sliderItems.length) {
+        sec.style.display = "none";
+        clearInterval(sliderTimer);
+        return;
+      }
+
+      sec.style.display = "block";
+      sliderIdx = 0;
+      track.innerHTML = sliderItems.map((sl, i) => `
+        <div class="brisk-slide ${i === 0 ? "active" : ""}" onclick="${sl.blockId ? `openDetailModal('${sl.blockId}')` : ""}" style="cursor:${sl.blockId ? "pointer" : "default"};">
+          <img class="brisk-slide-img" src="${esc(sl.img)}" alt="${esc(sl.title)}" loading="${i === 0 ? "eager" : "lazy"}" />
+          <div class="brisk-slide-overlay"></div>
+          <div class="brisk-slide-caption">
+            <span class="brisk-slide-tag">${esc(sl.tag)}</span>
+            <h2>${esc(sl.title)}</h2>
+            ${sl.desc ? `<p>${esc(sl.desc)}</p>` : ""}
+          </div>
+        </div>
+      `).join("");
+
+      dots.innerHTML = sliderItems.map((_, i) => `
+        <button type="button" class="slider-dot ${i === 0 ? "active" : ""}" onclick="goToSlide(${i})" aria-label="Slide ${i + 1}"></button>
+      `).join("");
+
+      clearInterval(sliderTimer);
+      if (sliderItems.length > 1) {
+        sliderTimer = setInterval(() => { if (!sliderPaused) stepSlide(1); }, 5000);
+      }
+    }
+
+    function goToSlide(idx) {
+      if (!sliderItems.length) return;
+      sliderIdx = (idx + sliderItems.length) % sliderItems.length;
+      document.querySelectorAll("#heroSlidesTrack .brisk-slide").forEach((el, i) => el.classList.toggle("active", i === sliderIdx));
+      document.querySelectorAll("#heroSliderDots .slider-dot").forEach((el, i) => el.classList.toggle("active", i === sliderIdx));
+    }
+    function stepSlide(delta) { goToSlide(sliderIdx + delta); }
+    function pauseSlider() { sliderPaused = true; }
+    function resumeSlider() { sliderPaused = false; }
+
     function applyPubTheme(theme) {
       document.documentElement.setAttribute("data-theme", theme);
       localStorage.setItem("brisk_theme", theme);
       document.getElementById("pubThemeBtn").textContent = theme === "dark" ? "☀️" : "🌙";
     }
-
-    function togglePubTheme() {
-      const cur = document.documentElement.getAttribute("data-theme") || "light";
-      applyPubTheme(cur === "dark" ? "light" : "dark");
-    }
-
-    function openPubDrawer() {
-      document.getElementById("pubDrawer").classList.add("open");
-      document.getElementById("pubDrawerBackdrop").classList.add("open");
-    }
-
-    function closePubDrawer() {
-      document.getElementById("pubDrawer").classList.remove("open");
-      document.getElementById("pubDrawerBackdrop").classList.remove("open");
-    }
-
-    function pageTitle(p) {
-      return lang === "en" ? (p.title_en || p.title_ar || p.slug) : (p.title_ar || p.title_en || p.slug);
-    }
+    function togglePubTheme() { applyPubTheme((document.documentElement.getAttribute("data-theme") || "light") === "dark" ? "light" : "dark"); }
+    function openPubDrawer() { document.getElementById("pubDrawer").classList.add("open"); document.getElementById("pubDrawerBackdrop").classList.add("open"); }
+    function closePubDrawer() { document.getElementById("pubDrawer").classList.remove("open"); document.getElementById("pubDrawerBackdrop").classList.remove("open"); }
+    function pageTitle(p) { return lang === "en" ? (p.title_en || p.title_ar || p.slug) : (p.title_ar || p.title_en || p.slug); }
 
     function onBrandLogoClick() {
-      if (isLoggedIn) {
-        window.location.href = "./dashboard.html";
-      } else {
-        showView("home");
-      }
+      if (isLoggedIn) window.location.href = "./dashboard.html";
+      else showView("home");
     }
 
     function showView(viewSlug) {
@@ -696,19 +795,15 @@
       if (viewSlug === "home") {
         focusedEl.style.display = "none";
         homeEl.style.display = "block";
-        window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
         homeEl.style.display = "none";
         focusedEl.style.display = "block";
         renderFocusedSection(viewSlug);
-        window.scrollTo({ top: 0, behavior: "smooth" });
       }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function toggleLang() {
-      lang = lang === "ar" ? "en" : "ar";
-      applyLang();
-    }
+    function toggleLang() { lang = lang === "ar" ? "en" : "ar"; applyLang(); }
 
     function applyLang() {
       const t = I18N[lang];
@@ -731,7 +826,7 @@
       document.getElementById("statCoursesLbl").textContent = t.statCourses;
       document.getElementById("statAchievementsLbl").textContent = t.statAchievements;
       document.getElementById("statPartnersLbl").textContent = t.statPartners;
-      document.getElementById("statSectionsLbl").textContent = t.statSections;
+      document.getElementById("statArticlesLbl").textContent = t.statArticles;
 
       document.getElementById("lblAboutSec").textContent = t.aboutSec;
       document.getElementById("btnMoreAbout").textContent = t.moreAbout;
@@ -744,56 +839,65 @@
       document.getElementById("lblCoursesSec").textContent = t.coursesSec;
       document.getElementById("coursesEnrollLink").textContent = isLoggedIn ? t.myPortal : t.coursesEnroll;
       document.getElementById("coursesEnrollLink").href = isLoggedIn ? "./dashboard.html" : "./login.html";
+      document.getElementById("lblArticlesSec").textContent = t.articlesSec;
+      document.getElementById("btnAllArticles").textContent = t.allArticles;
       document.getElementById("lblHighlightsSec").textContent = t.highlightsSec;
       document.getElementById("btnAllAch").textContent = t.allAch;
       document.getElementById("btnAllPart").textContent = t.allPart;
       document.getElementById("lblTeamSec").textContent = t.teamSec;
       document.getElementById("btnAllTeam").textContent = t.allTeam;
+      document.getElementById("lblFaqSec").textContent = t.faqSec;
+      document.getElementById("btnAskAiFromFaq").textContent = t.askAi;
+      document.getElementById("btnAllFaq").textContent = t.allFaq;
       document.getElementById("lblContactSec").textContent = t.contactSec;
+      document.getElementById("lblSocialHeading").textContent = t.socialHeading;
       document.getElementById("btnFooterVerify").textContent = t.heroVerify;
       document.getElementById("backToHomeBtn").textContent = t.backHome;
       document.getElementById("openMenuAgainBtn").textContent = t.openMenuAgain;
       document.getElementById("closeDetailBtn").textContent = t.close;
       document.getElementById("footerSlogan").textContent = t.footerSlogan;
       document.getElementById("footerCopy").textContent = t.footerCopy;
+      document.getElementById("aiFabLabel").textContent = t.aiFab;
+      document.getElementById("aiHeadTitle").textContent = t.aiHeadTitle;
+      document.getElementById("aiHeadSub").textContent = t.aiHeadSub;
 
       const authArea = document.getElementById("authActionArea");
       if (isLoggedIn) {
         authArea.innerHTML = `<a href="./dashboard.html" class="btn btn-primary btn-sm">${esc(t.myPortal)}</a>`;
       } else {
-        authArea.innerHTML = `
-          <a href="./login.html" class="btn btn-primary btn-sm">${esc(t.login)}</a>
-          <a href="./signup.html" class="btn btn-gold btn-sm hide-xs">${esc(t.signup)}</a>
-        `;
+        authArea.innerHTML = `<a href="./login.html" class="btn btn-primary btn-sm">${esc(t.login)}</a><a href="./signup.html" class="btn btn-gold btn-sm hide-xs">${esc(t.signup)}</a>`;
       }
 
       document.getElementById("audienceGrid").innerHTML = t.audience.map(a => `
-        <div class="b2-pillar-card">
-          <div class="b2-pillar-icon">${a.icon}</div>
-          <h3>${esc(a.title)}</h3>
-          <p>${esc(a.desc)}</p>
-        </div>
+        <div class="b2-pillar-card"><div class="b2-pillar-icon">${a.icon}</div><h3>${esc(a.title)}</h3><p>${esc(a.desc)}</p></div>
       `).join("");
 
       document.getElementById("pillarsGrid").innerHTML = t.pillars.map(p => `
-        <div class="b2-pillar-card">
-          <div class="b2-pillar-icon">${p.icon}</div>
-          <h3>${esc(p.title)}</h3>
-          <p>${esc(p.desc)}</p>
-        </div>
+        <div class="b2-pillar-card"><div class="b2-pillar-icon">${p.icon}</div><h3>${esc(p.title)}</h3><p>${esc(p.desc)}</p></div>
       `).join("");
 
+      buildHeroSlider();
       renderDrawer();
       renderHomeSections();
       renderCourses();
+      initAiQuickChips();
       if (activeView !== "home") renderFocusedSection(activeView);
     }
 
     function renderDrawer() {
       const t = I18N[lang];
-      const visiblePages = pages.filter(p => p.is_visible !== false);
+      const visiblePages = pages.filter(p => p.is_visible !== false && p.slug !== "hero-slider");
+      const studentHubHTML = (isLoggedIn && currentUserRole === "student") ? `
+        <div class="drawer-divider"></div>
+        <div style="padding:4px 12px;font-size:11.5px;font-weight:800;color:var(--text-muted);">${esc(t.studentHubTitle)}</div>
+        <a class="drawer-item" href="./student-portal.html">${esc(t.stuPortalLink)}</a>
+        <a class="drawer-item" href="./student-portal.html?tab=invoices">${esc(t.stuInvoicesLink)}</a>
+        <a class="drawer-item" href="./student-portal.html?tab=certificates">${esc(t.stuCertsLink)}</a>
+      ` : "";
+
       document.getElementById("pubDrawerNav").innerHTML = `
         <button class="drawer-item ${activeView === 'home' ? 'active' : ''}" onclick="showView('home')">${esc(t.homeDrawer)}</button>
+        ${studentHubHTML}
         <div class="drawer-divider"></div>
         ${visiblePages.map(p => `
           <button class="drawer-item ${activeView === p.slug ? 'active' : ''}" onclick="showView('${esc(p.slug)}')">
@@ -823,7 +927,7 @@
           ${mediaItems.map(m => {
             const src = getStorageUrl(CMS_BUCKET, m.path || m.url);
             if (!src) return "";
-            return `<figure><img src="${esc(src)}" alt="${esc(m.caption || title)}" />${m.caption ? `<div class="course-desc" style="margin-top:6px;font-size:12px;">${esc(m.caption)}</div>` : ""}</figure>`;
+            return `<figure><img src="${esc(src)}" alt="${esc(m.caption || title)}" loading="lazy" />${m.caption ? `<div class="course-desc" style="margin-top:6px;font-size:12px;">${esc(m.caption)}</div>` : ""}</figure>`;
           }).join("")}
         </div>
       ` : "";
@@ -873,9 +977,51 @@
       document.getElementById("detailModalBody").innerHTML = renderBlockFull(b);
       document.getElementById("cmsDetailModal").classList.add("open");
     }
+    function closeDetailModal() { document.getElementById("cmsDetailModal").classList.remove("open"); }
 
-    function closeDetailModal() {
-      document.getElementById("cmsDetailModal").classList.remove("open");
+    function renderFaqList(list, limit = 6) {
+      const t = I18N[lang];
+      const items = limit ? list.slice(0, limit) : list;
+      if (!items.length) return `<div class="empty-state">${esc(t.noFaq)}</div>`;
+      return items.map((f, idx) => `
+        <div class="faq-item ${idx === 0 ? "open" : ""}">
+          <button type="button" class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+            <span>${esc(lang === "en" ? (f.question_en || f.question_ar) : f.question_ar)}</span>
+            <span class="faq-arrow">▼</span>
+          </button>
+          <div class="faq-a">${esc(lang === "en" ? (f.answer_en || f.answer_ar) : f.answer_ar)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderArticleCards(list) {
+      const t = I18N[lang];
+      if (!list.length) return `<div class="empty-state" style="grid-column:1/-1;">${esc(t.noArticles)}</div>`;
+      return list.map(b => {
+        const title = lang === "en" ? (b.title_en || b.title) : b.title;
+        const body = lang === "en" ? (b.body_en || b.body) : b.body;
+        const firstImg = Array.isArray(b.media_items) && b.media_items.length
+          ? getStorageUrl(CMS_BUCKET, b.media_items[0].path || b.media_items[0].url) : null;
+        return `
+          <article class="article-card">
+            <div class="article-cover">
+              ${firstImg ? `<img src="${esc(firstImg)}" alt="${esc(title)}" loading="lazy" />` : `<img src="./brisk-logo.png" class="fallback-mark" alt="BRISK" />`}
+            </div>
+            <div class="article-body">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${b.category ? `<span class="badge badge-purple">${esc(b.category)}</span>` : ""}
+                <span class="badge badge-gray">${fmtDate(b.event_date || b.created_at)}</span>
+              </div>
+              <h3 class="article-title">${esc(title)}</h3>
+              <p class="course-desc">${esc((body || "").slice(0, 140))}${(body || "").length > 140 ? "..." : ""}</p>
+            </div>
+            <div class="article-footer">
+              <small style="color:var(--text-muted);">BRISK</small>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openDetailModal('${b.id}')">${esc(t.readArticle)}</button>
+            </div>
+          </article>
+        `;
+      }).join("");
     }
 
     function renderTeamCards(list) {
@@ -885,7 +1031,7 @@
         const links = Array.isArray(m.social_links) ? m.social_links.filter(l => l && l.url) : [];
         return `
           <div class="b2-team-card">
-            <div class="b2-avatar">${av ? `<img src="${esc(av)}" alt="${esc(m.full_name)}" />` : esc(initial)}</div>
+            <div class="b2-avatar">${av ? `<img src="${esc(av)}" alt="${esc(m.full_name)}" loading="lazy" />` : esc(initial)}</div>
             <h3 style="color:var(--purple);font-size:17px;font-weight:800;margin-bottom:4px;">${esc(m.full_name)}</h3>
             <div style="font-weight:700;font-size:13.5px;margin-bottom:6px;">${esc(m.job_title)}</div>
             <span class="badge badge-gold">${esc(m.department)}</span>
@@ -900,27 +1046,24 @@
       const t = I18N[lang];
       const bySlug = slug => publishedBlocks.filter(b => b.page_slug === slug);
 
-      // Update live stats
+      const articles = bySlug("articles").sort((a, b) => new Date(b.event_date || b.created_at) - new Date(a.event_date || a.created_at));
       const achCount = bySlug("achievements").length + bySlug("initiatives").length;
       const partCount = bySlug("partnerships").length;
+
       document.getElementById("statCourses").textContent = publishedCourses.length;
       document.getElementById("statAchievements").textContent = achCount;
       document.getElementById("statPartners").textContent = partCount;
-      document.getElementById("statSections").textContent = pages.filter(p => p.is_visible !== false).length;
+      document.getElementById("statArticles").textContent = articles.length;
 
       // About + Vision + Mission
       const aboutBlocks = [...bySlug("about"), ...bySlug("vision"), ...bySlug("mission")];
       document.getElementById("homeAboutContent").innerHTML = aboutBlocks.length
-        ? `<div class="grid-3">${aboutBlocks.map(b => {
-            const title = lang === "en" ? (b.title_en || b.title) : b.title;
-            const body = lang === "en" ? (b.body_en || b.body) : b.body;
-            return `
-              <div class="partner-card" style="margin:0;">
-                <h3 style="color:var(--purple);margin-bottom:8px;">${esc(title)}</h3>
-                <p class="course-desc" style="line-height:1.8;">${esc(body || "")}</p>
-              </div>
-            `;
-          }).join("")}</div>`
+        ? `<div class="grid-3">${aboutBlocks.map(b => `
+            <div class="partner-card" style="margin:0;">
+              <h3 style="color:var(--purple);margin-bottom:8px;">${esc(lang === "en" ? (b.title_en || b.title) : b.title)}</h3>
+              <p class="course-desc" style="line-height:1.8;">${esc(lang === "en" ? (b.body_en || b.body) : b.body || "")}</p>
+            </div>
+          `).join("")}</div>`
         : `<div class="empty-state">${esc(t.noCms)}</div>`;
 
       // Domains & Services
@@ -929,19 +1072,21 @@
         ? domServ.map(renderBlockFull).join("")
         : `<div class="empty-state">${esc(t.noCms)}</div>`;
 
-      // Highlights (Achievements, Initiatives, Partnerships) with Modal Cards
+      // Latest Articles
+      document.getElementById("homeArticlesGrid").innerHTML = renderArticleCards(articles.slice(0, 6));
+
+      // Highlights
       const highlights = [...bySlug("achievements"), ...bySlug("initiatives"), ...bySlug("partnerships")];
       document.getElementById("homeHighlightsGrid").innerHTML = highlights.length
         ? highlights.map(b => {
             const title = lang === "en" ? (b.title_en || b.title) : b.title;
             const body = lang === "en" ? (b.body_en || b.body) : b.body;
             const firstImg = Array.isArray(b.media_items) && b.media_items.length
-              ? getStorageUrl(CMS_BUCKET, b.media_items[0].path || b.media_items[0].url)
-              : null;
+              ? getStorageUrl(CMS_BUCKET, b.media_items[0].path || b.media_items[0].url) : null;
             const badgeText = b.category || b.partner_type || pageTitle(pages.find(p => p.slug === b.page_slug) || { title_ar: b.page_slug });
             return `
               <div class="b2-cms-card">
-                ${firstImg ? `<div class="b2-cms-cover"><img src="${esc(firstImg)}" alt="${esc(title)}" /></div>` : ""}
+                ${firstImg ? `<div class="b2-cms-cover"><img src="${esc(firstImg)}" alt="${esc(title)}" loading="lazy" /></div>` : ""}
                 <div class="b2-cms-body">
                   <div><span class="badge badge-purple">${esc(badgeText)}</span></div>
                   <h3 style="font-size:16.5px;font-weight:800;color:var(--text);">${esc(title)}</h3>
@@ -956,7 +1101,7 @@
           }).join("")
         : `<div class="empty-state" style="grid-column:1/-1;">${esc(t.noCms)}</div>`;
 
-      // Team section on Home (hidden while empty, appears automatically once admin adds team_members!)
+      // Team
       const teamSec = document.getElementById("homeTeamSection");
       if (teamMembers.length) {
         teamSec.style.display = "block";
@@ -965,11 +1110,15 @@
         teamSec.style.display = "none";
       }
 
-      // Contact section
+      // FAQs
+      document.getElementById("homeFaqList").innerHTML = renderFaqList(publishedFaqs, 6);
+
+      // Contact + Social Media Icons
       const contactBlocks = bySlug("contact");
       document.getElementById("homeContactContent").innerHTML = contactBlocks.length
         ? contactBlocks.map(renderBlockFull).join("")
         : `<div class="empty-state">${esc(t.noCms)}</div>`;
+      document.getElementById("homeSocialIconsBox").innerHTML = renderSocialBar();
     }
 
     function renderCourses(targetId = "publicCoursesGrid") {
@@ -985,7 +1134,7 @@
         return `
           <div class="course-card">
             <div class="course-cover">
-              <img src="${esc(c.image_url || "./brisk-logo.png")}" class="${isLogo ? "logo-fallback" : ""}" alt="${esc(c.title)}" />
+              <img src="${esc(c.image_url || "./brisk-logo.png")}" class="${isLogo ? "logo-fallback" : ""}" alt="${esc(c.title)}" loading="lazy" />
               <span class="course-price-badge ${c.is_paid ? "" : "free"}">${c.is_paid ? `${c.price} ${c.currency || "USD"}` : t.free}</span>
             </div>
             <div class="course-body">
@@ -995,9 +1144,7 @@
                 <span>⏱️ ${c.hours || 0} ${esc(t.hours)}</span>
                 ${c.max_seats ? `<span>🪑 ${c.max_seats} ${esc(t.seats)}</span>` : ""}
               </div>
-              <div class="course-meta">
-                <span>📅 ${fmtDate(c.start_date)} — ${fmtDate(c.end_date)}</span>
-              </div>
+              <div class="course-meta"><span>📅 ${fmtDate(c.start_date)} — ${fmtDate(c.end_date)}</span></div>
             </div>
             <div class="course-footer">
               <a href="${isLoggedIn ? "./dashboard.html" : "./login.html"}" class="btn btn-primary btn-sm" style="width:100%;">${esc(t.enrollBtn)}</a>
@@ -1013,16 +1160,30 @@
       const pMeta = pages.find(p => p.slug === slug) || { slug, title_ar: slug, title_en: slug, icon: "📄" };
       const title = `${pMeta.icon || "📄"} ${pageTitle(pMeta)}`;
 
+      if (slug === "articles") {
+        const articles = publishedBlocks.filter(b => b.page_slug === "articles").sort((a, b) => new Date(b.event_date || b.created_at) - new Date(a.event_date || a.created_at));
+        box.innerHTML = `<div class="card"><div class="b2-section-title-wrap"><h2 class="b2-section-title">${esc(title)}</h2></div><div class="articles-grid">${renderArticleCards(articles)}</div></div>`;
+        return;
+      }
+
+      if (slug === "faq") {
+        box.innerHTML = `
+          <div class="card">
+            <div class="b2-section-title-wrap">
+              <h2 class="b2-section-title">${esc(title)}</h2>
+              <button class="btn btn-primary btn-sm" onclick="toggleAiChat(true)">${esc(t.askAi)}</button>
+            </div>
+            <div class="faq-list">${renderFaqList(publishedFaqs, 0)}</div>
+          </div>`;
+        return;
+      }
+
       if (slug === "team") {
         box.innerHTML = `
           <div class="card">
             <div class="b2-section-title-wrap"><h2 class="b2-section-title">${esc(title)}</h2></div>
-            ${teamMembers.length
-              ? `<div class="grid-3">${renderTeamCards(teamMembers)}</div>`
-              : `<div class="empty-state">${esc(t.noTeam)}</div>`
-            }
-          </div>
-        `;
+            ${teamMembers.length ? `<div class="grid-3">${renderTeamCards(teamMembers)}</div>` : `<div class="empty-state">${esc(t.noTeam)}</div>`}
+          </div>`;
         return;
       }
 
@@ -1036,8 +1197,7 @@
             </div>
             ${extraBlocks.map(renderBlockFull).join("")}
             <div id="focusedCoursesGrid" class="grid-3" style="margin-top:14px;"></div>
-          </div>
-        `;
+          </div>`;
         renderCourses("focusedCoursesGrid");
         return;
       }
@@ -1047,28 +1207,156 @@
         <div class="card">
           <div class="b2-section-title-wrap"><h2 class="b2-section-title">${esc(title)}</h2></div>
           ${blocks.length ? blocks.map(renderBlockFull).join("") : `<div class="empty-state">${esc(t.noCms)}</div>`}
-        </div>
-      `;
+          ${slug === "contact" ? `<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);"><strong style="color:var(--purple);display:block;margin-bottom:6px;">${esc(t.socialHeading)}</strong>${renderSocialBar()}</div>` : ""}
+        </div>`;
     }
+
+    // =========================================================================
+    // BRISK SMART AI ASSISTANT (Verified Official KB + Optional Edge Function)
+    // =========================================================================
+    function toggleAiChat(forceState = null) {
+      const panel = document.getElementById("briskAiPanel");
+      const next = forceState === null ? !panel.classList.contains("open") : !!forceState;
+      panel.classList.toggle("open", next);
+      if (next && !aiInitialized) {
+        aiInitialized = true;
+        appendAiMsg(I18N[lang].aiWelcome, "bot");
+        initAiQuickChips();
+      }
+      if (next) setTimeout(() => document.getElementById("aiChatInput")?.focus(), 100);
+    }
+
+    function initAiQuickChips() {
+      const box = document.getElementById("aiQuickChips");
+      if (!box) return;
+      box.innerHTML = I18N[lang].aiChips.map(q => `<button type="button" class="ai-chip" onclick="sendAiQuestion('${esc(q)}')">${esc(q)}</button>`).join("");
+    }
+
+    function appendAiMsg(htmlText, sender = "bot") {
+      const box = document.getElementById("aiMessagesBox");
+      if (!box) return;
+      const div = document.createElement("div");
+      div.className = `ai-msg ${sender}`;
+      div.innerHTML = htmlText;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function answerFromOfficialBriskKB(rawQ) {
+      const q = rawQ.toLowerCase();
+      const waLink = siteSettings.whatsapp_url || DEFAULT_SITE_SETTINGS.whatsapp_url;
+      const mail = siteSettings.email || DEFAULT_SITE_SETTINGS.email;
+      const humanBtn = `<div style="margin-top:8px;"><a href="${esc(waLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm" style="font-size:11.5px;padding:4px 10px;">💬 تواصل بشري عبر واتساب</a></div>`;
+
+      // 1) Search official published FAQs from Supabase first
+      let bestFaq = null;
+      let bestScore = 0;
+      const words = q.replace(/[؟?!.,]/g, " ").split(/\s+/).filter(w => w.length >= 2);
+      publishedFaqs.forEach(f => {
+        const hay = `${f.question_ar || ""} ${f.answer_ar || ""} ${f.question_en || ""} ${f.answer_en || ""}`.toLowerCase();
+        let sc = 0;
+        words.forEach(w => { if (hay.includes(w)) sc++; });
+        if (sc > bestScore) { bestScore = sc; bestFaq = f; }
+      });
+      if (bestFaq && bestScore >= 2) {
+        const ans = lang === "en" ? (bestFaq.answer_en || bestFaq.answer_ar) : bestFaq.answer_ar;
+        return `<strong>${esc(lang === "en" ? (bestFaq.question_en || bestFaq.question_ar) : bestFaq.question_ar)}</strong><br />${esc(ans)}${humanBtn}`;
+      }
+
+      // 2) Official Registration & Account Creation
+      if (/تسجيل|حساب|سجل|اشترك|register|sign\s?up|صورة/.test(q)) {
+        return `لإنشاء حساب جديد في <strong>BRISK</strong>:<br />1. اضغط على <a href="./signup.html"><strong>حساب جديد</strong></a>.<br />2. اختر صفتك (طالب أو مدرب) وارفع صورة شخصية واضحة من معرض الصور (الاستديو).<br />3. أدخل بياناتك وأكد البريد الإلكتروني إن طُلب، ثم تنتظر اعتماد الإدارة ليصدر رقم عضويتك الرسمي تلقائياً.${humanBtn}`;
+      }
+
+      // 3) Courses & Academy
+      if (/دورة|دورات|كورس|كورسات|أكاديمية|course|academy|تدريب/.test(q)) {
+        if (publishedCourses.length) {
+          const list = publishedCourses.slice(0, 5).map(c => `• <strong>${esc(c.title)}</strong> (${c.is_paid ? `${c.price} ${c.currency || "USD"}` : "مجانية"})`).join("<br />");
+          return `الدورات المتاحة حالياً في أكاديمية <strong>BRISK</strong> (${publishedCourses.length}):<br />${list}<br />للتسجيل في أي دورة، سجّل الدخول إلى <a href="./login.html"><strong>بوابة الطالب</strong></a>.${humanBtn}`;
+        }
+        return `لا توجد دورات منشورة حالياً، تابعنا عبر قنواتنا الرسمية لمعرفة مواعيد الدورات القادمة.${humanBtn}`;
+      }
+
+      // 4) Smart ID & QR Verification
+      if (/بطاقة|عضوية|تحقق|qr|كود|verify|smart id/.test(q)) {
+        return `للتحقق الفوري من أي بطاقة عضوية ذكية أو شهادة معتمدة من <strong>BRISK</strong>:<br />امسح رمز <strong>QR</strong> الموجود خلف البطاقة أو افتح <a href="./verify.html"><strong>بوابة التحقق الرسمي</strong></a> وأدخل رقم العضوية (مثل <code>BRISK-2026-0001</code>) أو رمز الشهادة.${humanBtn}`;
+      }
+
+      // 5) Student Invoices & Certificates
+      if (/فاتورة|فواتير|شهادة|شهادات|دفع|إيصال|invoice|cert/.test(q)) {
+        return `بعد تسجيل الدخول بحسابك كطالب، افتح قائمة الثلاث شرطات (<strong>☰</strong>) وستجد:<br />• <strong>بوابة الطالب:</strong> لمتابعة دوراتك وتقدمك.<br />• <strong>فواتيري:</strong> لعرض وطباعة جميع فواتير تسجيلك المحفوظة بشكل دائم.<br />• <strong>شهاداتي:</strong> لمعاينة وتحميل شهاداتك المعتمدة برمز QR.${humanBtn}`;
+      }
+
+      // 6) Contact & Social Media
+      if (/تواصل|واتساب|اتصال|بريد|انستا|فيسبوك|contact|whatsapp|email/.test(q)) {
+        return `يمكنك التواصل مع فريق <strong>BRISK</strong> مباشرة عبر:<br />• البريد الرسمي: <strong dir="ltr">${esc(mail)}</strong><br />• الهاتف / واتساب: <strong dir="ltr">${esc(siteSettings.phone || DEFAULT_SITE_SETTINGS.phone)}</strong>${humanBtn}`;
+      }
+
+      // Default official safe response (Never hallucinates)
+      return `عذراً، هذا السؤال خارج قاعدة المعلومات الرسمية المحفوظة لدي حالياً، وألتزم بتقديم معلومات <strong>BRISK</strong> المعتمدة فقط.<br />يمكنك تصفح قسم <strong>الأسئلة الشائعة</strong> أو التواصل مباشرة مع فريق الدعم البشري:${humanBtn}`;
+    }
+
+    async function sendAiQuestion(qText) {
+      const q = (qText || "").trim();
+      if (!q) return;
+      appendAiMsg(esc(q), "user");
+
+      // Option B hook: if admin configured a secure server-side Edge Function URL
+      if (siteSettings.ai_edge_function_url && /^https?:\/\//i.test(siteSettings.ai_edge_function_url)) {
+        try {
+          const resp = await fetch(siteSettings.ai_edge_function_url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question: q, lang })
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data?.answer) {
+              appendAiMsg(esc(data.answer).replace(/\n/g, "<br />"), "bot");
+              return;
+            }
+          }
+        } catch (_) { /* fallback cleanly to official KB */ }
+      }
+
+      // Option A: Instant 100% verified BRISK Knowledge Base
+      const reply = answerFromOfficialBriskKB(q);
+      setTimeout(() => appendAiMsg(reply, "bot"), 180);
+    }
+
+    document.getElementById("aiChatForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("aiChatInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = "";
+      await sendAiQuestion(val);
+    });
 
     (async () => {
       applyPubTheme(localStorage.getItem("brisk_theme") || "light");
       try {
         const { data: { session } } = await window.sb.auth.getSession();
         isLoggedIn = !!session;
+        if (session?.user?.id) {
+          const { data: prof } = await window.sb.from("profiles").select("role").eq("id", session.user.id).maybeSingle();
+          currentUserRole = prof?.role || null;
+        }
       } catch (_) {}
 
       try {
-        const [pRes, bRes, cRes, tRes] = await Promise.all([
+        const [pRes, bRes, cRes, tRes, fRes, sRes] = await Promise.all([
           window.sb.from("cms_pages").select("*").order("sort_order", { ascending: true }),
           window.sb.from("cms_blocks")
             .select("*")
             .eq("publish_status", "published")
             .contains("display_targets", ["website"])
             .order("sort_order", { ascending: true })
-            .order("created_at", { ascending: true }),
+            .order("created_at", { ascending: false }),
           window.sb.from("courses").select("*").eq("status", "published").order("created_at", { ascending: false }),
-          window.sb.from("team_members").select("*").eq("is_active", true).order("hierarchy_level", { ascending: true }).order("sort_order", { ascending: true })
+          window.sb.from("team_members").select("*").eq("is_active", true).order("hierarchy_level", { ascending: true }).order("sort_order", { ascending: true }),
+          window.sb.from("faqs").select("*").eq("is_published", true).order("sort_order", { ascending: true }),
+          window.sb.from("site_settings").select("*").eq("id", "default").maybeSingle()
         ]);
 
         if (!pRes.error && Array.isArray(pRes.data) && pRes.data.length) {
@@ -1078,6 +1366,8 @@
         publishedBlocks = bRes.data || [];
         publishedCourses = cRes.data || [];
         teamMembers = tRes.data || [];
+        publishedFaqs = fRes?.data || [];
+        if (sRes?.data) siteSettings = { ...DEFAULT_SITE_SETTINGS, ...sRes.data };
       } catch (_) {}
 
       applyLang();

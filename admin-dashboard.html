@@ -607,6 +607,40 @@
         <div class="card-header"><span class="card-title">مراجعة طلبات التسجيل المجانية وإيصالات الدفع</span></div>
         <div id="adminEnrollmentsTable"></div>
       </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🧾 إدارة فواتير الطلاب (تُصدر تلقائياً عند القبول أو يدوياً)</span>
+          <span class="badge badge-purple">محمية لكل طالب بـ RLS</span>
+        </div>
+        <form id="adminInvoiceForm" style="margin-bottom:16px;padding:14px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);">
+          <div class="form-row">
+            <div class="form-group"><label>الطالب *</label><select id="invStudent" class="form-control" required></select></div>
+            <div class="form-group"><label>الدورة التدريبية *</label><select id="invCourse" class="form-control" required></select></div>
+            <div class="form-group">
+              <label>العملة</label>
+              <select id="invCurrency" class="form-control">
+                <option value="USD">دولار (USD — $)</option>
+                <option value="ILS">شيكل (ILS — ₪)</option>
+                <option value="JOD">دينار (JOD — د.أ)</option>
+              </select>
+            </div>
+            <div class="form-group"><label>المبلغ</label><input id="invAmount" type="number" step="0.01" min="0" class="form-control" dir="ltr" value="0" required /></div>
+            <div class="form-group">
+              <label>حالة السداد</label>
+              <select id="invStatus" class="form-control">
+                <option value="paid">مدفوعة ومعتمدة</option>
+                <option value="free">مجانية</option>
+                <option value="pending">قيد المراجعة</option>
+                <option value="refunded">مستردة</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group"><label>ملاحظات الفاتورة (اختياري)</label><input id="invNotes" class="form-control" placeholder="رقم إيصال التحويل أو ملاحظة..." /></div>
+          <button type="submit" class="btn btn-primary btn-sm">➕ إصدار وحفظ فاتورة للطالب</button>
+        </form>
+        <div id="adminInvoicesTable"></div>
+      </div>
     </section>
 
     <!-- ================================================================ -->
@@ -1088,6 +1122,50 @@
         <div class="card-header"><span id="cmsListTitle" class="card-title">عناصر الصفحة المختارة</span></div>
         <div id="cmsBlocksList"></div>
       </div>
+
+      <!-- FAQ MANAGER -->
+      <div class="card" id="faqAdminCard">
+        <div class="card-header">
+          <span class="card-title">❓ إدارة الأسئلة الشائعة (تظهر في الموقع ويعتمد عليها المساعد الذكي)</span>
+          <button type="button" id="cancelFaqEditBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="cancelFaqEdit()">إلغاء التعديل</button>
+        </div>
+        <form id="adminFaqForm" style="margin-bottom:16px;">
+          <input type="hidden" id="faqEditId" value="" />
+          <div class="form-row">
+            <div class="form-group"><label>السؤال (بالعربية) *</label><input id="faqQAr" class="form-control" required placeholder="مثال: كيف أسجل في دورات BRISK؟" /></div>
+            <div class="form-group"><label>التصنيف</label><input id="faqCat" class="form-control" value="عام" placeholder="التسجيل / الدورات / العضوية / الشهادات" /></div>
+            <div class="form-group"><label>الترتيب</label><input id="faqOrder" type="number" class="form-control" value="0" /></div>
+          </div>
+          <div class="form-group"><label>الإجابة الرسمية (بالعربية) *</label><textarea id="faqAAr" class="form-control" rows="2" required></textarea></div>
+          <div class="form-row">
+            <div class="form-group"><label>Question (English - Optional)</label><input id="faqQEn" class="form-control" dir="ltr" /></div>
+            <div class="form-group"><label>Answer (English - Optional)</label><input id="faqAEn" class="form-control" dir="ltr" /></div>
+          </div>
+          <button type="submit" id="saveFaqBtn" class="btn btn-primary btn-sm">💾 حفظ السؤال الشائع</button>
+        </form>
+        <div id="adminFaqsList"></div>
+      </div>
+
+      <!-- SOCIAL MEDIA LINKS & AI ASSISTANT SETTINGS -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📱 روابط التواصل الاجتماعي وإعدادات المساعد الذكي</span>
+          <span class="badge badge-gold">تظهر تلقائياً في «تواصل معنا»</span>
+        </div>
+        <form id="siteSettingsForm">
+          <div class="form-row">
+            <div class="form-group"><label>رابط إنستغرام (Instagram)</label><input id="ssIg" type="url" class="form-control" dir="ltr" placeholder="https://instagram.com/brisk_2026" /></div>
+            <div class="form-group"><label>رابط فيسبوك (Facebook)</label><input id="ssFb" type="url" class="form-control" dir="ltr" placeholder="https://facebook.com/BRISK.Official" /></div>
+            <div class="form-group"><label>رابط واتساب (WhatsApp)</label><input id="ssWa" type="url" class="form-control" dir="ltr" placeholder="https://wa.me/970593696413" /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>البريد الإلكتروني الرسمي</label><input id="ssEmail" type="email" class="form-control" dir="ltr" placeholder="briskofficial7@gmail.com" /></div>
+            <div class="form-group"><label>رقم الهاتف الرسمي</label><input id="ssPhone" class="form-control" dir="ltr" placeholder="+970 59 369-6413" /></div>
+            <div class="form-group"><label>رابط دالة المساعد الذكي السحابية (اختياري — Edge Function)</label><input id="ssAiUrl" type="url" class="form-control" dir="ltr" placeholder="اتركه فارغاً للعمل بقاعدة بيانات BRISK المباشرة" /></div>
+          </div>
+          <button type="submit" id="saveSiteSettingsBtn" class="btn btn-primary btn-sm">💾 حفظ روابط التواصل وإعدادات المساعد الذكي</button>
+        </form>
+      </div>
     </section>
 
     <!-- ================================================================ -->
@@ -1206,6 +1284,9 @@
     let membershipCounters = [];
     let membershipHistory = [];
     let documentsArchive = [];
+    let studentInvoices = [];
+    let adminFaqs = [];
+    let siteSettings = { id: "default", instagram_url: "https://instagram.com/brisk_2026", facebook_url: "https://facebook.com/BRISK.Official", whatsapp_url: "https://wa.me/970593696413", email: "briskofficial7@gmail.com", phone: "+970 59 369-6413", ai_edge_function_url: "" };
 
     let cmsPages = [];
     let cmsBlocks = [];
@@ -1334,7 +1415,7 @@
     }
 
     async function loadAdminAll() {
-      const [uRes, tmRes, pRes, cRes, eRes, tRes, tsRes, mRes, rRes, ctRes, msgRes, audRes, fxRes, bdRes, ceRes, fSetRes, mcRes, mhRes, docRes] = await Promise.all([
+      const [uRes, tmRes, pRes, cRes, eRes, tRes, tsRes, mRes, rRes, ctRes, msgRes, audRes, fxRes, bdRes, ceRes, fSetRes, mcRes, mhRes, docRes, invRes, faqRes, ssRes] = await Promise.all([
         window.sb.from("profiles").select("*").order("created_at", { ascending: false }),
         window.sb.from("team_members").select("*").order("hierarchy_level", { ascending: true }).order("sort_order", { ascending: true }),
         window.sb.from("projects").select("*").order("created_at", { ascending: false }),
@@ -1353,7 +1434,10 @@
         window.sb.from("finance_settings").select("*").eq("id", "default").maybeSingle(),
         window.sb.from("membership_counters").select("*").order("category_key", { ascending: true }),
         window.sb.from("membership_history").select("*").order("changed_at", { ascending: false }).limit(80),
-        window.sb.from("documents_archive").select("*").order("created_at", { ascending: false })
+        window.sb.from("documents_archive").select("*").order("created_at", { ascending: false }),
+        window.sb.from("student_invoices").select("*").order("issued_at", { ascending: false }),
+        window.sb.from("faqs").select("*").order("sort_order", { ascending: true }),
+        window.sb.from("site_settings").select("*").eq("id", "default").maybeSingle()
       ]);
 
       profiles = uRes.data || [];
@@ -1375,6 +1459,10 @@
       membershipCounters = mcRes.data || [];
       membershipHistory = mhRes.data || [];
       documentsArchive = docRes.data || [];
+      studentInvoices = invRes?.data || [];
+      adminFaqs = faqRes?.data || [];
+      if (ssRes?.data) siteSettings = { ...siteSettings, ...ssRes.data };
+      syncSiteSettingsInputs();
       syncFinanceSettingsInputs();
 
       const pMap = Object.fromEntries(profiles.map(p => [p.id, p]));
@@ -1416,6 +1504,8 @@
       renderProjectsAndTasks(pMap, projMap);
       renderCoursesAndEvals(pMap, cMap, trainers);
       renderEnrollmentsUI(pMap, cMap);
+      renderStudentInvoicesAdmin(pMap, cMap);
+      renderAdminFaqsList();
       renderFinanceUI();
       renderMeetingsUI();
       renderReportsUI(pMap, cMap);
@@ -3298,6 +3388,206 @@
     }
 
     // =====================================================================
+    // 7B. STUDENT INVOICES, FAQs & SITE SOCIAL/AI SETTINGS
+    // =====================================================================
+    function renderStudentInvoicesAdmin(pMap, cMap) {
+      const stuSel = document.getElementById("invStudent");
+      const cSel = document.getElementById("invCourse");
+      const students = profiles.filter(p => p.role === "student");
+      if (stuSel) {
+        stuSel.innerHTML = students.length
+          ? students.map(s => `<option value="${s.id}">${BRISK.escapeHtml(s.full_name || s.email)} (${BRISK.escapeHtml(s.membership_code || "")})</option>`).join("")
+          : `<option value="">لا يوجد طلاب</option>`;
+      }
+      if (cSel) {
+        cSel.innerHTML = courses.length
+          ? courses.map(c => `<option value="${c.id}">${BRISK.escapeHtml(c.title)} (${c.is_paid ? c.price + " " + (c.currency || "USD") : "مجانية"})</option>`).join("")
+          : `<option value="">لا توجد دورات</option>`;
+      }
+
+      const box = document.getElementById("adminInvoicesTable");
+      if (!box) return;
+      const stLabels = { paid: "مدفوعة", free: "مجانية", pending: "قيد المراجعة", refunded: "مستردة" };
+      box.innerHTML = studentInvoices.length ? `
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>رقم الفاتورة</th><th>الطالب</th><th>الدورة</th><th>المبلغ</th><th>الحالة</th><th>تاريخ الإصدار</th><th>إجراء</th></tr></thead>
+          <tbody>
+            ${studentInvoices.map(inv => {
+              const s = pMap[inv.student_id] || {};
+              const c = cMap[inv.course_id] || {};
+              return `
+                <tr>
+                  <td><strong dir="ltr">${BRISK.escapeHtml(inv.invoice_number)}</strong></td>
+                  <td>${BRISK.escapeHtml(s.full_name || s.email || "—")}</td>
+                  <td>${BRISK.escapeHtml(inv.course_title || c.title || "—")}</td>
+                  <td dir="ltr"><strong>${formatCurrency(inv.amount, inv.currency || "USD")}</strong> (${inv.currency || "USD"})</td>
+                  <td>
+                    <select class="form-control" style="min-width:110px;" onchange="updateInvoiceStatus('${inv.id}', this.value)">
+                      ${Object.entries(stLabels).map(([k, lbl]) => `<option value="${k}" ${inv.payment_status === k ? "selected" : ""}>${lbl}</option>`).join("")}
+                    </select>
+                  </td>
+                  <td>${BRISK.formatDate(inv.issued_at || inv.created_at)}</td>
+                  <td><button class="btn btn-danger btn-sm" onclick="deleteStudentInvoice('${inv.id}')">حذف</button></td>
+                </tr>`;
+            }).join("")}
+          </tbody>
+        </table></div>
+      ` : `<div class="empty-state">لا توجد فواتير طلاب صادرة بعد.</div>`;
+    }
+
+    document.getElementById("adminInvoiceForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const student_id = document.getElementById("invStudent").value;
+      const course_id = document.getElementById("invCourse").value;
+      if (!student_id || !course_id) return BRISK.toast("اختر الطالب والدورة أولاً.", "error");
+      const courseObj = courses.find(c => c.id === course_id);
+      const { error } = await window.sb.from("student_invoices").insert({
+        student_id,
+        course_id,
+        course_title: courseObj?.title || "",
+        amount: Number(document.getElementById("invAmount").value || 0),
+        currency: document.getElementById("invCurrency").value || "USD",
+        payment_status: document.getElementById("invStatus").value || "paid",
+        notes: document.getElementById("invNotes").value.trim() || null,
+        issued_by: ctx.user.id
+      });
+      if (error) return BRISK.toast("تعذر إصدار الفاتورة: " + error.message, "error");
+      await BRISK.logAudit("student_invoice_created", "student_invoices", student_id, { course_id });
+      e.target.reset();
+      BRISK.toast("تم إصدار الفاتورة وحفظها في حساب الطالب بنجاح!", "success");
+      await loadAdminAll();
+    });
+
+    async function updateInvoiceStatus(id, payment_status) {
+      const { error } = await window.sb.from("student_invoices").update({ payment_status }).eq("id", id);
+      if (error) return BRISK.toast(error.message, "error");
+      BRISK.toast("تم تحديث حالة الفاتورة!", "success");
+      await loadAdminAll();
+    }
+
+    async function deleteStudentInvoice(id) {
+      if (!confirm("حذف هذه الفاتورة نهائياً؟")) return;
+      const { error } = await window.sb.from("student_invoices").delete().eq("id", id);
+      if (error) return BRISK.toast(error.message, "error");
+      BRISK.toast("تم حذف الفاتورة.", "success");
+      await loadAdminAll();
+    }
+
+    function renderAdminFaqsList() {
+      const box = document.getElementById("adminFaqsList");
+      if (!box) return;
+      box.innerHTML = adminFaqs.length ? adminFaqs.map(f => `
+        <div class="list-item" style="display:block;">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+            <div>
+              <strong>${BRISK.escapeHtml(f.question_ar)}</strong>
+              <span class="badge badge-purple">${BRISK.escapeHtml(f.category || "عام")}</span>
+              <span class="badge ${f.is_published ? "badge-green" : "badge-gray"}">${f.is_published ? "منشور" : "مخفي"}</span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-outline btn-sm" onclick="editFaq('${f.id}')">تعديل</button>
+              <button class="btn btn-gold btn-sm" onclick="toggleFaqPublish('${f.id}', ${!f.is_published})">${f.is_published ? "إخفاء" : "نشر"}</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteFaq('${f.id}')">حذف</button>
+            </div>
+          </div>
+          <p class="course-desc" style="margin-top:6px;">${BRISK.escapeHtml(f.answer_ar)}</p>
+        </div>
+      `).join("") : `<div class="empty-state">لا توجد أسئلة شائعة مضافة بعد.</div>`;
+    }
+
+    function editFaq(id) {
+      const f = adminFaqs.find(x => x.id === id);
+      if (!f) return;
+      document.getElementById("faqEditId").value = f.id;
+      document.getElementById("faqQAr").value = f.question_ar || "";
+      document.getElementById("faqAAr").value = f.answer_ar || "";
+      document.getElementById("faqQEn").value = f.question_en || "";
+      document.getElementById("faqAEn").value = f.answer_en || "";
+      document.getElementById("faqCat").value = f.category || "عام";
+      document.getElementById("faqOrder").value = f.sort_order ?? 0;
+      document.getElementById("saveFaqBtn").textContent = "💾 حفظ تعديل السؤال";
+      document.getElementById("cancelFaqEditBtn").style.display = "inline-flex";
+      document.getElementById("faqAdminCard").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function cancelFaqEdit() {
+      document.getElementById("adminFaqForm").reset();
+      document.getElementById("faqEditId").value = "";
+      document.getElementById("saveFaqBtn").textContent = "💾 حفظ السؤال الشائع";
+      document.getElementById("cancelFaqEditBtn").style.display = "none";
+    }
+
+    document.getElementById("adminFaqForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("faqEditId").value;
+      const payload = {
+        question_ar: document.getElementById("faqQAr").value.trim(),
+        answer_ar: document.getElementById("faqAAr").value.trim(),
+        question_en: document.getElementById("faqQEn").value.trim() || null,
+        answer_en: document.getElementById("faqAEn").value.trim() || null,
+        category: document.getElementById("faqCat").value.trim() || "عام",
+        sort_order: Number(document.getElementById("faqOrder").value || 0),
+        is_published: true
+      };
+      const res = editId
+        ? await window.sb.from("faqs").update(payload).eq("id", editId)
+        : await window.sb.from("faqs").insert(payload);
+      if (res.error) return BRISK.toast(res.error.message, "error");
+      BRISK.toast(editId ? "تم تحديث السؤال الشائع!" : "تمت إضافة السؤال الشائع ونشره!", "success");
+      cancelFaqEdit();
+      await loadAdminAll();
+    });
+
+    async function toggleFaqPublish(id, nextVal) {
+      await window.sb.from("faqs").update({ is_published: nextVal }).eq("id", id);
+      BRISK.toast(nextVal ? "تم نشر السؤال." : "تم إخفاء السؤال.", "success");
+      await loadAdminAll();
+    }
+
+    async function deleteFaq(id) {
+      if (!confirm("حذف السؤال الشائع نهائياً؟")) return;
+      await window.sb.from("faqs").delete().eq("id", id);
+      BRISK.toast("تم الحذف.", "success");
+      await loadAdminAll();
+    }
+
+    function syncSiteSettingsInputs() {
+      if (document.getElementById("ssIg")) document.getElementById("ssIg").value = siteSettings.instagram_url || "";
+      if (document.getElementById("ssFb")) document.getElementById("ssFb").value = siteSettings.facebook_url || "";
+      if (document.getElementById("ssWa")) document.getElementById("ssWa").value = siteSettings.whatsapp_url || "";
+      if (document.getElementById("ssEmail")) document.getElementById("ssEmail").value = siteSettings.email || "";
+      if (document.getElementById("ssPhone")) document.getElementById("ssPhone").value = siteSettings.phone || "";
+      if (document.getElementById("ssAiUrl")) document.getElementById("ssAiUrl").value = siteSettings.ai_edge_function_url || "";
+    }
+
+    document.getElementById("siteSettingsForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("saveSiteSettingsBtn");
+      btn.disabled = true; btn.textContent = "جاري الحفظ...";
+      try {
+        const payload = {
+          id: "default",
+          instagram_url: document.getElementById("ssIg").value.trim() || null,
+          facebook_url: document.getElementById("ssFb").value.trim() || null,
+          whatsapp_url: document.getElementById("ssWa").value.trim() || null,
+          email: document.getElementById("ssEmail").value.trim() || null,
+          phone: document.getElementById("ssPhone").value.trim() || null,
+          ai_edge_function_url: document.getElementById("ssAiUrl").value.trim() || null,
+          updated_by: ctx.user.id,
+          updated_at: new Date().toISOString()
+        };
+        const { error } = await window.sb.from("site_settings").upsert(payload);
+        if (error) throw error;
+        siteSettings = { ...siteSettings, ...payload };
+        await BRISK.logAudit("site_settings_updated", "site_settings", "default", {});
+        BRISK.toast("تم حفظ روابط التواصل الاجتماعي وإعدادات المساعد الذكي بنجاح!", "success");
+      } catch (err) {
+        BRISK.toast("تعذر الحفظ: " + err.message, "error");
+      } finally {
+        btn.disabled = false; btn.textContent = "💾 حفظ روابط التواصل وإعدادات المساعد الذكي";
+      }
+    });
+
     // 8, 9, 10: MEETINGS, REPORTS, CERTIFICATES, ANNOUNCEMENTS
     // =====================================================================
     function renderMeetingsUI() {
@@ -3936,6 +4226,9 @@
             membership_counters: membershipCounters,
             membership_history: membershipHistory,
             documents_archive: documentsArchive,
+            student_invoices: studentInvoices,
+            faqs: adminFaqs,
+            site_settings: [siteSettings],
             certificates: certs,
             meetings,
             announcements: annRes.data || [],
@@ -3964,7 +4257,7 @@
         const text = await file.text();
         const parsed = JSON.parse(text);
         if (!parsed?.tables) throw new Error("صيغة ملف النسخة الاحتياطية غير صالحة.");
-        const restorable = ["cms_pages", "cms_blocks", "team_members", "projects", "finance_settings", "finance_budgets", "finance_transactions", "announcements"];
+        const restorable = ["cms_pages", "cms_blocks", "team_members", "projects", "finance_settings", "finance_budgets", "finance_transactions", "faqs", "site_settings", "announcements"];
         let restoredRows = 0;
         for (const tbl of restorable) {
           const rows = parsed.tables[tbl];

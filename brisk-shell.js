@@ -8,6 +8,16 @@ window.BRISK = (function () {
   let notifications = [];
   let cmsPagesCache = null;
   let smartIdCache = null;
+  let siteSettingsCache = null;
+  const DEFAULT_SITE_SETTINGS = {
+    id: "default",
+    instagram_url: "https://instagram.com/brisk_2026",
+    facebook_url: "https://facebook.com/BRISK.Official",
+    whatsapp_url: "https://wa.me/970593696413",
+    email: "briskofficial7@gmail.com",
+    phone: "+970 59 369-6413",
+    ai_edge_function_url: ""
+  };
   let currentLang = localStorage.getItem("brisk_lang") || "ar";
   let currentOverlayPage = null;
 
@@ -63,8 +73,10 @@ window.BRISK = (function () {
     { slug: "achievements", title_ar: "المشاريع والإنجازات",  title_en: "Projects & Achievements",     icon: "🏆", sort_order: 10, is_visible: true },
     { slug: "initiatives",  title_ar: "المبادرات المجتمعية",  title_en: "Community Initiatives",       icon: "🌱", sort_order: 11, is_visible: true },
     { slug: "partnerships", title_ar: "الشراكات والتعاون",    title_en: "Partnerships & Collaboration",icon: "🤝", sort_order: 12, is_visible: true },
-    { slug: "team",         title_ar: "فريق العمل",           title_en: "Our Team",                    icon: "👥", sort_order: 13, is_visible: true },
-    { slug: "contact",      title_ar: "تواصل معنا",           title_en: "Contact Us",                  icon: "📞", sort_order: 14, is_visible: true }
+    { slug: "articles",     title_ar: "المقالات والأخبار",    title_en: "Articles & News",             icon: "📰", sort_order: 13, is_visible: true },
+    { slug: "faq",          title_ar: "الأسئلة الشائعة",      title_en: "FAQ",                         icon: "❓", sort_order: 14, is_visible: true },
+    { slug: "team",         title_ar: "فريق العمل",           title_en: "Our Team",                    icon: "👥", sort_order: 15, is_visible: true },
+    { slug: "contact",      title_ar: "تواصل معنا",           title_en: "Contact Us",                  icon: "📞", sort_order: 16, is_visible: true }
   ];
 
   const SLUG_ALIASES = { why: "why-brisk", fields: "domains", partners: "partnerships" };
@@ -330,6 +342,71 @@ window.BRISK = (function () {
     return smartIdCache;
   }
 
+  async function getSiteSettings(forceRefresh = false) {
+    if (siteSettingsCache && !forceRefresh) return siteSettingsCache;
+    try {
+      const { data, error } = await window.sb
+        .from("site_settings")
+        .select("*")
+        .eq("id", "default")
+        .maybeSingle();
+      if (!error && data) {
+        siteSettingsCache = { ...DEFAULT_SITE_SETTINGS, ...data };
+        return siteSettingsCache;
+      }
+    } catch (_) {}
+    siteSettingsCache = { ...DEFAULT_SITE_SETTINGS };
+    return siteSettingsCache;
+  }
+
+  function renderSocialIconsHTML(settingsObj = null, langCode = null) {
+    const s = { ...DEFAULT_SITE_SETTINGS, ...(siteSettingsCache || {}), ...(settingsObj || {}) };
+    const isEn = (langCode || currentLang) === "en";
+    const igSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`;
+    const fbSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>`;
+    const waSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`;
+    const mailSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`;
+
+    const items = [
+      s.instagram_url ? `<a href="${escapeHtml(s.instagram_url)}" target="_blank" rel="noopener noreferrer" class="social-icon-btn instagram" aria-label="Instagram">${igSvg}<span>${isEn ? "Instagram" : "إنستغرام"}</span></a>` : "",
+      s.facebook_url ? `<a href="${escapeHtml(s.facebook_url)}" target="_blank" rel="noopener noreferrer" class="social-icon-btn facebook" aria-label="Facebook">${fbSvg}<span>${isEn ? "Facebook" : "فيسبوك"}</span></a>` : "",
+      s.whatsapp_url ? `<a href="${escapeHtml(s.whatsapp_url)}" target="_blank" rel="noopener noreferrer" class="social-icon-btn whatsapp" aria-label="WhatsApp">${waSvg}<span>${isEn ? "WhatsApp" : "واتساب"}</span></a>` : "",
+      s.email ? `<a href="mailto:${escapeHtml(s.email)}" class="social-icon-btn email" aria-label="Email">${mailSvg}<span dir="ltr">${escapeHtml(s.email)}</span></a>` : ""
+    ].filter(Boolean).join("");
+    return items ? `<div class="social-icons-bar">${items}</div>` : "";
+  }
+
+  function ensureHtml2Canvas() {
+    return new Promise((resolve, reject) => {
+      if (typeof window.html2canvas === "function") return resolve(window.html2canvas);
+      const sc = document.createElement("script");
+      sc.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+      sc.onload = () => resolve(window.html2canvas);
+      sc.onerror = () => reject(new Error("تعذر تحميل مكتبة التصدير كصورة."));
+      document.head.appendChild(sc);
+    });
+  }
+
+  async function downloadElementAsPng(elementId, filename = "BRISK-Card.png") {
+    const el = document.getElementById(elementId);
+    if (!el) return toast("تعذر العثور على العنصر للتحميل.", "error");
+    try {
+      toast("جاري تجهيز الصورة بدقة عالية (PNG)...", "info");
+      const h2c = await ensureHtml2Canvas();
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const canvas = await h2c(el, { scale: 3, useCORS: true, allowTaint: true, backgroundColor: "#ffffff", logging: false });
+      const a = document.createElement("a");
+      a.download = filename;
+      a.href = canvas.toDataURL("image/png", 1.0);
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      toast("تم تحميل الصورة بدقة عالية بنجاح!", "success");
+    } catch (err) {
+      toast("تعذر تحميل الصورة: " + (err.message || err), "error");
+    }
+  }
+
   async function getCmsPages(forceRefresh = false) {
     if (cmsPagesCache && !forceRefresh) return cmsPagesCache;
     try {
@@ -348,7 +425,7 @@ window.BRISK = (function () {
   }
 
   // =========================================================================
-  // BRISK SMART ID RENDERER (Integrated with BRISK Smart ID System design)
+  // BRISK SMART ID LUXURY OFFICIAL RENDERER (310x480mm Proportion + 3x PNG)
   // =========================================================================
   function buildBriskEmblemSvg(primaryCol, accentCol, sizePx) {
     const p = primaryCol || "#4C2481";
@@ -364,13 +441,29 @@ window.BRISK = (function () {
     </svg>`;
   }
 
+  function buildBriskWordmarkSvg(primaryCol, accentCol, widthPx) {
+    const p = primaryCol || "#4C2481";
+    const g = accentCol || "#e6b036";
+    const h = Math.round(widthPx * 0.21);
+    return `<svg width="${widthPx}" height="${h}" viewBox="0 0 214 44" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M2 5H27C33.5 5 37.5 8.2 37.5 13.5C37.5 17.1 35.5 19.8 32 21C36.4 22.1 39 25.3 39 29.8C39 35.6 34.5 39 27.5 39H2V5ZM9.5 11.2V18.4H25.2C28.2 18.4 29.8 17.1 29.8 14.8C29.8 12.5 28.2 11.2 25.2 11.2H9.5ZM9.5 24.4V32.8H26C29.3 32.8 31.2 31.3 31.2 28.6C31.2 25.9 29.3 24.4 26 24.4H9.5Z" fill="${p}"/>
+      <polygon points="69,24.5 78,24.5 88.5,39 79,39" fill="${g}"/>
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M51 5H76C83.2 5 88 9.2 88 15.8C88 21.8 83.8 25.8 77.2 26.4H58.5V39H51V5ZM58.5 11.4V20.2H74.8C78.4 20.2 80.3 18.6 80.3 15.8C80.3 13 78.4 11.4 74.8 11.4H58.5Z" fill="${p}"/>
+      <rect x="101" y="5" width="7.8" height="34" rx="1" fill="${p}"/>
+      <path d="M156 11.5H133.5C130.5 11.5 129 12.7 129 14.8C129 16.9 130.6 18.1 134 18.1H147C154.2 18.1 158.2 21.6 158.2 28.4C158.2 35.3 153.6 39 146 39H122V32.5H145.5C148.8 32.5 150.5 31.1 150.5 28.7C150.5 26.3 148.8 24.8 145.2 24.8H132.8C125.4 24.8 121.4 21.3 121.4 14.8C121.4 8.5 125.8 5 133.2 5H156V11.5Z" fill="${p}"/>
+      <polygon points="178.5,21.5 198,5 208.5,5 186,24" fill="${g}"/>
+      <path d="M171 5H178.8V39H171V5Z" fill="${p}"/>
+      <polygon points="181.5,21 190.5,21 209.5,39 199.2,39" fill="${p}"/>
+    </svg>`;
+  }
+
   function getShapeCss(shape, w, h) {
-    const sw = Math.max(60, Math.min(220, Number(w || 118)));
-    const sh = Math.max(60, Math.min(220, Number(h || 118)));
+    const sw = Math.max(60, Math.min(200, Number(w || 124)));
+    const sh = Math.max(60, Math.min(200, Number(h || 124)));
     if (shape === "square") return `width:${sw}px;height:${sh}px;border-radius:4px;`;
     if (shape === "rounded") return `width:${sw}px;height:${sh}px;border-radius:18px;`;
-    if (shape === "rectangle") return `width:${sw}px;height:${Math.round(sh * 1.18)}px;border-radius:12px;`;
-    if (shape === "oval") return `width:${Math.round(sw * 0.92)}px;height:${Math.round(sh * 1.15)}px;border-radius:50%;`;
+    if (shape === "rectangle") return `width:${sw}px;height:${Math.round(sh * 1.15)}px;border-radius:12px;`;
+    if (shape === "oval") return `width:${Math.round(sw * 0.92)}px;height:${Math.round(sh * 1.14)}px;border-radius:50%;`;
     if (shape === "hexagon") return `width:${sw}px;height:${sh}px;border-radius:0;clip-path:polygon(50% 0%,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);`;
     return `width:${sw}px;height:${sh}px;border-radius:50%;`;
   }
@@ -397,7 +490,6 @@ window.BRISK = (function () {
     const isActive = p.is_active !== false && p.membership_status !== "suspended" && (!p.account_status || p.account_status === "approved");
     const customLogoUrl = cfg.custom_logo_path ? getPublicUrl(CMS_STORAGE_BUCKET, cfg.custom_logo_path) : null;
 
-    // Combine card-level framing with member-level framing cleanly
     const avSet = p.avatar_settings || {};
     const effZoom = Number(cfg.photo_zoom ?? avSet.zoom ?? 1);
     const effX = Number(cfg.photo_offset_x ?? avSet.posX ?? 50);
@@ -406,65 +498,71 @@ window.BRISK = (function () {
 
     const shapeCss = getShapeCss(cfg.photo_shape, cfg.photo_width, cfg.photo_height);
     const imgCss = buildImgTransformStyle(effZoom, effX, effY, effFit);
-
     const posAlign = cfg.photo_position === "top-right" ? "flex-start"
-      : cfg.photo_position === "top-left" ? "flex-end"
-      : "center";
+      : cfg.photo_position === "top-left" ? "flex-end" : "center";
     const isCenterLayout = cfg.photo_position === "center";
 
     const logoHTML = customLogoUrl
-      ? `<img src="${escapeHtml(customLogoUrl)}" alt="BRISK" style="height:34px;max-width:120px;object-fit:contain;display:block;" />`
+      ? `<img src="${escapeHtml(customLogoUrl)}" alt="BRISK" style="height:34px;max-width:124px;object-fit:contain;display:block;" />`
       : `<div style="display:inline-flex;align-items:center;gap:7px;direction:ltr;">
            ${buildBriskEmblemSvg(prim, gold, 32)}
-           <div style="text-align:left;line-height:1;">
-             <div style="font-size:17px;font-weight:900;color:${prim};letter-spacing:1.2px;">BRISK</div>
-             <div style="font-size:6.5px;font-weight:800;color:${gold};letter-spacing:1.4px;">OFFICIAL ID</div>
+           <div style="display:flex;flex-direction:column;align-items:flex-start;line-height:1;">
+             ${buildBriskWordmarkSvg(prim, gold, 72)}
+             <span style="font-size:6.2px;font-weight:800;letter-spacing:1.6px;color:${gold};margin-top:3px;">OFFICIAL MEMBER ID</span>
            </div>
          </div>`;
 
     const photoHTML = `
       <div style="display:flex;justify-content:${posAlign};width:100%;">
-        <div class="smart-id-photo-box" style="${shapeCss}border:3px solid ${gold};box-shadow:0 10px 24px -8px rgba(76,36,129,0.28);background:#F6F4FA;">
-          ${av ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(p.full_name || "BRISK")}" style="${imgCss}" />` : escapeHtml(initial)}
+        <div style="padding:3.5px;background:linear-gradient(135deg, ${gold}, ${prim});border-radius:${cfg.photo_shape === 'circle' || cfg.photo_shape === 'oval' ? '9999px' : cfg.photo_shape === 'rounded' ? '20px' : cfg.photo_shape === 'rectangle' ? '14px' : '6px'};box-shadow:0 12px 26px -8px rgba(76,36,129,0.28);${cfg.photo_shape === 'hexagon' ? 'background:transparent;padding:0;' : ''}">
+          <div class="smart-id-photo-box" style="${shapeCss}background:#F6F4FA;border:2px solid #FFFFFF;">
+            ${av ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(p.full_name || "BRISK")}" style="${imgCss}" crossorigin="anonymous" />` : escapeHtml(initial)}
+          </div>
         </div>
       </div>
     `;
 
     const infoBlock = `
       <div style="text-align:center;width:100%;">
-        <div style="font-size:19px;font-weight:900;color:${prim};line-height:1.25;">${escapeHtml(p.full_name || p.email || "عضو BRISK")}</div>
-        <div style="font-size:12.5px;font-weight:700;color:#3F3A56;margin-top:3px;">${escapeHtml(titleOrMajor)}</div>
-        <div style="width:42px;height:3px;background:${gold};border-radius:99px;margin:8px auto;"></div>
-        <div style="display:inline-block;padding:4px 12px;border-radius:9px;background:#F4F0FA;border:1px dashed ${prim};color:${prim};font-family:monospace,'Tajawal',sans-serif;font-size:13px;font-weight:900;letter-spacing:0.6px;" dir="ltr">
+        <div style="font-size:19.5px;font-weight:900;color:${prim};line-height:1.22;">${escapeHtml(p.full_name || p.email || "عضو BRISK")}</div>
+        <div style="font-size:12px;font-weight:700;color:#453F5E;margin-top:3px;">${escapeHtml(titleOrMajor)}</div>
+        <div style="width:44px;height:3px;background:linear-gradient(90deg, ${prim}, ${gold});border-radius:99px;margin:7px auto 8px;"></div>
+        <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 13px;border-radius:999px;background:#F5F1FC;border:1px solid rgba(76,36,129,0.22);color:${prim};font-family:monospace,'Tajawal',sans-serif;font-size:12.5px;font-weight:900;letter-spacing:0.6px;" dir="ltr">
           ${escapeHtml(code)}
         </div>
       </div>
     `;
 
     const metaRows = `
-      <div style="width:100%;font-size:11.5px;color:#4B4662;display:flex;flex-direction:column;gap:4px;padding:6px 4px 0;">
-        <div style="display:flex;justify-content:space-between;border-bottom:1px solid #F0ECF7;padding-bottom:3px;">
-          <strong style="color:${prim};">الصفة:</strong><span>${escapeHtml(roleLabel)}</span>
+      <div style="width:100%;font-size:11.3px;color:#4B4662;background:#FAF8FE;border:1px solid #ECE7F6;border-radius:12px;padding:8px 11px;display:flex;flex-direction:column;gap:4px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="color:${prim};">الصفة الرسمية</strong><span style="font-weight:700;">${escapeHtml(roleLabel)}</span>
         </div>
-        ${cfg.show_department !== false ? `<div style="display:flex;justify-content:space-between;border-bottom:1px solid #F0ECF7;padding-bottom:3px;"><strong style="color:${prim};">القسم / الجهة:</strong><span>${escapeHtml(deptOrUni)}</span></div>` : ""}
-        ${cfg.show_join_date !== false ? `<div style="display:flex;justify-content:space-between;border-bottom:1px solid #F0ECF7;padding-bottom:3px;"><strong style="color:${prim};">تاريخ العضوية:</strong><span>${escapeHtml(formatDate(p.joined_at || p.created_at))}</span></div>` : ""}
-        ${cfg.show_status !== false ? `<div style="display:flex;justify-content:space-between;"><strong style="color:${prim};">الحالة:</strong><span style="font-weight:800;color:${isActive ? "#15803D" : "#B91C1C"};">${isActive ? "● سارية ومعتمدة" : "● غير سارية"}</span></div>` : ""}
+        ${cfg.show_department !== false ? `<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #EFEBF8;padding-top:3px;"><strong style="color:${prim};">القسم / الجهة</strong><span style="font-weight:600;">${escapeHtml(deptOrUni)}</span></div>` : ""}
+        ${cfg.show_join_date !== false ? `<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #EFEBF8;padding-top:3px;"><strong style="color:${prim};">تاريخ العضوية</strong><span>${escapeHtml(formatDate(p.joined_at || p.created_at))}</span></div>` : ""}
+        ${cfg.show_status !== false ? `<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #EFEBF8;padding-top:3px;"><strong style="color:${prim};">حالة البطاقة</strong><span style="font-weight:800;color:${isActive ? "#15803D" : "#B91C1C"};">${isActive ? "● سارية ومعتمدة" : "● غير سارية"}</span></div>` : ""}
       </div>
     `;
 
     return `
-      <div style="width:310px;height:480px;position:relative;background:#fff;color:#1F1A2E;font-family:'Tajawal',Arial,sans-serif;overflow:hidden;">
+      <div style="width:310px;height:480px;position:relative;background:#FFFFFF;color:#1F1A2E;font-family:'Tajawal',Arial,sans-serif;overflow:hidden;border:1px solid rgba(76,36,129,0.14);border-radius:16px;">
         <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" viewBox="0 0 310 480" preserveAspectRatio="none">
-          <polygon points="0,0 56,0 0,56" fill="${prim}" />
-          <polygon points="56,0 65,0 0,65 0,56" fill="${gold}" />
-          <polygon points="310,404 310,480 234,480" fill="${prim}" />
-          <polygon points="310,390 310,397 227,480 220,480" fill="${gold}" />
+          <rect x="0" y="0" width="310" height="5" fill="${prim}" />
+          <rect x="200" y="0" width="110" height="5" fill="${gold}" />
+          <polygon points="0,0 58,0 0,58" fill="${prim}" />
+          <polygon points="58,0 67,0 0,67 0,58" fill="${gold}" />
+          <polygon points="310,414 310,480 244,480" fill="${prim}" />
+          <polygon points="310,400 310,407 237,480 230,480" fill="${gold}" />
+          <polygon points="310,388 310,392 222,480 218,480" fill="${prim}" opacity="0.18" />
         </svg>
-        <div style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:16px 20px 14px;">
+        <div style="position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);opacity:0.045;pointer-events:none;">
+          ${buildBriskEmblemSvg(prim, gold, 195)}
+        </div>
+        <div style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:16px 20px 13px;">
           <div style="display:flex;justify-content:flex-start;align-items:center;">${logoHTML}</div>
           ${isCenterLayout ? `${infoBlock}${photoHTML}` : `${photoHTML}${infoBlock}`}
           ${metaRows}
-          <div style="text-align:left;font-size:8.5px;font-weight:800;color:#7C7696;letter-spacing:0.8px;" dir="ltr">BRISK • INNOVATE • DEVELOP • SECURE</div>
+          <div style="text-align:left;font-size:8px;font-weight:800;color:#7C7696;letter-spacing:1.1px;" dir="ltr">BRISK • INNOVATE • DEVELOP • SECURE</div>
         </div>
       </div>
     `;
@@ -476,42 +574,50 @@ window.BRISK = (function () {
     const prim = cfg.primary_color || "#4C2481";
     const gold = cfg.accent_color || "#e6b036";
     const code = p.membership_code || p.temp_application_code || "BRISK-PENDING";
-    const qrSrc = getQrUrl("member", code, 190);
+    const qrSrc = getQrUrl("member", code, 210);
     const customLogoUrl = cfg.custom_logo_path ? getPublicUrl(CMS_STORAGE_BUCKET, cfg.custom_logo_path) : null;
 
     return `
-      <div style="width:310px;height:480px;position:relative;background:#fff;color:#1F1A2E;font-family:'Tajawal',Arial,sans-serif;overflow:hidden;">
+      <div style="width:310px;height:480px;position:relative;background:#FFFFFF;color:#1F1A2E;font-family:'Tajawal',Arial,sans-serif;overflow:hidden;border:1px solid rgba(76,36,129,0.14);border-radius:16px;">
         <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" viewBox="0 0 310 480" preserveAspectRatio="none">
-          <polygon points="310,0 260,0 310,50" fill="${prim}" />
-          <polygon points="260,0 252,0 310,58 310,50" fill="${gold}" />
-          <polygon points="0,414 0,480 66,480" fill="${prim}" />
-          <polygon points="0,400 0,407 73,480 80,480" fill="${gold}" />
+          <rect x="0" y="0" width="310" height="5" fill="${prim}" />
+          <rect x="0" y="0" width="110" height="5" fill="${gold}" />
+          <polygon points="310,0 262,0 310,48" fill="${prim}" />
+          <polygon points="262,0 254,0 310,56 310,48" fill="${gold}" />
+          <polygon points="0,418 0,480 62,480" fill="${prim}" />
+          <polygon points="0,404 0,411 69,480 76,480" fill="${gold}" />
         </svg>
-        <div style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:26px 22px 18px;text-align:center;">
-          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+        <div style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:26px 22px 16px;text-align:center;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:7px;">
             ${customLogoUrl
-              ? `<img src="${escapeHtml(customLogoUrl)}" alt="BRISK" style="height:64px;max-width:170px;object-fit:contain;" />`
-              : `${buildBriskEmblemSvg(prim, gold, 64)}<div style="font-size:21px;font-weight:900;color:${prim};letter-spacing:2px;">BRISK</div>`
+              ? `<img src="${escapeHtml(customLogoUrl)}" alt="BRISK" style="height:76px;max-width:185px;object-fit:contain;" />`
+              : `${buildBriskEmblemSvg(prim, gold, 78)}${buildBriskWordmarkSvg(prim, gold, 128)}`
             }
-            <div style="font-size:10.5px;font-weight:700;color:#64607A;">بطاقة عضوية ذكية رسمية معتمدة</div>
-            <div style="width:40px;height:2.5px;background:${gold};border-radius:99px;"></div>
+            <div style="font-size:10.5px;font-weight:800;color:#64607A;margin-top:2px;">بطاقة عضوية ذكية رسمية معتمدة</div>
+            <div style="width:42px;height:2.5px;background:${gold};border-radius:99px;"></div>
           </div>
 
           ${cfg.show_qr !== false ? `
-            <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
-              <div style="padding:8px;background:#fff;border-radius:12px;border:2px solid ${gold};box-shadow:0 8px 20px -8px rgba(76,36,129,0.2);">
-                <img src="${escapeHtml(qrSrc)}" alt="QR ${escapeHtml(code)}" style="width:108px;height:108px;display:block;" />
+            <div style="display:flex;flex-direction:column;align-items:center;gap:7px;">
+              <div style="position:relative;padding:9px;background:#FFFFFF;border-radius:12px;border:1px solid rgba(76,36,129,0.14);box-shadow:0 10px 24px -10px rgba(76,36,129,0.22);">
+                <span style="position:absolute;top:-2px;left:-2px;width:12px;height:12px;border-top:2.5px solid ${gold};border-left:2.5px solid ${gold};border-top-left-radius:6px;"></span>
+                <span style="position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-top:2.5px solid ${prim};border-right:2.5px solid ${prim};border-top-right-radius:6px;"></span>
+                <span style="position:absolute;bottom:-2px;left:-2px;width:12px;height:12px;border-bottom:2.5px solid ${prim};border-left:2.5px solid ${prim};border-bottom-left-radius:6px;"></span>
+                <span style="position:absolute;bottom:-2px;right:-2px;width:12px;height:12px;border-bottom:2.5px solid ${gold};border-right:2.5px solid ${gold};border-bottom-right-radius:6px;"></span>
+                <img src="${escapeHtml(qrSrc)}" alt="QR ${escapeHtml(code)}" style="width:94px;height:94px;display:block;" crossorigin="anonymous" />
               </div>
-              <div style="font-size:10px;font-weight:800;color:${prim};max-width:230px;line-height:1.5;">
-                امسح الرمز للتحقق الفوري من العضوية وفتح الملف الرقمي للعضو
+              <div style="font-size:9.8px;font-weight:800;color:${prim};max-width:230px;line-height:1.45;">
+                امسح الرمز للتحقق الفوري من سريان العضوية وفتح الملف الرقمي
               </div>
             </div>
           ` : `<div style="font-size:12px;color:#64607A;">رمز العضوية: <strong dir="ltr">${escapeHtml(code)}</strong></div>`}
 
-          <div style="width:100%;border-top:1px solid #ECE7F6;padding-top:10px;display:flex;flex-direction:column;align-items:center;gap:3px;">
-            <div style="font-size:10px;font-weight:700;color:#524E68;" dir="ltr">briskofficial7@gmail.com | +970 59 369-6413</div>
-            <div style="font-size:9.5px;font-weight:800;color:${prim};margin-top:4px;">الإدارة التنفيذية — BRISK</div>
-            <div style="font-size:8.5px;color:#7C7696;">ابتكر • طوّر • أمّن</div>
+          <div style="width:100%;border-top:1px solid #ECE7F6;padding-top:9px;display:flex;flex-direction:column;align-items:center;gap:2px;">
+            <div style="font-size:9.5px;font-weight:700;color:#524E68;" dir="ltr">briskofficial7@gmail.com | +970 59 369-6413</div>
+            <svg width="72" height="17" viewBox="0 0 120 32" fill="none" style="margin-top:3px;"><path d="M12 24C22 12 31 6 35 16C39 25 46 9 54 12C62 15 58 24 68 20C78 16 88 12 108 15" stroke="${prim}" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <div style="width:86px;height:1px;background:rgba(76,36,129,0.22);"></div>
+            <div style="font-size:9.5px;font-weight:800;color:${prim};margin-top:2px;">الإدارة التنفيذية — BRISK</div>
+            <div style="font-size:8px;color:#7C7696;">ابتكر • طوّر • أمّن</div>
           </div>
         </div>
       </div>
@@ -520,9 +626,11 @@ window.BRISK = (function () {
 
   function renderMembershipCardHTML(prof, cfgOverride = null, options = {}) {
     const p = prof || currentProfile || {};
-    const code = p.membership_code || p.temp_application_code || "";
+    const code = p.membership_code || p.temp_application_code || "BRISK-ID";
     const verifyHref = getVerifyUrl("member", code);
     const uid = "sid_" + Math.random().toString(36).slice(2, 8);
+    const frontId = uid + "_front";
+    const backId = uid + "_back";
     const frontHtml = renderSmartIdFrontHTML(p, cfgOverride);
     const backHtml = renderSmartIdBackHTML(p, cfgOverride);
 
@@ -532,16 +640,18 @@ window.BRISK = (function () {
           <div class="smart-id-dual">
             <div style="text-align:center;">
               <div class="course-desc no-print" style="margin-bottom:6px;font-weight:700;">الوجه الأمامي</div>
-              <div class="smart-id-static">${frontHtml}</div>
+              <div id="${frontId}" class="smart-id-static">${frontHtml}</div>
             </div>
             <div style="text-align:center;">
               <div class="course-desc no-print" style="margin-bottom:6px;font-weight:700;">الوجه الخلفي (QR)</div>
-              <div class="smart-id-static">${backHtml}</div>
+              <div id="${backId}" class="smart-id-static">${backHtml}</div>
             </div>
           </div>
           ${options.hideActions ? "" : `
             <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
-              <button type="button" class="btn btn-gold btn-sm" onclick="window.print()">🖨️ طباعة البطاقة (الوجهين)</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="BRISK.downloadElementAsPng('${frontId}', '${escapeHtml(code)}-front.png')">📸 تحميل الأمامي (PNG)</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="BRISK.downloadElementAsPng('${backId}', '${escapeHtml(code)}-back.png')">📸 تحميل الخلفي (PNG)</button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="window.print()">🖨️ طباعة البطاقة</button>
               <a href="${escapeHtml(verifyHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🔍 فتح الملف الرقمي (QR)</a>
             </div>
           `}
@@ -553,15 +663,16 @@ window.BRISK = (function () {
       <div class="smart-id-wrapper">
         <div class="smart-id-scene" onclick="document.getElementById('${uid}').classList.toggle('flipped')" title="انقر لقلب البطاقة">
           <div id="${uid}" class="smart-id-flipper">
-            <div class="smart-id-face front">${frontHtml}</div>
-            <div class="smart-id-face back">${backHtml}</div>
+            <div id="${frontId}" class="smart-id-face front">${frontHtml}</div>
+            <div id="${backId}" class="smart-id-face back">${backHtml}</div>
           </div>
         </div>
         ${options.hideActions ? "" : `
           <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('${uid}').classList.toggle('flipped')">🔄 قلب البطاقة (أمام / خلف)</button>
-            <button type="button" class="btn btn-gold btn-sm" onclick="window.print()">🖨️ طباعة البطاقة</button>
-            <a href="${escapeHtml(verifyHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">🔍 معاينة صفحة العضو (QR)</a>
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('${uid}').classList.toggle('flipped')">🔄 قلب البطاقة</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="BRISK.downloadElementAsPng('${frontId}', '${escapeHtml(code)}-front.png')">📸 تحميل PNG</button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="window.print()">🖨️ طباعة</button>
+            <a href="${escapeHtml(verifyHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🔍 تحقق QR</a>
           </div>
         `}
       </div>
@@ -671,6 +782,29 @@ window.BRISK = (function () {
     const pages = await getCmsPages();
     const pageMeta = pages.find(p => p.slug === cleanSlug) || { slug: cleanSlug, title_ar: cleanSlug };
 
+    if (cleanSlug === "faq") {
+      try {
+        const { data, error } = await window.sb.from("faqs").select("*").eq("is_published", true).order("sort_order", { ascending: true });
+        if (error) throw error;
+        const list = data || [];
+        return `
+          <div class="card">
+            <div class="card-header"><span class="card-title">❓ ${currentLang === "en" ? "Frequently Asked Questions" : "الأسئلة الشائعة"}</span></div>
+            ${list.length ? `<div class="faq-list">${list.map((f, i) => `
+              <div class="faq-item ${i === 0 ? "open" : ""}">
+                <button type="button" class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+                  <span>${escapeHtml(currentLang === "en" ? (f.question_en || f.question_ar) : f.question_ar)}</span>
+                  <span class="faq-arrow">▼</span>
+                </button>
+                <div class="faq-a">${escapeHtml(currentLang === "en" ? (f.answer_en || f.answer_ar) : f.answer_ar)}</div>
+              </div>
+            `).join("")}</div>` : `<div class="empty-state">لا توجد أسئلة شائعة منشورة حالياً.</div>`}
+          </div>`;
+      } catch (err) {
+        return `<div class="card"><div class="empty-state">تعذر تحميل الأسئلة الشائعة: ${escapeHtml(err.message)}</div></div>`;
+      }
+    }
+
     if (cleanSlug === "team") {
       try {
         const { data, error } = await window.sb
@@ -731,7 +865,12 @@ window.BRISK = (function () {
 
       const { data, error } = await query;
       if (error) throw error;
-      return renderCmsBlocksHTML(pageMeta, data || [], resolvedTarget);
+      const html = renderCmsBlocksHTML(pageMeta, data || [], resolvedTarget);
+      if (cleanSlug === "contact") {
+        await getSiteSettings();
+        return html + `<div class="card"><div class="card-header"><span class="card-title">📱 قنوات التواصل الاجتماعي الرسمية</span></div>${renderSocialIconsHTML()}</div>`;
+      }
+      return html;
     } catch (err) {
       return `
         <div class="card">
@@ -1200,7 +1339,7 @@ window.BRISK = (function () {
   }
 
   async function renderShell(portalTitle) {
-    const [pagesList] = await Promise.all([getCmsPages(), getSmartIdSettings()]);
+    const [pagesList] = await Promise.all([getCmsPages(), getSmartIdSettings(), getSiteSettings()]);
     const visPages = pagesList.filter(p => p.is_visible !== false);
     const drawerLinksHTML = visPages.map(p =>
       `<button class="drawer-item drawer-cms-item" data-slug="${escapeHtml(p.slug)}" onclick="BRISK.showInfoPage('${escapeHtml(p.slug)}')">${escapeHtml(p.icon || "📄")} ${escapeHtml(currentLang === "en" ? (p.title_en || p.title_ar) : p.title_ar)}</button>`
@@ -1257,6 +1396,12 @@ window.BRISK = (function () {
         </div>
         <nav class="drawer-nav">
           <button class="drawer-item active" onclick="BRISK.showInfoPage('home')">🏛️ BRISK</button>
+          ${currentProfile.role === "student" ? `
+            <a class="drawer-item" href="./student-portal.html">🎓 بوابة الطالب</a>
+            <a class="drawer-item" href="./student-portal.html?tab=invoices">🧾 فواتيري</a>
+            <a class="drawer-item" href="./student-portal.html?tab=certificates">🏆 شهاداتي</a>
+            <div class="drawer-divider"></div>
+          ` : ""}
           <button class="drawer-item" onclick="BRISK.showInfoPage('profile')">👤 الملف الشخصي</button>
           <button class="drawer-item" onclick="BRISK.showInfoPage('card')">🪪 بطاقة العضوية الذكية (QR)</button>
           <a class="drawer-item" href="./index.html">🌐 واجهة BRISK العامة</a>
@@ -1329,6 +1474,9 @@ window.BRISK = (function () {
     renderSmartIdBackHTML,
     renderMembershipCardHTML,
     getSmartIdSettings,
+    getSiteSettings,
+    renderSocialIconsHTML,
+    downloadElementAsPng,
     getCmsPages,
     openImageLightbox,
     closeImageLightbox,

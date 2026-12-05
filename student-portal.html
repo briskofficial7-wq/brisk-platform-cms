@@ -23,6 +23,7 @@
     <div class="portal-tabs">
       <button class="portal-tab active" data-tab="overview" onclick="switchTab('overview')">🏛️ BRISK</button>
       <button class="portal-tab" data-tab="courses" onclick="switchTab('courses')">🎓 الدورات التدريبية</button>
+      <button class="portal-tab" data-tab="invoices" onclick="switchTab('invoices')">🧾 فواتيري</button>
       <button class="portal-tab" data-tab="certificates" onclick="switchTab('certificates')">🏆 شهاداتي</button>
     </div>
 
@@ -90,6 +91,17 @@
         </div>
 
         <div id="classSubContent"></div>
+      </div>
+    </section>
+
+    <!-- INVOICES TAB (Protected strictly to logged-in student via RLS) -->
+    <section id="tab-invoices" class="tab-section">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🧾 فواتيري الرسمية — BRISK</span>
+          <span id="invoicesCountBadge" class="badge badge-purple">0 فاتورة</span>
+        </div>
+        <div id="studentInvoicesList"><div class="empty-state">جاري تحميل الفواتير...</div></div>
       </div>
     </section>
 
@@ -200,11 +212,64 @@
       currentFilter = f;
       document.querySelectorAll("#courseFilterBar .filter-pill").forEach(p => p.classList.remove("active"));
       if (btn) btn.classList.add("active");
+      // Student Invoices (Permanent record bound strictly to student_id)
+      const invoices = invRes?.data || [];
+      const invBadge = document.getElementById("invoicesCountBadge");
+      if (invBadge) invBadge.textContent = `${invoices.length} فاتورة`;
+      const invBox = document.getElementById("studentInvoicesList");
+      if (invBox) {
+        if (!invoices.length) {
+          invBox.innerHTML = `<div class="empty-state">لا توجد فواتير صادرة لحسابك بعد. تصدر فاتورتك الرسمية تلقائياً وتحفظ هنا بشكل دائم عند اعتماد تسجيلك في أي دورة تدريبية.</div>`;
+        } else {
+          const currSym = { USD: "$", ILS: "₪", JOD: "د.أ" };
+          const invStMap = { paid: ["مدفوعة ومعتمدة", "badge-green"], free: ["دورة مجانية", "badge-purple"], pending: ["قيد المراجعة", "badge-gold"], refunded: ["مستردة", "badge-red"] };
+          invBox.innerHTML = invoices.map(inv => {
+            const c = inv.currency || "USD";
+            const sym = currSym[c] || "$";
+            const amtTxt = c === "JOD" ? `${Number(inv.amount || 0).toLocaleString("en-US")} ${sym}` : `${sym}${Number(inv.amount || 0).toLocaleString("en-US")}`;
+            const [stLbl, stCls] = invStMap[inv.payment_status] || [inv.payment_status || "معتمدة", "badge-green"];
+            const invElId = `inv_card_${inv.id.replace(/[^a-zA-Z0-9]/g, "")}`;
+            return `
+              <div id="${invElId}" class="invoice-frame">
+                <div class="invoice-head">
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <img src="./brisk-logo.png" alt="BRISK" style="height:44px;" />
+                    <div>
+                      <strong style="color:#4C2481;font-size:17px;">فاتورة تسجيل رسمية — BRISK</strong>
+                      <div style="font-size:12px;color:#5F5A72;">شركة بريسك للتطوير والتدريب</div>
+                    </div>
+                  </div>
+                  <div style="text-align:left;">
+                    <div style="font-family:monospace;font-weight:900;color:#4C2481;font-size:14px;" dir="ltr">${BRISK.escapeHtml(inv.invoice_number)}</div>
+                    <span class="badge ${stCls}">${stLbl}</span>
+                  </div>
+                </div>
+                <div class="partner-meta-grid">
+                  <div class="partner-meta-box"><strong>اسم الطالب</strong>${BRISK.escapeHtml(ctx.profile.full_name || "—")}</div>
+                  <div class="partner-meta-box"><strong>رقم العضوية</strong><span dir="ltr">${BRISK.escapeHtml(ctx.profile.membership_code || "—")}</span></div>
+                  <div class="partner-meta-box"><strong>الدورة التدريبية</strong>${BRISK.escapeHtml(inv.course_title || inv.courses?.title || "—")}</div>
+                  <div class="partner-meta-box"><strong>تاريخ الإصدار</strong>${BRISK.formatDate(inv.issued_at || inv.created_at)}</div>
+                </div>
+                ${inv.notes ? `<p class="course-desc" style="margin-top:6px;"><strong>ملاحظات:</strong> ${BRISK.escapeHtml(inv.notes)}</p>` : ""}
+                <div class="invoice-total-box">
+                  <span>المبلغ الإجمالي (${c})</span>
+                  <span dir="ltr">${Number(inv.amount || 0) === 0 ? "مجانية (0)" : amtTxt}</span>
+                </div>
+                <div class="no-print" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="BRISK.downloadElementAsPng('${invElId}', '${BRISK.escapeHtml(inv.invoice_number)}.png')">📸 تحميل نسخة (PNG)</button>
+                  <button type="button" class="btn btn-gold btn-sm" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+
       renderCourses();
     }
 
     async function loadAllStudentData() {
-      const [coursesRes, enrollRes, trainersRes, annRes, certRes] = await Promise.all([
+      const [coursesRes, enrollRes, trainersRes, annRes, certRes, invRes] = await Promise.all([
         (async () => {
           let r = await window.sb.from("courses").select("*").eq("status", "published").order("created_at", { ascending: false });
           if (r.error && String(r.error.message || "").includes("status")) {
@@ -215,7 +280,8 @@
         window.sb.from("enrollments").select("*").eq("student_id", ctx.user.id),
         window.sb.from("profiles").select("id, full_name").eq("role", "trainer"),
         window.sb.from("announcements").select("*").order("created_at", { ascending: false }).limit(8),
-        window.sb.from("certificates").select("*, courses(title, hours)").eq("student_id", ctx.user.id).eq("status", "approved")
+        window.sb.from("certificates").select("*, courses(title, hours)").eq("student_id", ctx.user.id).eq("status", "approved"),
+        window.sb.from("student_invoices").select("*, courses(title, hours)").eq("student_id", ctx.user.id).order("issued_at", { ascending: false })
       ]);
 
       allCourses = coursesRes.data || [];
@@ -933,6 +999,10 @@
       document.getElementById("stuSubtitle").innerHTML = `رقم عضويتك: <strong dir="ltr" style="color:#FDE6A8;">${BRISK.escapeHtml(ctx.profile.membership_code || "—")}</strong> — تابع دوراتك التدريبية، محاضراتك، واجباتك، وشهاداتك المعتمدة.`;
       document.getElementById("portalMainContent").style.display = "block";
       await loadAllStudentData();
+      const qTab = new URLSearchParams(window.location.search).get("tab");
+      if (qTab && ["overview", "courses", "invoices", "certificates"].includes(qTab)) {
+        switchTab(qTab);
+      }
     })();
   </script>
 </body>
