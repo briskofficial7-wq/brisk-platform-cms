@@ -337,19 +337,8 @@
         document.getElementById("btnPubVcard")?.addEventListener("click", () => downloadPublicVCard(data));
       } else if (data.type === "cert") {
         box.innerHTML = `
-          <div class="card" style="border:2px solid #16A34A;">
-            <div class="seal-banner valid">${esc(t.validCert)}</div>
-            <h2 style="text-align:center;color:var(--purple);margin-bottom:6px;">${esc(data.student_name || "—")}</h2>
-            <div style="text-align:center;margin-bottom:16px;">
-              <span class="badge badge-gold" dir="ltr" style="font-size:14px;padding:5px 14px;">${esc(data.certificate_code)}</span>
-            </div>
-            <div class="partner-meta-grid">
-              <div class="partner-meta-box"><strong>${esc(t.course)}</strong>${esc(data.course_title || "—")}</div>
-              <div class="partner-meta-box"><strong>${esc(t.hours)}</strong>${esc(data.course_hours || 0)}</div>
-              <div class="partner-meta-box"><strong>${esc(t.memCode)}</strong><span dir="ltr">${esc(data.membership_code || "—")}</span></div>
-              <div class="partner-meta-box"><strong>${esc(t.issued)}</strong>${esc(fmtDate(data.issued_at))}</div>
-            </div>
-          </div>
+          <div class="seal-banner valid">${esc(t.validCert)}</div>
+          ${BRISK.renderCertificateHTML(data, data.cert_template || null, { hideActions: false })}
         `;
       }
     }
@@ -359,6 +348,7 @@
       const box = document.getElementById("verifyResultBox");
       box.innerHTML = `<div class="card"><div class="empty-state">${esc(t.checking)}</div></div>`;
       try {
+        if (type === "cert") await BRISK.getCertificateTemplates();
         const { data, error } = await window.sb.rpc("verify_brisk_qr", { p_type: type, p_code: code.trim() });
         if (error) throw error;
         lastResult = data;

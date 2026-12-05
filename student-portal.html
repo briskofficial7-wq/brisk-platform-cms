@@ -298,41 +298,22 @@
         }
       }
 
-      // Certificates
+      // Certificates (Rendered dynamically with each course's custom template)
+      await BRISK.getCertificateTemplates(true);
       const certs = certRes.data || [];
       const certEl = document.getElementById("certificatesList");
       if (!certs.length) {
         certEl.innerHTML = `<div class="empty-state">لا توجد شهادات معتمدة بعد. ستظهر هنا فور إتمامك متطلبات الدورة واعتمادها من الإدارة.</div>`;
       } else {
-        certEl.innerHTML = certs.map(ct => {
-          const qrUrl = BRISK.getQrUrl("cert", ct.certificate_code, 180);
-          const vUrl = BRISK.getVerifyUrl("cert", ct.certificate_code);
-          return `
-          <div class="cert-frame" style="margin-bottom:18px;">
-            <img src="./brisk-logo.png" alt="BRISK" style="height:58px;margin-bottom:8px;" />
-            <h3 style="color:#4C2481;">شهادة إتمام دورة تدريبية معتمدة</h3>
-            <p style="margin:8px 0;">تشهد <strong>شركة BRISK للتطوير والتدريب</strong> بأن المتدرب/ة:</p>
-            <h2 style="color:#4C2481;margin:8px 0;font-size:24px;">${BRISK.escapeHtml(ctx.profile.full_name)}</h2>
-            <p>قد أتم بنجاح متطلبات دورة <strong>${BRISK.escapeHtml(ct.courses?.title || "")}</strong> بواقع (${ct.courses?.hours || 0}) ساعة تدريبية.</p>
-            <div class="cert-qr-footer">
-              <div style="font-size:13px;color:#444;line-height:1.8;">
-                <div><strong>رمز الشهادة الموثق:</strong> <span dir="ltr">${BRISK.escapeHtml(ct.certificate_code)}</span></div>
-                <div><strong>رقم العضوية:</strong> <span dir="ltr">${BRISK.escapeHtml(ctx.profile.membership_code || "—")}</span></div>
-                <div><strong>تاريخ الإصدار:</strong> ${BRISK.formatDate(ct.issued_at || ct.created_at)}</div>
-                <div style="color:#4C2481;font-weight:800;">BRISK — ابتكر • طوّر • أمّن</div>
-              </div>
-              <div style="text-align:center;">
-                <div class="cert-qr-box"><img src="${BRISK.escapeHtml(qrUrl)}" alt="QR Certificate" /></div>
-                <small style="font-size:11px;color:#555;">امسح للتحقق</small>
-              </div>
-            </div>
-            <div class="no-print" style="margin-top:14px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
-              <button class="btn btn-gold btn-sm" onclick="window.print()">🖨️ طباعة الشهادة</button>
-              <a href="${BRISK.escapeHtml(vUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🔍 التحقق من الشهادة</a>
-            </div>
-          </div>
-        `;
-        }).join("");
+        certEl.innerHTML = certs.map(ct => BRISK.renderCertificateHTML({
+          certificate_code: ct.certificate_code,
+          course_id: ct.course_id,
+          course_title: ct.courses?.title || "",
+          course_hours: ct.courses?.hours || 0,
+          student_name: ctx.profile.full_name,
+          membership_code: ctx.profile.membership_code,
+          issued_at: ct.issued_at || ct.created_at
+        })).join("");
       }
 
       // Student Invoices (Permanent record bound strictly to student_id)
@@ -813,32 +794,15 @@
       } else if (sub === "cert") {
         const ct = activeClassData.certificate;
         if (ct) {
-          const qrUrl = BRISK.getQrUrl("cert", ct.certificate_code, 180);
-          const vUrl = BRISK.getVerifyUrl("cert", ct.certificate_code);
-          box.innerHTML = `
-            <div class="cert-frame">
-              <img src="./brisk-logo.png" alt="BRISK" style="height:58px;margin-bottom:8px;" />
-              <h2 style="color:#4C2481;">شهادة إتمام دورة معتمدة</h2>
-              <p style="margin:8px 0;">تُمنح للمتدرب/ة: <strong style="color:#4C2481;font-size:20px;">${BRISK.escapeHtml(ctx.profile.full_name)}</strong></p>
-              <p>لإتمامه متطلبات دورة <strong>${BRISK.escapeHtml(activeCourse.title)}</strong> (${activeCourse.hours || 0} ساعة) بنجاح.</p>
-              <div class="cert-qr-footer">
-                <div style="font-size:13px;color:#444;line-height:1.8;">
-                  <div><strong>رمز التحقق:</strong> <span dir="ltr">${BRISK.escapeHtml(ct.certificate_code)}</span></div>
-                  <div><strong>رقم العضوية:</strong> <span dir="ltr">${BRISK.escapeHtml(ctx.profile.membership_code || "—")}</span></div>
-                  <div><strong>تاريخ الإصدار:</strong> ${BRISK.formatDate(ct.issued_at || ct.created_at)}</div>
-                  <div style="color:#4C2481;font-weight:800;">BRISK — ابتكر • طوّر • أمّن</div>
-                </div>
-                <div style="text-align:center;">
-                  <div class="cert-qr-box"><img src="${BRISK.escapeHtml(qrUrl)}" alt="QR Certificate" /></div>
-                  <small style="font-size:11px;color:#555;">امسح للتحقق</small>
-                </div>
-              </div>
-              <div class="no-print" style="margin-top:14px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
-                <button class="btn btn-gold" onclick="window.print()">🖨️ طباعة الشهادة</button>
-                <a href="${BRISK.escapeHtml(vUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">🔍 التحقق من الشهادة</a>
-              </div>
-            </div>
-          `;
+          box.innerHTML = BRISK.renderCertificateHTML({
+            certificate_code: ct.certificate_code,
+            course_id: activeCourse.id,
+            course_title: activeCourse.title,
+            course_hours: activeCourse.hours || 0,
+            student_name: ctx.profile.full_name,
+            membership_code: ctx.profile.membership_code,
+            issued_at: ct.issued_at || ct.created_at
+          });
         } else {
           box.innerHTML = `<div class="card"><div class="empty-state">ستتوفر الشهادة مع رمز QR الموثّق هنا بعد استيفاء شروط النجاح واعتمادها من إدارة BRISK.</div></div>`;
         }

@@ -76,59 +76,104 @@
         </div>
         <div class="form-group">
           <label>المنطقة / السكن *</label>
-          <input id="suRegion" type="text" list="regionsList" class="form-control" required placeholder="مثال: خانيونس / غزة / الوسطى" />
-          <datalist id="regionsList">
-            <option value="خانيونس"></option>
-            <option value="غزة"></option>
-            <option value="المحافظة الوسطى"></option>
-            <option value="رفح"></option>
-            <option value="شمال غزة"></option>
-            <option value="الضفة الغربية"></option>
-            <option value="القدس"></option>
-            <option value="خارج فلسطين"></option>
-          </datalist>
+          <select id="suRegion" class="form-control" required onchange="toggleOtherInput('suRegion','suRegionOther')">
+            <option value="">اختر المنطقة...</option>
+            <option value="خانيونس">خانيونس</option>
+            <option value="غزة">غزة</option>
+            <option value="المحافظة الوسطى">المحافظة الوسطى</option>
+            <option value="رفح">رفح</option>
+            <option value="شمال غزة">شمال غزة</option>
+            <option value="الضفة الغربية">الضفة الغربية</option>
+            <option value="القدس">القدس</option>
+            <option value="خارج فلسطين">خارج فلسطين</option>
+            <option value="__other__">أخرى (تحديد يدوي)</option>
+          </select>
+          <input id="suRegionOther" type="text" class="form-control" style="display:none;margin-top:6px;" placeholder="اكتب اسم المنطقة..." />
         </div>
       </div>
 
       <div class="form-grid-2">
         <div class="form-group">
           <label>الجامعة / المؤسسة التعليمية *</label>
-          <input id="suUniversity" type="text" list="universitiesList" class="form-control" required placeholder="مثال: الجامعة الإسلامية بغزة" />
-          <datalist id="universitiesList">
-            <option value="الجامعة الإسلامية بغزة"></option>
-            <option value="جامعة الأزهر - غزة"></option>
-            <option value="جامعة الأقصى"></option>
-            <option value="جامعة فلسطين"></option>
-            <option value="الكلية الجامعية للعلوم التطبيقية"></option>
-            <option value="جامعة القدس المفتوحة"></option>
-            <option value="جامعة الإسراء"></option>
-            <option value="طالب مدرسة / تعليم مهني"></option>
-          </datalist>
+          <select id="suUniversity" class="form-control" required onchange="toggleOtherInput('suUniversity','suUniversityOther')">
+            <option value="">اختر الجامعة أو المؤسسة...</option>
+            <option value="الجامعة الإسلامية بغزة">الجامعة الإسلامية بغزة</option>
+            <option value="جامعة الأزهر - غزة">جامعة الأزهر - غزة</option>
+            <option value="جامعة الأقصى">جامعة الأقصى</option>
+            <option value="جامعة فلسطين">جامعة فلسطين</option>
+            <option value="الكلية الجامعية للعلوم التطبيقية">الكلية الجامعية للعلوم التطبيقية</option>
+            <option value="جامعة القدس المفتوحة">جامعة القدس المفتوحة</option>
+            <option value="جامعة الإسراء">جامعة الإسراء</option>
+            <option value="جامعة غزة">جامعة غزة</option>
+            <option value="كلية فلسطين التقنية">كلية فلسطين التقنية</option>
+            <option value="طالب مدرسة / ثانوية عامة">طالب مدرسة / ثانوية عامة</option>
+            <option value="تعليم مهني / مستقل">تعليم مهني / مستقل</option>
+            <option value="__other__">أخرى (تحديد يدوي)</option>
+          </select>
+          <input id="suUniversityOther" type="text" class="form-control" style="display:none;margin-top:6px;" placeholder="اكتب اسم الجامعة..." />
         </div>
         <div class="form-group">
           <label>الكلية</label>
-          <input id="suCollege" type="text" list="collegesList" class="form-control" placeholder="مثال: كلية الهندسة / تكنولوجيا المعلومات" />
-          <datalist id="collegesList">
-            <option value="كلية الهندسة"></option>
-            <option value="كلية تكنولوجيا المعلومات"></option>
-            <option value="كلية العلوم"></option>
-            <option value="كلية الاقتصاد والعلوم الإدارية"></option>
-            <option value="كلية الطب والعلوم الصحية"></option>
-            <option value="كلية التربية"></option>
-            <option value="كلية الآداب والإعلام"></option>
-          </datalist>
+          <select id="suCollege" class="form-control" onchange="toggleOtherInput('suCollege','suCollegeOther')">
+            <option value="">اختر الكلية (اختياري)...</option>
+            <option value="كلية الهندسة">كلية الهندسة</option>
+            <option value="كلية تكنولوجيا المعلومات">كلية تكنولوجيا المعلومات</option>
+            <option value="كلية العلوم">كلية العلوم</option>
+            <option value="كلية الاقتصاد والعلوم الإدارية">كلية الاقتصاد والعلوم الإدارية</option>
+            <option value="كلية الطب والعلوم الصحية">كلية الطب والعلوم الصحية</option>
+            <option value="كلية الصيدلة">كلية الصيدلة</option>
+            <option value="كلية التمريض">كلية التمريض</option>
+            <option value="كلية التربية">كلية التربية</option>
+            <option value="كلية الآداب والإعلام">كلية الآداب والإعلام</option>
+            <option value="كلية الشريعة والقانون">كلية الشريعة والقانون</option>
+            <option value="مرحلة مدرسية / غير جامعي">مرحلة مدرسية / غير جامعي</option>
+            <option value="__other__">أخرى (تحديد يدوي)</option>
+          </select>
+          <input id="suCollegeOther" type="text" class="form-control" style="display:none;margin-top:6px;" placeholder="اكتب اسم الكلية..." />
         </div>
       </div>
 
       <div class="form-grid-2">
         <div class="form-group">
           <label>التخصص *</label>
-          <input id="suMajor" type="text" class="form-control" required placeholder="مثال: هندسة معمارية / برمجة / أمن سيبراني" />
+          <select id="suMajor" class="form-control" required onchange="toggleOtherInput('suMajor','suMajorOther')">
+            <option value="">اختر التخصص...</option>
+            <optgroup label="الهندسة والتقنية والبرمجة">
+              <option value="هندسة معمارية">هندسة معمارية</option>
+              <option value="هندسة مدنية">هندسة مدنية</option>
+              <option value="هندسة كهربائية">هندسة كهربائية</option>
+              <option value="هندسة حاسوب">هندسة حاسوب</option>
+              <option value="هندسة برمجيات">هندسة برمجيات</option>
+              <option value="علوم حاسوب">علوم حاسوب</option>
+              <option value="تكنولوجيا المعلومات">تكنولوجيا المعلومات</option>
+              <option value="الأمن السيبراني">الأمن السيبراني</option>
+              <option value="تطوير الويب والتطبيقات">تطوير الويب والتطبيقات</option>
+              <option value="الذكاء الاصطناعي وعلوم البيانات">الذكاء الاصطناعي وعلوم البيانات</option>
+              <option value="التصميم الجرافيكي والوسائط المتعددة">التصميم الجرافيكي والوسائط المتعددة</option>
+              <option value="هندسة صناعية">هندسة صناعية</option>
+              <option value="هندسة ميكانيكية">هندسة ميكانيكية</option>
+            </optgroup>
+            <optgroup label="الإدارة والعلوم والصحية والآداب">
+              <option value="إدارة أعمال">إدارة أعمال</option>
+              <option value="محاسبة">محاسبة</option>
+              <option value="تسويق رقمي">تسويق رقمي</option>
+              <option value="طب بشري">طب بشري</option>
+              <option value="صيدلة">صيدلة</option>
+              <option value="تمريض">تمريض</option>
+              <option value="تحاليل طبية">تحاليل طبية</option>
+              <option value="لغة إنجليزية / ترجمة">لغة إنجليزية / ترجمة</option>
+              <option value="إعلام وعلاقات عامة">إعلام وعلاقات عامة</option>
+              <option value="تربية وتعليم أساسي">تربية وتعليم أساسي</option>
+              <option value="طالب مدرسة (علمي / أدبي)">طالب مدرسة (علمي / أدبي)</option>
+            </optgroup>
+            <option value="__other__">أخرى (تحديد يدوي)</option>
+          </select>
+          <input id="suMajorOther" type="text" class="form-control" style="display:none;margin-top:6px;" placeholder="اكتب اسم التخصص..." />
         </div>
         <div class="form-group">
           <label>المستوى / السنة الدراسية</label>
           <select id="suStudyYear" class="form-control">
-            <option value="">اختر المستوى الدراسي (اختياري)</option>
+            <option value="">اختر المستوى الدراسي (اختياري)...</option>
             <option value="سنة أولى">سنة أولى</option>
             <option value="سنة ثانية">سنة ثانية</option>
             <option value="سنة ثالثة">سنة ثالثة</option>
@@ -182,6 +227,24 @@
     const ALLOWED_EXTS = ["png", "jpg", "jpeg", "webp"];
     let selectedPhotoImg = null;
     let selectedPhotoRatio = 1;
+
+    function toggleOtherInput(selId, otherId) {
+      const sel = document.getElementById(selId);
+      const oth = document.getElementById(otherId);
+      if (!sel || !oth) return;
+      const isOther = sel.value === "__other__";
+      oth.style.display = isOther ? "block" : "none";
+      oth.required = isOther && sel.required;
+      if (!isOther) oth.value = "";
+    }
+
+    function getSelectOrOther(selId, otherId) {
+      const sel = document.getElementById(selId);
+      const oth = document.getElementById(otherId);
+      if (!sel) return "";
+      if (sel.value === "__other__") return (oth?.value || "").trim();
+      return sel.value.trim();
+    }
 
     function clearSelectedPhoto() {
       selectedPhotoImg = null;
@@ -295,10 +358,10 @@
       const full_name = document.getElementById("suName").value.trim();
       const email = document.getElementById("suEmail").value.trim().toLowerCase();
       const whatsapp = document.getElementById("suPhone").value.trim();
-      const region = document.getElementById("suRegion").value.trim();
-      const university = document.getElementById("suUniversity").value.trim();
-      const college = document.getElementById("suCollege").value.trim();
-      const major = document.getElementById("suMajor").value.trim();
+      const region = getSelectOrOther("suRegion", "suRegionOther");
+      const university = getSelectOrOther("suUniversity", "suUniversityOther");
+      const college = getSelectOrOther("suCollege", "suCollegeOther");
+      const major = getSelectOrOther("suMajor", "suMajorOther");
       const study_year = document.getElementById("suStudyYear").value.trim();
       const password = document.getElementById("suPass").value;
       const confirmPass = document.getElementById("suPassConfirm").value;

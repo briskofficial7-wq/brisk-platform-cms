@@ -907,6 +907,83 @@
     <!-- 10. CERTIFICATES (QR) & ANNOUNCEMENTS                            -->
     <!-- ================================================================ -->
     <section id="tab-certs" class="tab-section">
+      <!-- CERTIFICATE TEMPLATE STUDIO (PER-COURSE CUSTOMIZATION) -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🎨 استوديو قوالب الشهادات (تخصيص نص وتصميم كل شهادة حسب الكورس)</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="deleteCourseCertTplBtn" class="btn btn-danger btn-sm" style="display:none;" onclick="deleteCourseCertTemplate()">🗑️ حذف تخصيص هذا الكورس</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetCertTemplateForm()">استعادة النص الافتراضي</button>
+          </div>
+        </div>
+
+        <form id="certTemplateForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label>اختر الدورة التدريبية لتخصيص شهادتها *</label>
+              <select id="ctCourseTarget" class="form-control" onchange="loadCertTemplateForTarget()"></select>
+            </div>
+            <div class="form-group">
+              <label>العنوان الرئيسي للشهادة (بالعربية) *</label>
+              <input id="ctTitleAr" class="form-control" required oninput="renderCertTemplatePreview()" placeholder="شهادة إتمام دورة تدريبية معتمدة" />
+            </div>
+            <div class="form-group">
+              <label>العنوان الفرعي (بالإنجليزية — اختياري)</label>
+              <input id="ctTitleEn" class="form-control" dir="ltr" oninput="renderCertTemplatePreview()" placeholder="Certificate of Completion" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>جملة المقدمة (قبل اسم المتدرب)</label>
+            <input id="ctIntroText" class="form-control" oninput="renderCertTemplatePreview()" placeholder="تشهد شركة BRISK للتطوير والتدريب بأن المتدرب/ة:" />
+          </div>
+
+          <div class="form-group">
+            <label>متن الشهادة المخصص لهذا الكورس (يدعم المتغيرات الذكية أدناه) *</label>
+            <textarea id="ctBodyText" class="form-control" rows="2" required oninput="renderCertTemplatePreview()"></textarea>
+            <div class="placeholder-chips">
+              <span style="font-size:11.5px;color:var(--text-muted);font-weight:700;">إدراج متغير تلقائي:</span>
+              <button type="button" class="placeholder-chip" onclick="insertCertVar('ctBodyText','{course_title}')">{course_title} اسم الدورة</button>
+              <button type="button" class="placeholder-chip" onclick="insertCertVar('ctBodyText','{hours}')">{hours} الساعات</button>
+              <button type="button" class="placeholder-chip" onclick="insertCertVar('ctBodyText','{student_name}')">{student_name} اسم الطالب</button>
+              <button type="button" class="placeholder-chip" onclick="insertCertVar('ctBodyText','{date}')">{date} تاريخ الإصدار</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>نص إضافي / محاور أو تميّز خاص بالكورس (اختياري)</label>
+            <textarea id="ctExtraText" class="form-control" rows="2" oninput="renderCertTemplatePreview()" placeholder="مثال: وذلك بعد اجتيازه بنجاح للمشاريع التطبيقية والاختبار العملي في مسار البرمجة والأمن السيبراني..."></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group"><label>اسم الموقّع الأول</label><input id="ctSigner1Name" class="form-control" oninput="renderCertTemplatePreview()" /></div>
+            <div class="form-group"><label>صفة الموقّع الأول</label><input id="ctSigner1Title" class="form-control" oninput="renderCertTemplatePreview()" /></div>
+            <div class="form-group"><label>اسم الموقّع الثاني (مثلاً مدرب الكورس)</label><input id="ctSigner2Name" class="form-control" oninput="renderCertTemplatePreview()" /></div>
+            <div class="form-group"><label>صفة الموقّع الثاني</label><input id="ctSigner2Title" class="form-control" oninput="renderCertTemplatePreview()" /></div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group"><label>اللون الأساسي للشهادة</label><input id="ctPrimary" type="color" class="form-control" style="height:42px;padding:4px;" value="#4C2481" oninput="renderCertTemplatePreview()" /></div>
+            <div class="form-group"><label>اللون الذهبي / الإطار</label><input id="ctAccent" type="color" class="form-control" style="height:42px;padding:4px;" value="#e6b036" oninput="renderCertTemplatePreview()" /></div>
+            <div class="form-group" style="display:flex;align-items:flex-end;">
+              <div style="display:flex;gap:12px;flex-wrap:wrap;padding:6px 0;">
+                <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="ctShowLogo" checked onchange="renderCertTemplatePreview()" /> الشعار</label>
+                <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="ctShowQr" checked onchange="renderCertTemplatePreview()" /> رمز QR</label>
+                <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="ctShowMem" checked onchange="renderCertTemplatePreview()" /> رقم العضوية</label>
+                <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="ctShowDate" checked onchange="renderCertTemplatePreview()" /> التاريخ</label>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" id="saveCertTplBtn" class="btn btn-primary" style="width:100%;">💾 حفظ واعتماد قالب الشهادة</button>
+        </form>
+
+        <div style="margin-top:20px;padding-top:16px;border-top:2px solid var(--border);">
+          <strong style="color:var(--purple);display:block;margin-bottom:12px;">👁️ معاينة حيّة فورية للشهادة (كما ستظهر للطالب وعند التحقق بـ QR):</strong>
+          <div id="certTemplateLivePreview"></div>
+        </div>
+      </div>
+
       <div class="grid-2">
         <div class="card">
           <div class="card-header"><span class="card-title">🏆 طلبات اعتماد الشهادات (QR)</span></div>
@@ -1286,6 +1363,7 @@
     let documentsArchive = [];
     let studentInvoices = [];
     let adminFaqs = [];
+    let certTemplates = [];
     let siteSettings = { id: "default", instagram_url: "https://instagram.com/brisk_2026", facebook_url: "https://facebook.com/BRISK.Official", whatsapp_url: "https://wa.me/970593696413", email: "briskofficial7@gmail.com", phone: "+970 59 369-6413", ai_edge_function_url: "" };
 
     let cmsPages = [];
@@ -1415,7 +1493,7 @@
     }
 
     async function loadAdminAll() {
-      const [uRes, tmRes, pRes, cRes, eRes, tRes, tsRes, mRes, rRes, ctRes, msgRes, audRes, fxRes, bdRes, ceRes, fSetRes, mcRes, mhRes, docRes, invRes, faqRes, ssRes] = await Promise.all([
+      const [uRes, tmRes, pRes, cRes, eRes, tRes, tsRes, mRes, rRes, ctRes, msgRes, audRes, fxRes, bdRes, ceRes, fSetRes, mcRes, mhRes, docRes, invRes, faqRes, ssRes, ctplRes] = await Promise.all([
         window.sb.from("profiles").select("*").order("created_at", { ascending: false }),
         window.sb.from("team_members").select("*").order("hierarchy_level", { ascending: true }).order("sort_order", { ascending: true }),
         window.sb.from("projects").select("*").order("created_at", { ascending: false }),
@@ -1437,7 +1515,8 @@
         window.sb.from("documents_archive").select("*").order("created_at", { ascending: false }),
         window.sb.from("student_invoices").select("*").order("issued_at", { ascending: false }),
         window.sb.from("faqs").select("*").order("sort_order", { ascending: true }),
-        window.sb.from("site_settings").select("*").eq("id", "default").maybeSingle()
+        window.sb.from("site_settings").select("*").eq("id", "default").maybeSingle(),
+        window.sb.from("certificate_templates").select("*")
       ]);
 
       profiles = uRes.data || [];
@@ -1461,6 +1540,7 @@
       documentsArchive = docRes.data || [];
       studentInvoices = invRes?.data || [];
       adminFaqs = faqRes?.data || [];
+      certTemplates = ctplRes?.data || [];
       if (ssRes?.data) siteSettings = { ...siteSettings, ...ssRes.data };
       syncSiteSettingsInputs();
       syncFinanceSettingsInputs();
@@ -1510,6 +1590,7 @@
       renderMeetingsUI();
       renderReportsUI(pMap, cMap);
       renderCertsUI(pMap, cMap);
+      initCertTemplateStudioUI();
       renderAuditAndMessages(pMap);
     }
 
@@ -3772,6 +3853,151 @@
       await loadAdminAll();
     }
 
+    function initCertTemplateStudioUI() {
+      const sel = document.getElementById("ctCourseTarget");
+      if (!sel) return;
+      const prevVal = sel.value || "default";
+      const customIds = new Set(certTemplates.filter(t => t.course_id).map(t => String(t.course_id)));
+      sel.innerHTML = `<option value="default">🌐 القالب الافتراضي العام (لجميع الدورات)</option>` + courses.map(c => {
+        const mark = customIds.has(String(c.id)) ? " ✅ (مخصّص)" : "";
+        return `<option value="${c.id}">🎓 ${BRISK.escapeHtml(c.title)}${mark}</option>`;
+      }).join("");
+      sel.value = Array.from(sel.options).some(o => o.value === prevVal) ? prevVal : "default";
+      loadCertTemplateForTarget();
+    }
+
+    function loadCertTemplateForTarget() {
+      const target = document.getElementById("ctCourseTarget")?.value || "default";
+      const isDefault = target === "default";
+      const existingCourseTpl = !isDefault ? certTemplates.find(t => String(t.course_id) === String(target) || String(t.id) === String(target)) : null;
+      const eff = BRISK.resolveCertTemplate(isDefault ? null : target, certTemplates);
+
+      document.getElementById("ctTitleAr").value = eff.title_ar || "";
+      document.getElementById("ctTitleEn").value = eff.title_en || "";
+      document.getElementById("ctIntroText").value = eff.intro_text || "";
+      document.getElementById("ctBodyText").value = eff.body_text || "";
+      document.getElementById("ctExtraText").value = eff.extra_text || "";
+      document.getElementById("ctSigner1Name").value = eff.signer1_name || "";
+      document.getElementById("ctSigner1Title").value = eff.signer1_title || "";
+      document.getElementById("ctSigner2Name").value = eff.signer2_name || "";
+      document.getElementById("ctSigner2Title").value = eff.signer2_title || "";
+      document.getElementById("ctPrimary").value = eff.primary_color || "#4C2481";
+      document.getElementById("ctAccent").value = eff.accent_color || "#e6b036";
+      document.getElementById("ctShowLogo").checked = eff.show_logo !== false;
+      document.getElementById("ctShowQr").checked = eff.show_qr !== false;
+      document.getElementById("ctShowMem").checked = eff.show_member_code !== false;
+      document.getElementById("ctShowDate").checked = eff.show_date !== false;
+
+      const delBtn = document.getElementById("deleteCourseCertTplBtn");
+      if (delBtn) delBtn.style.display = (!isDefault && existingCourseTpl) ? "inline-flex" : "none";
+      renderCertTemplatePreview();
+    }
+
+    function readCertTemplateForm() {
+      const target = document.getElementById("ctCourseTarget")?.value || "default";
+      return {
+        id: target === "default" ? "default" : target,
+        course_id: target === "default" ? null : target,
+        title_ar: document.getElementById("ctTitleAr").value.trim(),
+        title_en: document.getElementById("ctTitleEn").value.trim() || null,
+        intro_text: document.getElementById("ctIntroText").value.trim(),
+        body_text: document.getElementById("ctBodyText").value.trim(),
+        extra_text: document.getElementById("ctExtraText").value.trim() || null,
+        signer1_name: document.getElementById("ctSigner1Name").value.trim(),
+        signer1_title: document.getElementById("ctSigner1Title").value.trim(),
+        signer2_name: document.getElementById("ctSigner2Name").value.trim(),
+        signer2_title: document.getElementById("ctSigner2Title").value.trim(),
+        primary_color: document.getElementById("ctPrimary").value || "#4C2481",
+        accent_color: document.getElementById("ctAccent").value || "#e6b036",
+        show_logo: document.getElementById("ctShowLogo").checked,
+        show_qr: document.getElementById("ctShowQr").checked,
+        show_member_code: document.getElementById("ctShowMem").checked,
+        show_date: document.getElementById("ctShowDate").checked
+      };
+    }
+
+    function renderCertTemplatePreview() {
+      const box = document.getElementById("certTemplateLivePreview");
+      if (!box) return;
+      const tpl = readCertTemplateForm();
+      const target = document.getElementById("ctCourseTarget")?.value || "default";
+      const courseObj = target !== "default" ? courses.find(c => String(c.id) === String(target)) : (courses[0] || null);
+      const previewCert = {
+        certificate_code: "BRISK-2026-0001",
+        student_name: ctx?.profile?.full_name || "اسم الطالب المتدرب",
+        membership_code: ctx?.profile?.membership_code || "BRISK-2026-0001",
+        course_id: courseObj?.id || null,
+        course_title: courseObj?.title || "الدورة التدريبية المتخصصة",
+        course_hours: courseObj?.hours || 30,
+        issued_at: new Date().toISOString()
+      };
+      box.innerHTML = BRISK.renderCertificateHTML(previewCert, tpl, { hideActions: false });
+    }
+
+    function insertCertVar(fieldId, varStr) {
+      const el = document.getElementById(fieldId);
+      if (!el) return;
+      const start = el.selectionStart ?? el.value.length;
+      const end = el.selectionEnd ?? el.value.length;
+      el.value = el.value.slice(0, start) + varStr + el.value.slice(end);
+      el.focus();
+      renderCertTemplatePreview();
+    }
+
+    function resetCertTemplateForm() {
+      const d = BRISK.DEFAULT_CERT_TEMPLATE;
+      document.getElementById("ctTitleAr").value = d.title_ar;
+      document.getElementById("ctTitleEn").value = d.title_en;
+      document.getElementById("ctIntroText").value = d.intro_text;
+      document.getElementById("ctBodyText").value = d.body_text;
+      document.getElementById("ctExtraText").value = "";
+      document.getElementById("ctSigner1Name").value = d.signer1_name;
+      document.getElementById("ctSigner1Title").value = d.signer1_title;
+      document.getElementById("ctSigner2Name").value = d.signer2_name;
+      document.getElementById("ctSigner2Title").value = d.signer2_title;
+      document.getElementById("ctPrimary").value = d.primary_color;
+      document.getElementById("ctAccent").value = d.accent_color;
+      document.getElementById("ctShowLogo").checked = true;
+      document.getElementById("ctShowQr").checked = true;
+      document.getElementById("ctShowMem").checked = true;
+      document.getElementById("ctShowDate").checked = true;
+      renderCertTemplatePreview();
+    }
+
+    document.getElementById("certTemplateForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("saveCertTplBtn");
+      btn.disabled = true; btn.textContent = "جاري حفظ القالب...";
+      try {
+        const payload = {
+          ...readCertTemplateForm(),
+          updated_by: ctx.user.id,
+          updated_at: new Date().toISOString()
+        };
+        const { error } = await window.sb.from("certificate_templates").upsert(payload);
+        if (error) throw error;
+        await BRISK.getCertificateTemplates(true);
+        await BRISK.logAudit("certificate_template_saved", "certificate_templates", payload.id, { course_id: payload.course_id });
+        BRISK.toast("تم حفظ واعتماد قالب الشهادة بنجاح!", "success");
+        await loadAdminAll();
+      } catch (err) {
+        BRISK.toast("تعذر حفظ قالب الشهادة: " + err.message, "error");
+      } finally {
+        btn.disabled = false; btn.textContent = "💾 حفظ واعتماد قالب الشهادة";
+      }
+    });
+
+    async function deleteCourseCertTemplate() {
+      const target = document.getElementById("ctCourseTarget")?.value || "default";
+      if (target === "default") return;
+      if (!confirm("حذف تخصيص شهادة هذه الدورة والعودة للقالب الافتراضي العام؟")) return;
+      const { error } = await window.sb.from("certificate_templates").delete().eq("id", target);
+      if (error) return BRISK.toast(error.message, "error");
+      await BRISK.getCertificateTemplates(true);
+      BRISK.toast("تمت استعادة القالب الافتراضي لهذه الدورة.", "success");
+      await loadAdminAll();
+    }
+
     document.getElementById("adminAnnForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const { error } = await window.sb.from("announcements").insert({
@@ -4232,6 +4458,7 @@
             student_invoices: studentInvoices,
             faqs: adminFaqs,
             site_settings: [siteSettings],
+            certificate_templates: certTemplates,
             certificates: certs,
             meetings,
             announcements: annRes.data || [],
@@ -4260,7 +4487,7 @@
         const text = await file.text();
         const parsed = JSON.parse(text);
         if (!parsed?.tables) throw new Error("صيغة ملف النسخة الاحتياطية غير صالحة.");
-        const restorable = ["cms_pages", "cms_blocks", "team_members", "projects", "finance_settings", "finance_budgets", "finance_transactions", "faqs", "site_settings", "announcements"];
+        const restorable = ["cms_pages", "cms_blocks", "team_members", "projects", "finance_settings", "finance_budgets", "finance_transactions", "faqs", "site_settings", "certificate_templates", "announcements"];
         let restoredRows = 0;
         for (const tbl of restorable) {
           const rows = parsed.tables[tbl];

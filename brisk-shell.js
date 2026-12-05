@@ -9,6 +9,26 @@ window.BRISK = (function () {
   let cmsPagesCache = null;
   let smartIdCache = null;
   let siteSettingsCache = null;
+  let certTemplatesCache = null;
+  const DEFAULT_CERT_TEMPLATE = {
+    id: "default",
+    course_id: null,
+    title_ar: "شهادة إتمام دورة تدريبية معتمدة",
+    title_en: "Certificate of Completion",
+    intro_text: "تشهد شركة BRISK للتطوير والتدريب بأن المتدرب/ة:",
+    body_text: "قد اجتاز/ت بنجاح جميع متطلبات دورة «{course_title}» بواقع ({hours}) ساعة تدريبية وتطبيقية معتمدة.",
+    extra_text: "",
+    signer1_name: "م. أحمد أبو دقة",
+    signer1_title: "المدير التنفيذي — BRISK",
+    signer2_name: "إدارة الأكاديمية والتدريب",
+    signer2_title: "شركة بريسك — BRISK",
+    primary_color: "#4C2481",
+    accent_color: "#e6b036",
+    show_logo: true,
+    show_qr: true,
+    show_member_code: true,
+    show_date: true
+  };
   const DEFAULT_SITE_SETTINGS = {
     id: "default",
     instagram_url: "https://instagram.com/brisk_2026",
@@ -795,6 +815,130 @@ window.BRISK = (function () {
     `;
   }
 
+  // =========================================================================
+  // BRISK CUSTOMIZABLE CERTIFICATE TEMPLATE ENGINE (PER-COURSE + DEFAULT)
+  // =========================================================================
+  async function getCertificateTemplates(forceRefresh = false) {
+    if (certTemplatesCache && !forceRefresh) return certTemplatesCache;
+    try {
+      const { data, error } = await window.sb.from("certificate_templates").select("*");
+      if (!error && Array.isArray(data)) {
+        certTemplatesCache = data;
+        return certTemplatesCache;
+      }
+    } catch (_) {}
+    certTemplatesCache = [];
+    return certTemplatesCache;
+  }
+
+  function resolveCertTemplate(courseId = null, listOverride = null) {
+    const list = Array.isArray(listOverride) ? listOverride : (certTemplatesCache || []);
+    const globalDef = list.find(t => t.id === "default" || !t.course_id) || {};
+    const courseTpl = courseId ? (list.find(t => String(t.course_id) === String(courseId) || String(t.id) === String(courseId)) || {}) : {};
+    const clean = (obj) => Object.fromEntries(Object.entries(obj || {}).filter(([, v]) => v !== null && v !== undefined));
+    return { ...DEFAULT_CERT_TEMPLATE, ...clean(globalDef), ...clean(courseTpl) };
+  }
+
+  function interpolateCertText(tplStr, vars) {
+    if (!tplStr) return "";
+    return String(tplStr)
+      .replace(/\{student_name\}/g, vars.student_name || "")
+      .replace(/\{course_title\}/g, vars.course_title || "")
+      .replace(/\{hours\}/g, String(vars.hours ?? 0))
+      .replace(/\{date\}/g, vars.date || "")
+      .replace(/\{cert_code\}/g, vars.cert_code || "")
+      .replace(/\{member_code\}/g, vars.member_code || "");
+  }
+
+  function renderCertificateHTML(certData, tplOverride = null, options = {}) {
+    const d = certData || {};
+    const courseId = d.course_id || null;
+    const tpl = tplOverride ? { ...DEFAULT_CERT_TEMPLATE, ...tplOverride } : resolveCertTemplate(courseId);
+    const prim = tpl.primary_color || "#4C2481";
+    const gold = tpl.accent_color || "#e6b036";
+    const certCode = d.certificate_code || "BRISK-2026-CERT";
+    const studentName = d.student_name || currentProfile?.full_name || "اسم المتدرب";
+    const memberCode = d.membership_code || currentProfile?.membership_code || "—";
+    const courseTitle = d.course_title || d.courses?.title || "الدورة التدريبية";
+    const courseHours = d.course_hours ?? d.courses?.hours ?? 0;
+    const issueDate = formatDate(d.issued_at || d.created_at || new Date().toISOString());
+
+    const vars = {
+      student_name: studentName,
+      course_title: courseTitle,
+      hours: courseHours,
+      date: issueDate,
+      cert_code: certCode,
+      member_code: memberCode
+    };
+
+    const titleAr = interpolateCertText(tpl.title_ar, vars);
+    const titleEn = interpolateCertText(tpl.title_en, vars);
+    const introTxt = interpolateCertText(tpl.intro_text, vars);
+    const bodyTxt = interpolateCertText(tpl.body_text, vars);
+    const extraTxt = interpolateCertText(tpl.extra_text, vars);
+    const s1Name = interpolateCertText(tpl.signer1_name, vars);
+    const s1Title = interpolateCertText(tpl.signer1_title, vars);
+    const s2Name = interpolateCertText(tpl.signer2_name, vars);
+    const s2Title = interpolateCertText(tpl.signer2_title, vars);
+
+    const qrUrl = getQrUrl("cert", certCode, 180);
+    const vUrl = getVerifyUrl("cert", certCode);
+    const elId = "cert_box_" + Math.random().toString(36).slice(2, 9);
+
+    return `
+      <div style="margin-bottom:18px;">
+        <div id="${elId}" class="brisk-cert-sheet" style="border:6px double ${gold};outline:2px solid ${prim};outline-offset:-10px;">
+          <div class="brisk-cert-watermark"></div>
+          <div class="brisk-cert-inner" style="border:1.5px solid rgba(76,36,129,0.18);">
+            ${tpl.show_logo !== false ? `<img src="./brisk-logo.png" alt="BRISK" style="height:64px;margin:0 auto 10px;display:block;object-fit:contain;" />` : ""}
+            <h2 style="color:${prim};font-size:23px;font-weight:900;margin-bottom:2px;">${escapeHtml(titleAr)}</h2>
+            ${titleEn ? `<div style="font-size:12.5px;font-weight:800;letter-spacing:1.4px;color:${gold};text-transform:uppercase;margin-bottom:12px;" dir="ltr">${escapeHtml(titleEn)}</div>` : `<div style="height:8px;"></div>`}
+
+            <p style="font-size:15px;color:#453F5E;margin-bottom:4px;">${escapeHtml(introTxt)}</p>
+            <div class="brisk-cert-name-line" style="color:${prim};border-bottom-color:${gold};">${escapeHtml(studentName)}</div>
+            <p style="font-size:15.5px;color:#1F1A2E;line-height:1.85;max-width:660px;margin:6px auto 0;font-weight:600;">${escapeHtml(bodyTxt)}</p>
+            ${extraTxt ? `<p style="font-size:13.5px;color:#524E68;line-height:1.75;max-width:640px;margin:10px auto 0;padding:8px 14px;background:rgba(76,36,129,0.05);border-radius:10px;">${escapeHtml(extraTxt)}</p>` : ""}
+
+            <div class="brisk-cert-sigs">
+              <div class="brisk-cert-sig-col">
+                <div style="font-weight:900;color:${prim};">${escapeHtml(s1Name)}</div>
+                <div class="brisk-cert-sig-line" style="background:${prim};"></div>
+                <div style="font-size:11.5px;color:#5F5A72;">${escapeHtml(s1Title)}</div>
+              </div>
+
+              <div style="text-align:center;">
+                ${tpl.show_qr !== false ? `
+                  <div class="cert-qr-box" style="margin:0 auto 4px;border-color:${gold};">
+                    <img src="${escapeHtml(qrUrl)}" alt="QR ${escapeHtml(certCode)}" crossorigin="anonymous" />
+                  </div>
+                ` : ""}
+                <div style="font-size:11px;font-weight:800;color:${prim};font-family:monospace;" dir="ltr">${escapeHtml(certCode)}</div>
+                ${tpl.show_member_code !== false ? `<div style="font-size:10.5px;color:#5F5A72;">العضوية: <span dir="ltr">${escapeHtml(memberCode)}</span></div>` : ""}
+                ${tpl.show_date !== false ? `<div style="font-size:10.5px;color:#5F5A72;">التاريخ: ${escapeHtml(issueDate)}</div>` : ""}
+              </div>
+
+              <div class="brisk-cert-sig-col">
+                <div style="font-weight:900;color:${prim};">${escapeHtml(s2Name)}</div>
+                <div class="brisk-cert-sig-line" style="background:${prim};"></div>
+                <div style="font-size:11.5px;color:#5F5A72;">${escapeHtml(s2Title)}</div>
+              </div>
+            </div>
+
+            <div style="margin-top:12px;font-size:10px;font-weight:800;color:${prim};letter-spacing:0.6px;">BRISK — ابتكر • طوّر • أمّن</div>
+          </div>
+        </div>
+        ${options.hideActions ? "" : `
+          <div class="no-print" style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="BRISK.downloadElementAsPng('${elId}', '${escapeHtml(certCode)}.png')">📸 تحميل الشهادة (PNG)</button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+            <a href="${escapeHtml(vUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🔍 التحقق من الشهادة (QR)</a>
+          </div>
+        `}
+      </div>
+    `;
+  }
+
   function renderMediaGallery(mediaItems, position) {
     if (!Array.isArray(mediaItems) || !mediaItems.length || position === "none") return "";
     const cards = mediaItems.map(m => {
@@ -1472,7 +1616,7 @@ window.BRISK = (function () {
   }
 
   async function renderShell(portalTitle) {
-    const [pagesList] = await Promise.all([getCmsPages(), getSmartIdSettings(), getSiteSettings()]);
+    const [pagesList] = await Promise.all([getCmsPages(), getSmartIdSettings(), getSiteSettings(), getCertificateTemplates()]);
     const visPages = pagesList.filter(p => p.is_visible !== false);
     const drawerLinksHTML = visPages.map(p =>
       `<button class="drawer-item drawer-cms-item" data-slug="${escapeHtml(p.slug)}" onclick="BRISK.showInfoPage('${escapeHtml(p.slug)}')">${escapeHtml(p.icon || "📄")} ${escapeHtml(currentLang === "en" ? (p.title_en || p.title_ar) : p.title_ar)}</button>`
@@ -1609,6 +1753,10 @@ window.BRISK = (function () {
     getSmartIdSettings,
     getSiteSettings,
     renderSocialIconsHTML,
+    getCertificateTemplates,
+    resolveCertTemplate,
+    renderCertificateHTML,
+    DEFAULT_CERT_TEMPLATE,
     downloadElementAsPng,
     getCmsPages,
     openImageLightbox,

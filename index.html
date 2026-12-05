@@ -420,7 +420,10 @@
           <strong style="color:var(--purple);">BRISK</strong> — <span id="footerSlogan">ابتكر • طوّر • أمّن</span>
         </div>
       </div>
-      <div id="footerCopy">© 2026 شركة BRISK — جميع الحقوق محفوظة</div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
+        <div id="footerCopy">© 2026 شركة BRISK — جميع الحقوق محفوظة</div>
+        <div id="footerSocialIcons" class="footer-social-icons"></div>
+      </div>
     </div>
   </footer>
 
@@ -671,19 +674,42 @@
       return m ? `https://www.youtube.com/embed/${m[1]}` : null;
     }
 
+    function getEffectiveSocials() {
+      const s = siteSettings || {};
+      return {
+        instagram_url: (s.instagram_url && String(s.instagram_url).trim()) || DEFAULT_SITE_SETTINGS.instagram_url,
+        facebook_url: (s.facebook_url && String(s.facebook_url).trim()) || DEFAULT_SITE_SETTINGS.facebook_url,
+        whatsapp_url: (s.whatsapp_url && String(s.whatsapp_url).trim()) || DEFAULT_SITE_SETTINGS.whatsapp_url,
+        email: (s.email && String(s.email).trim()) || DEFAULT_SITE_SETTINGS.email
+      };
+    }
+
+    const SOCIAL_SVGS = {
+      ig: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`,
+      fb: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>`,
+      wa: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
+      mail: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`
+    };
+
     function renderSocialBar() {
-      const s = siteSettings || DEFAULT_SITE_SETTINGS;
+      const s = getEffectiveSocials();
       const isEn = lang === "en";
-      const igSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`;
-      const fbSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>`;
-      const waSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`;
-      const mailSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`;
       return `<div class="social-icons-bar">
-        ${s.instagram_url ? `<a href="${esc(s.instagram_url)}" target="_blank" rel="noopener noreferrer" class="social-icon-btn instagram">${igSvg}<span>${isEn ? "Instagram" : "إنستغرام"}</span></a>` : ""}
-        ${s.facebook_url ? `<a href="${esc(s.facebook_url)}" target="_blank" rel="noopener noreferrer" class="social-icon-btn facebook">${fbSvg}<span>${isEn ? "Facebook" : "فيسبوك"}</span></a>` : ""}
-        ${s.whatsapp_url ? `<a href="${esc(s.whatsapp_url)}" target="_blank" rel="noopener noreferrer" class="social-icon-btn whatsapp">${waSvg}<span>${isEn ? "WhatsApp" : "واتساب"}</span></a>` : ""}
-        ${s.email ? `<a href="mailto:${esc(s.email)}" class="social-icon-btn email">${mailSvg}<span dir="ltr">${esc(s.email)}</span></a>` : ""}
+        <a href="${esc(s.instagram_url)}" target="_blank" rel="noopener noreferrer" class="social-icon-btn instagram">${SOCIAL_SVGS.ig}<span>${isEn ? "Instagram" : "إنستغرام"}</span></a>
+        <a href="${esc(s.facebook_url)}" target="_blank" rel="noopener noreferrer" class="social-icon-btn facebook">${SOCIAL_SVGS.fb}<span>${isEn ? "Facebook" : "فيسبوك"}</span></a>
+        <a href="${esc(s.whatsapp_url)}" target="_blank" rel="noopener noreferrer" class="social-icon-btn whatsapp">${SOCIAL_SVGS.wa}<span>${isEn ? "WhatsApp" : "واتساب"}</span></a>
+        <a href="mailto:${esc(s.email)}" class="social-icon-btn email">${SOCIAL_SVGS.mail}<span dir="ltr">${esc(s.email)}</span></a>
       </div>`;
+    }
+
+    function renderFooterSocialCircles() {
+      const s = getEffectiveSocials();
+      return `
+        <a href="${esc(s.instagram_url)}" target="_blank" rel="noopener noreferrer" class="footer-social-circle instagram" title="Instagram" aria-label="Instagram">${SOCIAL_SVGS.ig}</a>
+        <a href="${esc(s.facebook_url)}" target="_blank" rel="noopener noreferrer" class="footer-social-circle facebook" title="Facebook" aria-label="Facebook">${SOCIAL_SVGS.fb}</a>
+        <a href="${esc(s.whatsapp_url)}" target="_blank" rel="noopener noreferrer" class="footer-social-circle whatsapp" title="WhatsApp" aria-label="WhatsApp">${SOCIAL_SVGS.wa}</a>
+        <a href="mailto:${esc(s.email)}" class="footer-social-circle email" title="${esc(s.email)}" aria-label="Email">${SOCIAL_SVGS.mail}</a>
+      `;
     }
 
     // =========================================================================
@@ -1119,6 +1145,8 @@
         ? contactBlocks.map(renderBlockFull).join("")
         : `<div class="empty-state">${esc(t.noCms)}</div>`;
       document.getElementById("homeSocialIconsBox").innerHTML = renderSocialBar();
+      const fSoc = document.getElementById("footerSocialIcons");
+      if (fSoc) fSoc.innerHTML = renderFooterSocialCircles();
     }
 
     function renderCourses(targetId = "publicCoursesGrid") {
@@ -1335,6 +1363,7 @@
 
     (async () => {
       applyPubTheme(localStorage.getItem("brisk_theme") || "light");
+      applyLang();
       try {
         const { data: { session } } = await window.sb.auth.getSession();
         isLoggedIn = !!session;
@@ -1367,7 +1396,7 @@
         publishedCourses = cRes.data || [];
         teamMembers = tRes.data || [];
         publishedFaqs = fRes?.data || [];
-        if (sRes?.data) siteSettings = { ...DEFAULT_SITE_SETTINGS, ...sRes.data };
+        if (sRes?.data) { const cleanS = Object.fromEntries(Object.entries(sRes.data).filter(([, v]) => v !== null && v !== "")); siteSettings = { ...DEFAULT_SITE_SETTINGS, ...cleanS }; }
       } catch (_) {}
 
       applyLang();
