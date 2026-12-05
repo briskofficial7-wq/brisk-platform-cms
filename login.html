@@ -16,8 +16,9 @@
     <h1>تسجيل الدخول</h1>
     <p class="subtitle">أدخل بيانات حسابك للوصول إلى حسابك في شركة بريسك</p>
     <div id="loginAlert" class="alert-box"></div>
-    <div id="loginResendWrap" style="display:none;margin-bottom:14px;text-align:center;">
-      <button type="button" id="loginResendBtn" class="btn btn-outline">إعادة إرسال رسالة تأكيد البريد الإلكتروني</button>
+    <div id="loginResendWrap" style="display:none;margin-bottom:14px;display:none;gap:8px;flex-direction:column;">
+      <button type="button" id="loginGoOtpBtn" class="btn btn-gold">🔑 إدخال رمز التحقق (6 أرقام)</button>
+      <button type="button" id="loginResendBtn" class="btn btn-outline">📧 إعادة إرسال رمز التحقق إلى البريد الإلكتروني</button>
     </div>
 
     <form id="loginForm">
@@ -73,6 +74,17 @@
       try { sessionStorage.setItem("brisk_login_guard", JSON.stringify(obj)); } catch (_) {}
     }
 
+
+    const urlP = new URLSearchParams(window.location.search);
+    if (urlP.get("email")) document.getElementById("email").value = urlP.get("email");
+    if (urlP.get("verified") === "1") {
+      showAlert("loginAlert", "تم تأكيد بريدك الإلكتروني وحفظ بياناتك بنجاح! يمكنك الآن تسجيل الدخول.", "success");
+    }
+    document.getElementById("loginGoOtpBtn").addEventListener("click", () => {
+      const em = unconfirmedEmail || document.getElementById("email").value.trim();
+      window.location.href = `./verify-otp.html?mode=signup&email=${encodeURIComponent(em)}`;
+    });
+
     document.getElementById("loginResendBtn").addEventListener("click", async () => {
       if (!unconfirmedEmail) return;
       const b = document.getElementById("loginResendBtn");
@@ -108,7 +120,7 @@
       if (error || !data?.user) {
         if (error && /email not confirmed/i.test(error.message)) {
           unconfirmedEmail = email;
-          document.getElementById("loginResendWrap").style.display = "block";
+          document.getElementById("loginResendWrap").style.display = "flex";
           showAlert("loginAlert", "حسابك بانتظار التحقق من البريد الإلكتروني. يرجى تأكيد الرسالة المرسلة إلى بريدك أو إعادة إرسالها أدناه.");
         } else {
           const nextCount = (guard.count || 0) + 1;
@@ -128,14 +140,46 @@
       // Reset brute-force counter on valid credentials
       setLockState({ count: 0, until: 0 });
 
-      const { data: profile, error: profErr } = await window.sb
+      let { data: profile, error: profErr } = await window.sb
         .from("profiles")
-        .select("role, is_active, account_status, rejection_reason")
+        .select("*")
         .eq("id", data.user.id)
         .maybeSingle();
 
+      // Self-heal: if user exists in Auth but missing in profiles table, create/restore profile automatically
+      if (!profErr && !profile) {
+        const meta = data.user.user_metadata || {};
+        const safeRole = "student";
+        const rpcRes = await window.sb.rpc("complete_signup_profile", {
+          p_full_name: meta.full_name || data.user.email.split("@")[0],
+          p_whatsapp: meta.whatsapp || null,
+          p_region: meta.region || null,
+          p_university: meta.university || null,
+          p_college: meta.college || null,
+          p_major: meta.major || null,
+          p_study_year: meta.study_year || null,
+          p_role: safeRole,
+          p_avatar_path: null,
+          p_avatar_settings: null
+        });
+        if (rpcRes.error) {
+          await window.sb.from("profiles").upsert({
+            id: data.user.id,
+            email: data.user.email,
+            full_name: meta.full_name || data.user.email.split("@")[0],
+            whatsapp: meta.whatsapp || null,
+            role: safeRole,
+            is_active: true
+          });
+        }
+        const retry = await window.sb.from("profiles").select("*").eq("id", data.user.id).maybeSingle();
+        profile = retry.data;
+        profErr = retry.error;
+      }
+
       if (profErr || !profile) {
-        showAlert("loginAlert", "تعذر قراءة بيانات الحساب من قاعدة البيانات. يرجى التواصل مع إدارة BRISK.");
+        const errHint = profErr?.message ? ` (${profErr.message})` : "";
+        showAlert("loginAlert", "تعذر قراءة بيانات الحساب من قاعدة البيانات. يرجى تشغيل كود الإصلاح في Supabase أو التواصل مع إدارة BRISK." + errHint);
         btn.disabled = false;
         btn.textContent = "تسجيل الدخول";
         return;

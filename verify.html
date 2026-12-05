@@ -307,7 +307,11 @@
 
               <div class="partner-meta-grid" style="margin-top:16px;">
                 <div class="partner-meta-box"><strong>${esc(t.role)}</strong>${esc(roleTxt)}</div>
-                ${data.department ? `<div class="partner-meta-box"><strong>${esc(t.dept)}</strong>${esc(data.department)}</div>` : ""}
+                ${data.region ? `<div class="partner-meta-box"><strong>${lang === "en" ? "Region" : "المنطقة"}</strong>${esc(data.region)}</div>` : ""}
+                ${(data.university || data.department) ? `<div class="partner-meta-box"><strong>${esc(t.dept)}</strong>${esc(data.university || data.department)}</div>` : ""}
+                ${data.college ? `<div class="partner-meta-box"><strong>${lang === "en" ? "College" : "الكلية"}</strong>${esc(data.college)}</div>` : ""}
+                ${data.major ? `<div class="partner-meta-box"><strong>${lang === "en" ? "Major" : "التخصص"}</strong>${esc(data.major)}</div>` : ""}
+                ${data.study_year ? `<div class="partner-meta-box"><strong>${lang === "en" ? "Academic Level" : "المستوى الدراسي"}</strong>${esc(data.study_year)}</div>` : ""}
                 <div class="partner-meta-box"><strong>${esc(t.joined)}</strong>${esc(fmtDate(data.joined_at))}</div>
                 <div class="partner-meta-box"><strong>${esc(t.status)}</strong>${esc(active ? t.active : t.suspended)}</div>
               </div>
@@ -326,7 +330,7 @@
               <span class="card-title">🪪 بطاقة العضوية الذكية — BRISK Smart ID</span>
               <span class="badge badge-purple" dir="ltr">${esc(data.membership_code)}</span>
             </div>
-            ${BRISK.renderMembershipCardHTML(data, data.card_settings || null, { hideActions: false })}
+            ${BRISK.renderMembershipCardHTML(data, data.role === "student" ? null : (data.card_settings || null), { hideActions: false })}
           </div>
         `;
 

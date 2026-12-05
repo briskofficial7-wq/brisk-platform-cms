@@ -1753,15 +1753,18 @@
         p.full_name || "",
         p.email || "",
         p.whatsapp || "",
+        p.region || "",
         BRISK.ROLE_LABELS[p.role] || p.role || "",
-        p.department || p.university || "",
-        p.job_title || p.major || "",
+        p.university || p.department || "",
+        p.college || "",
+        p.major || p.job_title || "",
+        p.study_year || "",
         p.account_status || (p.is_active === false ? "suspended" : "approved"),
         BRISK.formatDate(p.joined_at || p.created_at)
       ]);
       BRISK.exportCSV(
         `BRISK-Members-${new Date().toISOString().slice(0,10)}.csv`,
-        ["رقم العضوية", "الاسم الكامل", "البريد الإلكتروني", "الهاتف", "الصفة", "القسم / الجامعة", "المسمى / التخصص", "الحالة", "تاريخ الانضمام"],
+        ["رقم العضوية", "الاسم الكامل", "البريد الإلكتروني", "الهاتف", "المنطقة", "الصفة", "الجامعة / القسم", "الكلية", "التخصص / المسمى", "المستوى الدراسي", "الحالة", "تاريخ الانضمام"],
         rows
       );
       BRISK.toast("تم تصدير قائمة العضويات بصيغة CSV!", "success");

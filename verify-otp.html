@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>التحقق من الرمز | BRISK</title>
+  <title>تأكيد رمز التحقق (6 أرقام) | BRISK</title>
   <link rel="icon" href="./brisk-logo.png" type="image/png" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -11,66 +11,223 @@
   <div class="auth-card">
     <div class="logo-box"><a href="./index.html"><img src="./brisk-logo.png" alt="BRISK" /></a></div>
     <div class="brand-heading">BRISK</div>
-    <h1>التحقق من رمز البريد الإلكتروني</h1>
-    <p class="subtitle">أدخل رمز التحقق المرسل إلى بريدك الإلكتروني</p>
+    <h1 id="otpHeading">تأكيد رمز البريد الإلكتروني</h1>
+    <p id="otpSub" class="subtitle">أدخل رمز التحقق المكوّن من 6 أرقام المرسل إلى بريدك الإلكتروني (تفقد البريد الوارد أو الرسائل غير المرغوب فيها Spam)</p>
+
     <div id="otpAlert" class="alert-box"></div>
+
     <form id="otpForm">
       <div class="form-group">
         <label>البريد الإلكتروني</label>
-        <input id="otpEmail" type="email" class="form-control" dir="ltr" required placeholder="name@example.com" />
+        <input id="otpEmail" type="email" class="form-control" dir="ltr" required placeholder="name@gmail.com" />
       </div>
       <div class="form-group">
-        <label>رمز التحقق (OTP)</label>
-        <input id="otpCode" type="text" class="form-control" dir="ltr" required placeholder="123456" />
+        <label>رمز التحقق (6 أرقام)</label>
+        <input id="otpCode" type="text" inputmode="numeric" pattern="[0-9]{6,8}" maxlength="8" class="form-control otp-code-input" dir="ltr" required placeholder="000000" autocomplete="one-time-code" />
       </div>
-      <button type="submit" id="otpBtn" class="btn btn-primary">تأكيد الرمز</button>
+      <button type="submit" id="otpBtn" class="btn btn-primary">✅ تأكيد الرمز والدخول</button>
     </form>
+
     <div style="margin-top:12px;">
-      <button type="button" id="resendOtpBtn" class="btn btn-outline">إعادة إرسال الرمز إلى البريد الإلكتروني</button>
+      <button type="button" id="resendOtpBtn" class="btn btn-outline">📧 إعادة إرسال الرمز إلى البريد الإلكتروني</button>
     </div>
+
     <div style="text-align:center;margin-top:16px;font-size:14px;">
       <a href="./login.html" class="text-link">العودة لتسجيل الدخول</a>
+      <span style="margin:0 6px;color:#ccc;">|</span>
+      <a href="./signup.html" class="text-link">إنشاء حساب جديد</a>
     </div>
   </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-config.js"></script>
   <script>
     const params = new URLSearchParams(window.location.search);
-    const mode = params.get("mode") || "recovery";
-    document.getElementById("otpEmail").value = params.get("email") || "";
+    const mode = params.get("mode") || "signup";
+    const paramEmail = params.get("email") || "";
+    let cooldownTimer = null;
+
+    if (paramEmail) {
+      document.getElementById("otpEmail").value = paramEmail;
+    } else {
+      try {
+        const pending = JSON.parse(sessionStorage.getItem("brisk_pending_signup") || "null");
+        if (pending?.email) document.getElementById("otpEmail").value = pending.email;
+      } catch (_) {}
+    }
+
+    if (mode === "recovery") {
+      document.getElementById("otpHeading").textContent = "تأكيد رمز استعادة كلمة المرور";
+      document.getElementById("otpBtn").textContent = "✅ تأكيد الرمز وتغيير كلمة المرور";
+    }
+
+    // Keep digits only in OTP box
+    document.getElementById("otpCode").addEventListener("input", (e) => {
+      e.target.value = e.target.value.replace(/[^0-9]/g, "");
+    });
+
+    async function finalizeVerifiedProfile(user) {
+      let pending = {};
+      try {
+        pending = JSON.parse(sessionStorage.getItem("brisk_pending_signup") || "{}") || {};
+      } catch (_) {}
+
+      const meta = user?.user_metadata || {};
+      const full_name = pending.full_name || meta.full_name || "";
+      const whatsapp = pending.whatsapp || meta.whatsapp || "";
+      const region = pending.region || meta.region || "";
+      const university = pending.university || meta.university || "";
+      const college = pending.college || meta.college || null;
+      const major = pending.major || meta.major || "";
+      const study_year = pending.study_year || meta.study_year || null;
+      const role = "student";
+      const avatar_path = pending.avatar_path || null;
+      const avatar_settings = pending.avatar_settings || { zoom: 1, posX: 50, posY: 50, fit: "cover" };
+
+      const rpcRes = await window.sb.rpc("complete_signup_profile", {
+        p_full_name: full_name,
+        p_whatsapp: whatsapp,
+        p_region: region,
+        p_university: university,
+        p_college: college,
+        p_major: major,
+        p_study_year: study_year,
+        p_role: role,
+        p_avatar_path: avatar_path,
+        p_avatar_settings: avatar_settings
+      });
+
+      if (rpcRes.error) {
+        // Fallback direct update in case SQL RPC wasn't run yet
+        await window.sb.from("profiles").upsert({
+          id: user.id,
+          email: user.email,
+          full_name: full_name || user.email,
+          whatsapp: whatsapp || null,
+          region: region || null,
+          university: university || null,
+          college: college || null,
+          major: major || null,
+          study_year: study_year || null,
+          role,
+          membership_type: role,
+          account_status: role === "student" ? "approved" : "pending_review",
+          membership_status: role === "student" ? "active" : "pending",
+          is_active: true,
+          ...(avatar_path ? { avatar_path, avatar_settings } : {})
+        });
+      }
+
+      try { sessionStorage.removeItem("brisk_pending_signup"); } catch (_) {}
+      return role;
+    }
 
     document.getElementById("otpForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const email = document.getElementById("otpEmail").value.trim();
+      const email = document.getElementById("otpEmail").value.trim().toLowerCase();
       const token = document.getElementById("otpCode").value.trim();
-      const btn = document.getElementById("otpBtn");
-      btn.disabled = true; btn.textContent = "جاري التحقق...";
-      const { error } = await window.sb.auth.verifyOtp({ email, token, type: mode === "recovery" ? "recovery" : "signup" });
-      if (error) {
-        showAlert("otpAlert", "الرمز غير صحيح أو منتهي الصلاحية: " + error.message);
-        btn.disabled = false; btn.textContent = "تأكيد الرمز";
-        return;
+      if (token.length < 6) {
+        return showAlert("otpAlert", "يرجى إدخال رمز التحقق الكامل (6 أرقام).");
       }
-      window.location.href = mode === "recovery" ? "./change-password.html" : "./dashboard.html";
+
+      const btn = document.getElementById("otpBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري التحقق من الرمز...";
+
+      try {
+        const otpType = mode === "recovery" ? "recovery" : "signup";
+        let res = await window.sb.auth.verifyOtp({ email, token, type: otpType });
+
+        // Secondary fallback for email type if project uses email OTP
+        if (res.error && mode !== "recovery") {
+          const altRes = await window.sb.auth.verifyOtp({ email, token, type: "email" });
+          if (!altRes.error) res = altRes;
+        }
+
+        if (res.error) {
+          showAlert("otpAlert", "الرمز غير صحيح أو منتهي الصلاحية. يرجى التأكد من الرقم أو طلب إعادة الإرسال.");
+          btn.disabled = false;
+          btn.textContent = mode === "recovery" ? "✅ تأكيد الرمز وتغيير كلمة المرور" : "✅ تأكيد الرمز والدخول";
+          return;
+        }
+
+        if (mode === "recovery") {
+          showAlert("otpAlert", "تم تأكيد الرمز بنجاح! جاري نقلك لتعيين كلمة المرور الجديدة...", "success");
+          setTimeout(() => { window.location.href = "./change-password.html"; }, 800);
+          return;
+        }
+
+        // Mode === signup: persist ALL profile data & enter portal immediately
+        const user = res.data?.user || (await window.sb.auth.getUser()).data?.user;
+        if (user) {
+          const finalRole = await finalizeVerifiedProfile(user);
+          if (finalRole === "student") {
+            showAlert("otpAlert", "تم تأكيد الرمز وحفظ بياناتك وإصدار بطاقة عضويتك بنجاح! جاري الدخول إلى بوابتك...", "success");
+            setTimeout(() => { window.location.href = "./student-portal.html"; }, 1100);
+          } else {
+            await window.sb.auth.signOut();
+            showAlert("otpAlert", "تم تأكيد بريدك الإلكتروني وحفظ بياناتك بنجاح! حساب المدرب الآن بانتظار اعتماد الإدارة.", "success");
+            setTimeout(() => { window.location.href = `./login.html?verified=1&email=${encodeURIComponent(email)}`; }, 2000);
+          }
+        } else {
+          showAlert("otpAlert", "تم تأكيد بريدك الإلكتروني بنجاح! يمكنك الآن تسجيل الدخول.", "success");
+          setTimeout(() => { window.location.href = `./login.html?verified=1&email=${encodeURIComponent(email)}`; }, 1200);
+        }
+      } catch (err) {
+        showAlert("otpAlert", "حدث خطأ أثناء التحقق: " + (err.message || err));
+        btn.disabled = false;
+        btn.textContent = "✅ تأكيد الرمز والدخول";
+      }
     });
 
     document.getElementById("resendOtpBtn").addEventListener("click", async () => {
-      const email = document.getElementById("otpEmail").value.trim();
+      const email = document.getElementById("otpEmail").value.trim().toLowerCase();
       if (!email) return showAlert("otpAlert", "يرجى إدخال البريد الإلكتروني أولاً.");
       const b = document.getElementById("resendOtpBtn");
-      b.disabled = true; b.textContent = "جاري إعادة الإرسال...";
+      b.disabled = true;
+      b.textContent = "جاري إعادة الإرسال...";
       try {
         const res = mode === "recovery"
           ? await window.sb.auth.resetPasswordForEmail(email, { redirectTo: new URL("./change-password.html", window.location.href).href })
           : await window.sb.auth.resend({ type: "signup", email });
         if (res.error) throw res.error;
-        showAlert("otpAlert", "تمت إعادة إرسال الرمز إلى بريدك الإلكتروني بنجاح.", "success");
+        showAlert("otpAlert", "تم إرسال رمز التحقق (6 أرقام) إلى بريدك الإلكتروني بنجاح. تفقد البريد الوارد و Spam.", "success");
+
+        let sec = 60;
+        clearInterval(cooldownTimer);
+        b.textContent = `إعادة الإرسال بعد (${sec} ث)`;
+        cooldownTimer = setInterval(() => {
+          sec--;
+          if (sec <= 0) {
+            clearInterval(cooldownTimer);
+            b.disabled = false;
+            b.textContent = "📧 إعادة إرسال الرمز إلى البريد الإلكتروني";
+          } else {
+            b.textContent = `إعادة الإرسال بعد (${sec} ث)`;
+          }
+        }, 1000);
       } catch (err) {
-        showAlert("otpAlert", "فشل إعادة إرسال الرمز من الخادم: " + (err.message || err));
-      } finally {
-        b.disabled = false; b.textContent = "إعادة إرسال الرمز إلى البريد الإلكتروني";
+        showAlert("otpAlert", "تعذر إعادة إرسال الرمز: " + (err.message || err));
+        b.disabled = false;
+        b.textContent = "📧 إعادة إرسال الرمز إلى البريد الإلكتروني";
       }
     });
+
+    // If user clicked the email confirmation link and landed here with an active session
+    (async () => {
+      if (mode !== "signup") return;
+      try {
+        const { data: { session } } = await window.sb.auth.getSession();
+        if (session?.user && sessionStorage.getItem("brisk_pending_signup")) {
+          const finalRole = await finalizeVerifiedProfile(session.user);
+          if (finalRole === "student") {
+            window.location.href = "./student-portal.html";
+          } else {
+            window.location.href = "./login.html?verified=1";
+          }
+        }
+      } catch (_) {}
+    })();
   </script>
 </body>
 </html>

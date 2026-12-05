@@ -3,52 +3,42 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>إنشاء حساب جديد | BRISK</title>
+  <title>إنشاء حساب طالب وعضوية جديدة | BRISK</title>
   <link rel="icon" href="./brisk-logo.png" type="image/png" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <div class="auth-card">
+  <div class="auth-card wide">
     <div class="logo-box">
       <a href="./index.html"><img src="./brisk-logo.png" alt="BRISK" /></a>
     </div>
     <div class="brand-heading">BRISK</div>
-    <h1>إنشاء حساب جديد</h1>
-    <p class="subtitle">التسجيل الذاتي متاح للطلاب والمدربين — يتم اعتماد الحساب وإصدار رقم العضوية الرسمي بعد المراجعة</p>
+    <h1>إنشاء حساب طالب جديد</h1>
+    <p class="subtitle">سجّل بياناتك ليصلك رمز التحقق المكوّن من 6 أرقام على بريدك الإلكتروني وتدخل مباشرة إلى بوابة الطالب وتصدر بطاقة عضويتك الرسمية</p>
 
     <div id="suAlert" class="alert-box"></div>
-    <div id="resendWrap" style="display:none;margin-bottom:14px;text-align:center;">
-      <button type="button" id="resendVerifyBtn" class="btn btn-outline">إعادة إرسال رسالة التحقق إلى البريد الإلكتروني</button>
-    </div>
 
     <form id="suForm">
-      <!-- Self-registration role selector: Student or Trainer ONLY -->
-      <div class="form-group">
-        <label>صفة التسجيل *</label>
-        <div class="role-switch">
-          <button type="button" class="role-opt-btn active" data-role="student" onclick="setSignupRole('student')">🎓 طالب / متدرب</button>
-          <button type="button" class="role-opt-btn" data-role="trainer" onclick="setSignupRole('trainer')">👨‍🏫 مدرب</button>
-        </div>
-        <input type="hidden" id="suRole" value="student" />
-      </div>
-
-      <!-- Mandatory Profile Photo Upload (Opens Gallery/Studio directly — NO capture attribute) -->
+      <!-- Optional Profile Photo Upload (Large Square Frame matching Student ID Card) -->
       <div class="photo-upload-card">
         <label style="display:block;font-size:13.5px;font-weight:800;color:var(--purple);margin-bottom:8px;text-align:center;">
-          الصورة الشخصية (إلزامية) *
+          الصورة الشخصية لبطاقة العضوية (اختيارية)
         </label>
         <div class="photo-preview-stage" id="suPhotoStage">
-          <div class="photo-placeholder" id="suPhotoPlaceholder">اختر صورة من الاستديو<br />PNG / JPG / WebP</div>
+          <div class="photo-placeholder" id="suPhotoPlaceholder">صورة مربعة اختيارية<br />يمكنك رفعها الآن أو لاحقاً</div>
           <img id="suPhotoImg" alt="معاينة الصورة الشخصية" style="display:none;" />
         </div>
-        <div style="text-align:center;">
+        <div style="text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
           <label for="suPhotoFile" class="btn btn-outline" style="display:inline-block;width:auto;cursor:pointer;">
-            🖼️ اختيار صورة من معرض الصور (الاستديو)
+            🖼️ اختيار صورة من الاستديو (اختياري)
           </label>
+          <button type="button" id="removePhotoBtn" class="btn btn-outline" style="display:none;width:auto;color:#B91C1C;border-color:#FECACA;" onclick="clearSelectedPhoto()">
+            ✕ إزالة الصورة
+          </button>
           <input id="suPhotoFile" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" style="display:none;" />
-          <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">
-            الصيغ المدعومة: PNG، JPG، JPEG، WebP — الحد الأقصى 5 ميجابايت
-          </div>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:6px;text-align:center;">
+          الصيغ المدعومة: PNG، JPG، JPEG، WebP — حتى 5 ميجابايت (اختيارية)
         </div>
 
         <div class="crop-sliders" id="suCropSliders">
@@ -67,38 +57,120 @@
         </div>
       </div>
 
-      <!-- Preserved Existing Registration Fields -->
-      <div class="form-group">
-        <label>الاسم الرباعي الكامل</label>
-        <input id="suName" type="text" class="form-control" required placeholder="الاسم الرباعي كما سيظهر في بطاقة العضوية والشهادات" />
-      </div>
-      <div class="form-group">
-        <label>البريد الإلكتروني</label>
-        <input id="suEmail" type="email" class="form-control" dir="ltr" required placeholder="name@example.com" />
-      </div>
-      <div class="form-group">
-        <label>رقم الهاتف / الواتساب</label>
-        <input id="suPhone" type="tel" class="form-control" dir="ltr" required placeholder="+970..." />
-      </div>
-      <div class="form-group">
-        <label>التخصص / الجامعة (اختياري)</label>
-        <input id="suMajor" type="text" class="form-control" placeholder="مثال: هندسة برمجيات / الجامعة الإسلامية" />
-      </div>
-      <div class="form-group">
-        <label>كلمة المرور</label>
-        <div class="input-wrap">
-          <input id="suPass" type="password" class="form-control" dir="ltr" oninput="checkPasswordStrength(this.value,'suBar','suTxt')" required />
-          <button type="button" class="pass-toggle" onclick="togglePass('suPass', this)">👁️</button>
+      <!-- Complete Student Registration Data Fields -->
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label>الاسم الرباعي الكامل *</label>
+          <input id="suName" type="text" class="form-control" required placeholder="الاسم كما سيظهر في بطاقة العضوية والشهادات" />
         </div>
-        <div class="strength-track"><div id="suBar" class="strength-bar"></div></div>
-        <span id="suTxt" class="strength-text"></span>
+        <div class="form-group">
+          <label>البريد الإلكتروني *</label>
+          <input id="suEmail" type="email" class="form-control" dir="ltr" required placeholder="name@gmail.com" autocomplete="email" />
+        </div>
       </div>
 
-      <button type="submit" id="suBtn" class="btn btn-primary">إنشاء الحساب</button>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label>رقم الهاتف / الواتساب *</label>
+          <input id="suPhone" type="tel" class="form-control" dir="ltr" required placeholder="+970 59..." />
+        </div>
+        <div class="form-group">
+          <label>المنطقة / السكن *</label>
+          <input id="suRegion" type="text" list="regionsList" class="form-control" required placeholder="مثال: خانيونس / غزة / الوسطى" />
+          <datalist id="regionsList">
+            <option value="خانيونس"></option>
+            <option value="غزة"></option>
+            <option value="المحافظة الوسطى"></option>
+            <option value="رفح"></option>
+            <option value="شمال غزة"></option>
+            <option value="الضفة الغربية"></option>
+            <option value="القدس"></option>
+            <option value="خارج فلسطين"></option>
+          </datalist>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label>الجامعة / المؤسسة التعليمية *</label>
+          <input id="suUniversity" type="text" list="universitiesList" class="form-control" required placeholder="مثال: الجامعة الإسلامية بغزة" />
+          <datalist id="universitiesList">
+            <option value="الجامعة الإسلامية بغزة"></option>
+            <option value="جامعة الأزهر - غزة"></option>
+            <option value="جامعة الأقصى"></option>
+            <option value="جامعة فلسطين"></option>
+            <option value="الكلية الجامعية للعلوم التطبيقية"></option>
+            <option value="جامعة القدس المفتوحة"></option>
+            <option value="جامعة الإسراء"></option>
+            <option value="طالب مدرسة / تعليم مهني"></option>
+          </datalist>
+        </div>
+        <div class="form-group">
+          <label>الكلية</label>
+          <input id="suCollege" type="text" list="collegesList" class="form-control" placeholder="مثال: كلية الهندسة / تكنولوجيا المعلومات" />
+          <datalist id="collegesList">
+            <option value="كلية الهندسة"></option>
+            <option value="كلية تكنولوجيا المعلومات"></option>
+            <option value="كلية العلوم"></option>
+            <option value="كلية الاقتصاد والعلوم الإدارية"></option>
+            <option value="كلية الطب والعلوم الصحية"></option>
+            <option value="كلية التربية"></option>
+            <option value="كلية الآداب والإعلام"></option>
+          </datalist>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label>التخصص *</label>
+          <input id="suMajor" type="text" class="form-control" required placeholder="مثال: هندسة معمارية / برمجة / أمن سيبراني" />
+        </div>
+        <div class="form-group">
+          <label>المستوى / السنة الدراسية</label>
+          <select id="suStudyYear" class="form-control">
+            <option value="">اختر المستوى الدراسي (اختياري)</option>
+            <option value="سنة أولى">سنة أولى</option>
+            <option value="سنة ثانية">سنة ثانية</option>
+            <option value="سنة ثالثة">سنة ثالثة</option>
+            <option value="سنة رابعة">سنة رابعة</option>
+            <option value="سنة خامسة">سنة خامسة</option>
+            <option value="خريج / باحث عن عمل">خريج / باحث عن عمل</option>
+            <option value="دراسات عليا">دراسات عليا</option>
+            <option value="طالب مدرسة / مهني">طالب مدرسة / مهني</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label>كلمة المرور *</label>
+          <div class="input-wrap">
+            <input id="suPass" type="password" class="form-control" dir="ltr" oninput="checkPasswordStrength(this.value,'suBar','suTxt')" required autocomplete="new-password" />
+            <button type="button" class="pass-toggle" onclick="togglePass('suPass', this)">👁️</button>
+          </div>
+          <div class="strength-track"><div id="suBar" class="strength-bar"></div></div>
+          <span id="suTxt" class="strength-text"></span>
+        </div>
+        <div class="form-group">
+          <label>تأكيد كلمة المرور *</label>
+          <div class="input-wrap">
+            <input id="suPassConfirm" type="password" class="form-control" dir="ltr" required autocomplete="new-password" />
+            <button type="button" class="pass-toggle" onclick="togglePass('suPassConfirm', this)">👁️</button>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" id="suBtn" class="btn btn-primary">إنشاء الحساب وإرسال رمز التحقق (6 أرقام)</button>
     </form>
 
-    <div style="text-align:center;margin-top:16px;font-size:14px;">
+    <div style="text-align:center;margin-top:14px;font-size:12px;color:var(--muted);">
+      ملاحظة: حسابات المدربين والموظفين تُعتمد وتُصدر حصراً عبر إدارة شركة BRISK.
+    </div>
+
+    <div style="text-align:center;margin-top:12px;font-size:14px;">
       لديك حساب بالفعل؟ <a href="./login.html" class="text-link">تسجيل الدخول</a>
+      <span style="margin:0 6px;color:#ccc;">|</span>
+      <a href="./verify-otp.html?mode=signup" class="text-link">لدي رمز تحقق</a>
       <span style="margin:0 6px;color:#ccc;">|</span>
       <a href="./index.html" class="text-link">BRISK</a>
     </div>
@@ -110,14 +182,14 @@
     const ALLOWED_EXTS = ["png", "jpg", "jpeg", "webp"];
     let selectedPhotoImg = null;
     let selectedPhotoRatio = 1;
-    let lastSignupEmail = "";
 
-    function setSignupRole(role) {
-      const safeRole = role === "trainer" ? "trainer" : "student";
-      document.getElementById("suRole").value = safeRole;
-      document.querySelectorAll(".role-opt-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.role === safeRole);
-      });
+    function clearSelectedPhoto() {
+      selectedPhotoImg = null;
+      document.getElementById("suPhotoFile").value = "";
+      document.getElementById("suPhotoImg").style.display = "none";
+      document.getElementById("suPhotoPlaceholder").style.display = "block";
+      document.getElementById("suCropSliders").classList.remove("open");
+      document.getElementById("removePhotoBtn").style.display = "none";
     }
 
     document.getElementById("suPhotoFile").addEventListener("change", (e) => {
@@ -149,6 +221,7 @@
           document.getElementById("suPosX").value = 0;
           document.getElementById("suPosY").value = 0;
           document.getElementById("suCropSliders").classList.add("open");
+          document.getElementById("removePhotoBtn").style.display = "inline-block";
           updatePhotoPreview();
         };
         img.src = ev.target.result;
@@ -158,21 +231,21 @@
 
     function updatePhotoPreview() {
       if (!selectedPhotoImg) return;
-      const box = 122;
+      const boxW = 144, boxH = 150;
       const zoom = Number(document.getElementById("suZoom").value || 100) / 100;
       const offX = Number(document.getElementById("suPosX").value || 0);
       const offY = Number(document.getElementById("suPosY").value || 0);
 
       let w, h;
-      if (selectedPhotoRatio >= 1) {
-        h = box * zoom;
+      if (selectedPhotoRatio >= boxW / boxH) {
+        h = boxH * zoom;
         w = h * selectedPhotoRatio;
       } else {
-        w = box * zoom;
+        w = boxW * zoom;
         h = w / selectedPhotoRatio;
       }
-      const left = (box - w) / 2 + (offX / 100) * box;
-      const top = (box - h) / 2 + (offY / 100) * box;
+      const left = (boxW - w) / 2 + (offX / 100) * boxW;
+      const top = (boxH - h) / 2 + (offY / 100) * boxH;
 
       const el = document.getElementById("suPhotoImg");
       el.style.width = w.toFixed(1) + "px";
@@ -183,11 +256,11 @@
 
     function renderCroppedBlob() {
       return new Promise((resolve, reject) => {
-        if (!selectedPhotoImg) return reject(new Error("يرجى اختيار الصورة الشخصية."));
-        const size = 512;
+        if (!selectedPhotoImg) return resolve(null);
+        const wOut = 540, hOut = 560;
         const canvas = document.createElement("canvas");
-        canvas.width = size;
-        canvas.height = size;
+        canvas.width = wOut;
+        canvas.height = hOut;
         const ctx = canvas.getContext("2d");
 
         const zoom = Number(document.getElementById("suZoom").value || 100) / 100;
@@ -195,82 +268,81 @@
         const offY = Number(document.getElementById("suPosY").value || 0);
 
         let w, h;
-        if (selectedPhotoRatio >= 1) {
-          h = size * zoom;
+        if (selectedPhotoRatio >= wOut / hOut) {
+          h = hOut * zoom;
           w = h * selectedPhotoRatio;
         } else {
-          w = size * zoom;
+          w = wOut * zoom;
           h = w / selectedPhotoRatio;
         }
-        const left = (size - w) / 2 + (offX / 100) * size;
-        const top = (size - h) / 2 + (offY / 100) * size;
+        const left = (wOut - w) / 2 + (offX / 100) * wOut;
+        const top = (hOut - h) / 2 + (offY / 100) * hOut;
 
         ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(0, 0, size, size);
+        ctx.fillRect(0, 0, wOut, hOut);
         ctx.drawImage(selectedPhotoImg, left, top, w, h);
 
         canvas.toBlob((blob) => {
           if (!blob) return reject(new Error("تعذر معالجة الصورة الشخصية."));
           resolve(blob);
-        }, "image/jpeg", 0.88);
+        }, "image/jpeg", 0.90);
       });
     }
 
-    document.getElementById("resendVerifyBtn").addEventListener("click", async () => {
-      if (!lastSignupEmail) return;
-      const rBtn = document.getElementById("resendVerifyBtn");
-      rBtn.disabled = true;
-      rBtn.textContent = "جاري إعادة الإرسال...";
-      try {
-        const { error } = await window.sb.auth.resend({ type: "signup", email: lastSignupEmail });
-        if (error) throw error;
-        showAlert("suAlert", "تمت إعادة إرسال رسالة التحقق بنجاح. يرجى فحص البريد الوارد أو الرسائل غير المرغوب فيها (Spam).", "success");
-      } catch (err) {
-        showAlert("suAlert", "تعذر إعادة إرسال رسالة التحقق: " + (err.message || "يرجى المحاولة لاحقاً."));
-      } finally {
-        rBtn.disabled = false;
-        rBtn.textContent = "إعادة إرسال رسالة التحقق إلى البريد الإلكتروني";
-      }
-    });
-
     document.getElementById("suForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!selectedPhotoImg) {
-        return showAlert("suAlert", "إرفاق الصورة الشخصية إلزامي لإتمام التسجيل. يرجى اختيار صورة من معرض الصور.");
-      }
 
       const full_name = document.getElementById("suName").value.trim();
-      const email = document.getElementById("suEmail").value.trim();
+      const email = document.getElementById("suEmail").value.trim().toLowerCase();
       const whatsapp = document.getElementById("suPhone").value.trim();
+      const region = document.getElementById("suRegion").value.trim();
+      const university = document.getElementById("suUniversity").value.trim();
+      const college = document.getElementById("suCollege").value.trim();
       const major = document.getElementById("suMajor").value.trim();
+      const study_year = document.getElementById("suStudyYear").value.trim();
       const password = document.getElementById("suPass").value;
-      const role = document.getElementById("suRole").value === "trainer" ? "trainer" : "student";
+      const confirmPass = document.getElementById("suPassConfirm").value;
 
       if (password.length < 6 || !(/[a-zA-Z]/.test(password) && /[0-9]/.test(password))) {
         return showAlert("suAlert", "كلمة المرور يجب أن تكون 6 خانات على الأقل وتحتوي على حروف وأرقام.");
       }
+      if (password !== confirmPass) {
+        return showAlert("suAlert", "كلمتا المرور غير متطابقتين. يرجى التأكد والمحاولة مجدداً.");
+      }
 
       const btn = document.getElementById("suBtn");
       btn.disabled = true;
-      btn.textContent = "جاري رفع الصورة وحفظ البيانات...";
-      document.getElementById("resendWrap").style.display = "none";
+      btn.textContent = "جاري إنشاء الحساب وإرسال رمز التحقق...";
 
       try {
-        const croppedBlob = await renderCroppedBlob();
-        const avatarSettings = {
-          zoom: Number(document.getElementById("suZoom").value || 100) / 100,
-          posX: 50 + Number(document.getElementById("suPosX").value || 0),
-          posY: 50 + Number(document.getElementById("suPosY").value || 0),
-          fit: "cover"
-        };
+        let avatarSettings = { zoom: 1, posX: 50, posY: 50, fit: "cover" };
+        let croppedBlob = null;
+        if (selectedPhotoImg) {
+          croppedBlob = await renderCroppedBlob();
+          avatarSettings = {
+            zoom: Number(document.getElementById("suZoom").value || 100) / 100,
+            posX: 50 + Number(document.getElementById("suPosX").value || 0),
+            posY: 50 + Number(document.getElementById("suPosY").value || 0),
+            fit: "cover"
+          };
+        }
 
-        // 1) Sign up in Supabase Auth
+        // Public self-registration is strictly STUDENT ONLY
         const { data, error } = await window.sb.auth.signUp({
           email,
           password,
           options: {
-            emailRedirectTo: new URL("./login.html", window.location.href).href,
-            data: { full_name, whatsapp, major, role }
+            emailRedirectTo: new URL("./verify-otp.html?mode=signup&email=" + encodeURIComponent(email), window.location.href).href,
+            data: {
+              full_name,
+              whatsapp,
+              region,
+              university,
+              college: college || null,
+              major,
+              study_year: study_year || null,
+              role: "student"
+            }
           }
         });
 
@@ -279,91 +351,111 @@
           if (/already registered/i.test(error.message)) {
             msg = "هذا البريد الإلكتروني مسجّل مسبقاً في BRISK. يمكنك تسجيل الدخول أو استعادة كلمة المرور.";
           } else if (/rate limit|too many/i.test(error.message)) {
-            msg = "تم تجاوز حد إرسال رسائل البريد الإلكتروني مؤقتاً. يرجى المحاولة بعد دقائق.";
+            msg = "تم تجاوز حد إرسال رسائل البريد الإلكتروني مؤقتاً. يرجى المحاولة بعد عدة دقائق.";
           }
           showAlert("suAlert", msg);
           btn.disabled = false;
-          btn.textContent = "إنشاء الحساب";
+          btn.textContent = "إنشاء الحساب وإرسال رمز التحقق (6 أرقام)";
+          return;
+        }
+
+        if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          showAlert("suAlert", "هذا البريد الإلكتروني مسجّل مسبقاً في BRISK! يمكنك تسجيل الدخول مباشرة أو تأكيد الرمز السابق.");
+          btn.disabled = false;
+          btn.textContent = "إنشاء الحساب وإرسال رمز التحقق (6 أرقام)";
           return;
         }
 
         if (!data?.user) {
           showAlert("suAlert", "لم يؤكد الخادم إنشاء الحساب. يرجى المحاولة مجدداً.");
           btn.disabled = false;
-          btn.textContent = "إنشاء الحساب";
+          btn.textContent = "إنشاء الحساب وإرسال رمز التحقق (6 أرقام)";
           return;
         }
 
         const userId = data.user.id;
-        const requiresEmailConfirm = !data.session;
-        lastSignupEmail = email;
 
-        // 2) Upload cropped photo to permanent Storage (avatars bucket)
-        const storagePath = `registrations/${userId}_${Date.now()}.jpg`;
+        // Optional Photo Upload (Non-blocking)
         let uploadedPath = null;
-        const upRes = await window.sb.storage.from("avatars").upload(storagePath, croppedBlob, {
-          contentType: "image/jpeg",
-          cacheControl: "3600",
-          upsert: true
-        });
-        if (!upRes.error && upRes.data?.path) {
-          uploadedPath = upRes.data.path;
+        if (croppedBlob) {
+          const storagePath = `registrations/${userId}_${Date.now()}.jpg`;
+          const upRes = await window.sb.storage.from("avatars").upload(storagePath, croppedBlob, {
+            contentType: "image/jpeg",
+            cacheControl: "3600",
+            upsert: true
+          });
+          if (!upRes.error && upRes.data?.path) {
+            uploadedPath = upRes.data.path;
+          }
         }
 
-        // 3) Persist profile in database with pending_review / awaiting_verification status
-        const nextStatus = requiresEmailConfirm ? "awaiting_verification" : "pending_review";
-        const profilePayload = {
+        const pendingData = {
           id: userId,
           full_name,
           email,
           whatsapp,
-          major: major || null,
-          role,
-          membership_type: role,
-          account_status: nextStatus,
-          membership_status: "pending",
-          is_active: true,
+          region,
+          university,
+          college: college || null,
+          major,
+          study_year: study_year || null,
+          role: "student",
           avatar_path: uploadedPath,
           avatar_settings: avatarSettings
         };
+        try { sessionStorage.setItem("brisk_pending_signup", JSON.stringify(pendingData)); } catch (_) {}
 
-        const { error: profErr } = await window.sb.from("profiles").upsert(profilePayload);
-        if (profErr && !requiresEmailConfirm) {
-          throw profErr;
+        // Case A: Email 6-digit OTP verification is active -> Go to verify-otp.html
+        if (!data.session) {
+          showAlert("suAlert", "تم إنشاء حسابك وإرسال رمز التحقق (6 أرقام) إلى بريدك الإلكتروني! جاري نقلك لإدخال الرمز...", "success");
+          setTimeout(() => {
+            window.location.href = `./verify-otp.html?mode=signup&email=${encodeURIComponent(email)}`;
+          }, 900);
+          return;
         }
 
-        // Sign out pending user if auto-session was created, so admin approves first
-        if (data.session) {
-          await window.sb.auth.signOut();
+        // Case B: Immediate session -> Save profile & enter Student Portal directly
+        const rpcRes = await window.sb.rpc("complete_signup_profile", {
+          p_full_name: full_name,
+          p_whatsapp: whatsapp,
+          p_region: region,
+          p_university: university,
+          p_college: college || null,
+          p_major: major,
+          p_study_year: study_year || null,
+          p_role: "student",
+          p_avatar_path: uploadedPath,
+          p_avatar_settings: avatarSettings
+        });
+
+        if (rpcRes.error) {
+          await window.sb.from("profiles").upsert({
+            id: userId,
+            full_name,
+            email,
+            whatsapp,
+            region,
+            university,
+            college: college || null,
+            major,
+            study_year: study_year || null,
+            role: "student",
+            membership_type: "student",
+            account_status: "approved",
+            membership_status: "active",
+            is_active: true,
+            avatar_path: uploadedPath,
+            avatar_settings: avatarSettings
+          });
         }
 
-        // Exact required success message + clear status info
-        if (requiresEmailConfirm) {
-          showAlert(
-            "suAlert",
-            "تم إنشاء حسابك بنجاح في BRISK. أهلًا بك في منصتنا! — حالة الحساب: بانتظار تأكيد البريد الإلكتروني ثم مراجعة الإدارة لاعتماد العضوية.",
-            "success"
-          );
-          document.getElementById("resendWrap").style.display = "block";
-        } else {
-          showAlert(
-            "suAlert",
-            "تم إنشاء حسابك بنجاح في BRISK. أهلًا بك في منصتنا! — حالة الحساب الآن: قيد المراجعة والاعتماد من قِبل الإدارة.",
-            "success"
-          );
-          setTimeout(() => { window.location.href = "./login.html"; }, 2600);
-        }
-
-        document.getElementById("suForm").reset();
-        selectedPhotoImg = null;
-        document.getElementById("suPhotoImg").style.display = "none";
-        document.getElementById("suPhotoPlaceholder").style.display = "block";
-        document.getElementById("suCropSliders").classList.remove("open");
+        try { sessionStorage.removeItem("brisk_pending_signup"); } catch (_) {}
+        showAlert("suAlert", "تم إنشاء حسابك بنجاح في BRISK. أهلًا بك في منصتنا! جاري الدخول إلى بوابتك...", "success");
+        setTimeout(() => { window.location.href = "./student-portal.html"; }, 1100);
       } catch (err) {
         showAlert("suAlert", "حدث خطأ أثناء إتمام التسجيل: " + (err.message || err));
-      } finally {
         btn.disabled = false;
-        btn.textContent = "إنشاء الحساب";
+        btn.textContent = "إنشاء الحساب وإرسال رمز التحقق (6 أرقام)";
       }
     });
   </script>

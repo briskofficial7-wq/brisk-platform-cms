@@ -27,11 +27,30 @@
           window.location.href = "./login.html";
           return;
         }
-        const { data: profile, error } = await window.sb
+        let { data: profile, error } = await window.sb
           .from("profiles")
-          .select("role, is_active, account_status")
+          .select("*")
           .eq("id", session.user.id)
           .maybeSingle();
+
+        if (!error && !profile) {
+          const meta = session.user.user_metadata || {};
+          await window.sb.rpc("complete_signup_profile", {
+            p_full_name: meta.full_name || session.user.email.split("@")[0],
+            p_whatsapp: meta.whatsapp || null,
+            p_region: meta.region || null,
+            p_university: meta.university || null,
+            p_college: meta.college || null,
+            p_major: meta.major || null,
+            p_study_year: meta.study_year || null,
+            p_role: "student",
+            p_avatar_path: null,
+            p_avatar_settings: null
+          });
+          const retry = await window.sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
+          profile = retry.data;
+          error = retry.error;
+        }
 
         if (error) {
           document.getElementById("statusMsg").textContent = "تعذر قراءة بيانات الحساب: " + error.message;

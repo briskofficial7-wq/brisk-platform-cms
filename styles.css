@@ -37,6 +37,7 @@ body {
   padding: 28px 24px;
   box-shadow: 0 14px 38px rgba(76, 36, 129, 0.10);
 }
+.auth-card.wide { max-width: 600px; }
 
 .logo-box { text-align: center; margin-bottom: 12px; }
 .logo-box img { height: 64px; object-fit: contain; cursor: pointer; }
@@ -51,6 +52,15 @@ body {
 h1 { font-size: 22px; font-weight: 900; color: var(--purple); text-align: center; margin-bottom: 6px; }
 .subtitle { font-size: 13.5px; color: var(--muted); text-align: center; margin-bottom: 20px; line-height: 1.6; }
 
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 560px) {
+  .form-grid-2 { grid-template-columns: 1fr; gap: 0; }
+}
+
 .form-group { margin-bottom: 14px; }
 .form-group label { display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
 .form-control {
@@ -62,6 +72,18 @@ h1 { font-size: 22px; font-weight: 900; color: var(--purple); text-align: center
 .input-wrap { position: relative; display: flex; align-items: center; }
 .pass-toggle {
   position: absolute; left: 10px; background: none; border: none; cursor: pointer; font-size: 16px;
+}
+
+.otp-code-input {
+  text-align: center;
+  font-family: monospace, 'Tajawal', sans-serif;
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: 12px;
+  padding: 14px 12px;
+  color: var(--purple);
+  border: 2px solid var(--purple);
+  background: var(--surface-alt);
 }
 
 .role-switch {
@@ -97,18 +119,19 @@ h1 { font-size: 22px; font-weight: 900; color: var(--purple); text-align: center
   margin-bottom: 16px;
 }
 .photo-preview-stage {
-  width: 128px;
-  height: 128px;
+  width: 144px;
+  height: 150px;
   margin: 0 auto 10px;
-  border-radius: 50%;
-  border: 3px solid var(--gold);
+  border-radius: 12px;
+  border: 3px solid var(--purple);
+  outline: 2px solid var(--gold);
   background: #fff;
   overflow: hidden;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 18px rgba(76, 36, 129, 0.15);
+  box-shadow: 0 8px 20px rgba(76, 36, 129, 0.14);
 }
 .photo-preview-stage img {
   position: absolute;
@@ -121,6 +144,7 @@ h1 { font-size: 22px; font-weight: 900; color: var(--purple); text-align: center
   text-align: center;
   padding: 10px;
   font-weight: 700;
+  line-height: 1.6;
 }
 .crop-sliders {
   display: none;
@@ -153,6 +177,8 @@ h1 { font-size: 22px; font-weight: 900; color: var(--purple); text-align: center
 .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 .btn-primary { background: var(--purple); color: #fff; }
 .btn-primary:hover:not(:disabled) { background: var(--purple-dark); }
+.btn-gold { background: var(--gold); color: #1F1400; }
+.btn-gold:hover:not(:disabled) { background: #d49e28; }
 .btn-outline {
   background: #fff;
   border: 1.5px solid var(--border);

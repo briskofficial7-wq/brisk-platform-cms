@@ -476,9 +476,119 @@ window.BRISK = (function () {
     return `object-fit:${f};object-position:${px}% ${py}%;transform:scale(${z});transform-origin:${px}% ${py}%;`;
   }
 
+  function renderStudentOfficialFrontHTML(p, cfg) {
+    const prim = cfg.primary_color || "#4C2481";
+    const gold = cfg.accent_color || "#e6b036";
+    const code = p.membership_code || p.temp_application_code || "BRISK-2026-PENDING";
+    const av = getAvatarUrl(p.avatar_path);
+    const initial = (p.full_name || p.email || "B").trim().charAt(0);
+    const isActive = p.is_active !== false && p.membership_status !== "suspended" && (!p.account_status || p.account_status === "approved");
+    const customLogoUrl = cfg.custom_logo_path ? getPublicUrl(CMS_STORAGE_BUCKET, cfg.custom_logo_path) : null;
+
+    const avSet = p.avatar_settings || {};
+    const imgCss = buildImgTransformStyle(avSet.zoom ?? 1, avSet.posX ?? 50, avSet.posY ?? 50, avSet.fit || "cover");
+
+    const regionVal = p.region || "—";
+    const univVal = p.university || p.department || "—";
+    const collegeVal = p.college || "";
+    const majorVal = p.major || p.job_title || "—";
+    const yearVal = p.study_year || "";
+
+    const logoBlock = customLogoUrl
+      ? `<img src="${escapeHtml(customLogoUrl)}" alt="BRISK" style="height:30px;max-width:96px;object-fit:contain;background:#fff;padding:2px 6px;border-radius:7px;" />`
+      : `<div style="display:inline-flex;align-items:center;gap:6px;background:#FFFFFF;padding:4px 9px;border-radius:9px;direction:ltr;">
+           ${buildBriskEmblemSvg(prim, gold, 24)}
+           ${buildBriskWordmarkSvg(prim, gold, 54)}
+         </div>`;
+
+    return `
+      <div style="width:330px;height:536px;position:relative;background:#FFFFFF;color:#1F1A2E;font-family:'Tajawal',Arial,sans-serif;overflow:hidden;border:1.5px solid rgba(76,36,129,0.22);border-radius:16px;display:flex;flex-direction:column;">
+        <!-- Official Header Bar -->
+        <div style="background:linear-gradient(135deg, ${prim} 0%, #3A1B66 100%);color:#FFFFFF;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid ${gold};flex-shrink:0;">
+          <div style="text-align:right;">
+            <div style="font-size:13.5px;font-weight:900;line-height:1.25;">بطاقة عضوية طالب مسجّل</div>
+            <div style="font-size:10px;color:#FDE6A8;font-weight:700;">شركة بريسك — BRISK Official</div>
+          </div>
+          ${logoBlock}
+        </div>
+
+        <!-- Subtle Background Watermark -->
+        <div style="position:absolute;top:56%;left:50%;transform:translate(-50%,-50%);opacity:0.04;pointer-events:none;z-index:0;">
+          ${buildBriskEmblemSvg(prim, gold, 200)}
+        </div>
+
+        <!-- Body -->
+        <div style="position:relative;z-index:2;flex:1;padding:12px 16px 10px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:8px;">
+          <!-- LARGE SQUARE STUDENT PHOTO (NOT CIRCLE) -->
+          <div style="padding:3px;background:linear-gradient(135deg, ${prim}, ${gold});border-radius:12px;box-shadow:0 10px 24px -8px rgba(76,36,129,0.28);">
+            <div class="smart-id-photo-box" style="width:144px;height:148px;border-radius:9px;border:2.5px solid #FFFFFF;background:#F4F0FA;">
+              ${av
+                ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(p.full_name || "طالب BRISK")}" style="${imgCss}" crossorigin="anonymous" />`
+                : `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:${prim};">
+                     <span style="font-size:44px;line-height:1;">${escapeHtml(initial)}</span>
+                     <span style="font-size:10px;font-weight:800;color:#6E6888;">طالب BRISK</span>
+                   </div>`
+              }
+            </div>
+          </div>
+
+          <!-- Student Name + Official Registered Attestation -->
+          <div style="text-align:center;width:100%;">
+            <div style="font-size:18.5px;font-weight:900;color:${prim};line-height:1.22;">${escapeHtml(p.full_name || p.email || "طالب BRISK")}</div>
+            <div style="margin-top:5px;display:inline-flex;align-items:center;gap:5px;padding:3px 12px;border-radius:999px;background:rgba(230,176,54,0.20);border:1px solid ${gold};color:#7A4F00;font-size:11px;font-weight:900;">
+              ✓ طالب مسجّل ومعتمد رسمياً في شركة BRISK
+            </div>
+            <div style="margin-top:6px;">
+              <span style="display:inline-block;padding:3px 12px;border-radius:8px;background:#F4F0FA;border:1px dashed ${prim};color:${prim};font-family:monospace,'Tajawal',sans-serif;font-size:12.5px;font-weight:900;letter-spacing:0.6px;" dir="ltr">
+                ${escapeHtml(code)}
+              </span>
+            </div>
+          </div>
+
+          <!-- Complete Student Details Box -->
+          <div style="width:100%;font-size:11.2px;color:#3E3952;background:#FAF8FE;border:1px solid #EAE4F5;border-radius:12px;padding:8px 11px;display:flex;flex-direction:column;gap:3.5px;">
+            <div style="display:flex;justify-content:space-between;gap:8px;">
+              <strong style="color:${prim};white-space:nowrap;">المنطقة:</strong>
+              <span style="font-weight:700;text-align:left;">${escapeHtml(regionVal)}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #EFEBF8;padding-top:3px;">
+              <strong style="color:${prim};white-space:nowrap;">الجامعة:</strong>
+              <span style="font-weight:700;text-align:left;">${escapeHtml(univVal)}</span>
+            </div>
+            ${collegeVal ? `<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #EFEBF8;padding-top:3px;"><strong style="color:${prim};white-space:nowrap;">الكلية:</strong><span style="font-weight:600;text-align:left;">${escapeHtml(collegeVal)}</span></div>` : ""}
+            <div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #EFEBF8;padding-top:3px;">
+              <strong style="color:${prim};white-space:nowrap;">التخصص:</strong>
+              <span style="font-weight:700;text-align:left;">${escapeHtml(majorVal)}</span>
+            </div>
+            ${yearVal ? `<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #EFEBF8;padding-top:3px;"><strong style="color:${prim};white-space:nowrap;">المستوى الدراسي:</strong><span style="font-weight:600;">${escapeHtml(yearVal)}</span></div>` : ""}
+            <div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #EFEBF8;padding-top:3px;">
+              <strong style="color:${prim};white-space:nowrap;">تاريخ التسجيل:</strong>
+              <span>${escapeHtml(formatDate(p.joined_at || p.created_at))}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #EFEBF8;padding-top:3px;">
+              <strong style="color:${prim};white-space:nowrap;">حالة العضوية:</strong>
+              <span style="font-weight:900;color:${isActive ? "#15803D" : "#B91C1C"};">${isActive ? "● سارية ومعتمدة" : "● غير سارية"}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Official Strip -->
+        <div style="background:${prim};color:#FDE6A8;font-size:9px;font-weight:800;text-align:center;padding:6px 10px;letter-spacing:0.8px;flex-shrink:0;" dir="ltr">
+          BRISK STUDENT MEMBERSHIP • INNOVATE • DEVELOP • SECURE
+        </div>
+      </div>
+    `;
+  }
+
   function renderSmartIdFrontHTML(prof, cfgOverride = null) {
     const p = prof || currentProfile || {};
     const cfg = { ...DEFAULT_SMART_ID, ...(smartIdCache || {}), ...(cfgOverride || {}) };
+
+    // Use dedicated Official Large-Square Student Membership Card for students (unless overridden explicitly in studio)
+    if (p.role === "student" && !cfgOverride) {
+      return renderStudentOfficialFrontHTML(p, cfg);
+    }
+
     const prim = cfg.primary_color || "#4C2481";
     const gold = cfg.accent_color || "#e6b036";
     const code = p.membership_code || p.temp_application_code || "BRISK-PENDING";
@@ -539,26 +649,26 @@ window.BRISK = (function () {
           <strong style="color:${prim};">الصفة الرسمية</strong><span style="font-weight:700;">${escapeHtml(roleLabel)}</span>
         </div>
         ${cfg.show_department !== false ? `<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #EFEBF8;padding-top:3px;"><strong style="color:${prim};">القسم / الجهة</strong><span style="font-weight:600;">${escapeHtml(deptOrUni)}</span></div>` : ""}
+        ${p.region ? `<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #EFEBF8;padding-top:3px;"><strong style="color:${prim};">المنطقة</strong><span>${escapeHtml(p.region)}</span></div>` : ""}
         ${cfg.show_join_date !== false ? `<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #EFEBF8;padding-top:3px;"><strong style="color:${prim};">تاريخ العضوية</strong><span>${escapeHtml(formatDate(p.joined_at || p.created_at))}</span></div>` : ""}
         ${cfg.show_status !== false ? `<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #EFEBF8;padding-top:3px;"><strong style="color:${prim};">حالة البطاقة</strong><span style="font-weight:800;color:${isActive ? "#15803D" : "#B91C1C"};">${isActive ? "● سارية ومعتمدة" : "● غير سارية"}</span></div>` : ""}
       </div>
     `;
 
     return `
-      <div style="width:310px;height:480px;position:relative;background:#FFFFFF;color:#1F1A2E;font-family:'Tajawal',Arial,sans-serif;overflow:hidden;border:1px solid rgba(76,36,129,0.14);border-radius:16px;">
-        <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" viewBox="0 0 310 480" preserveAspectRatio="none">
-          <rect x="0" y="0" width="310" height="5" fill="${prim}" />
-          <rect x="200" y="0" width="110" height="5" fill="${gold}" />
+      <div style="width:330px;height:536px;position:relative;background:#FFFFFF;color:#1F1A2E;font-family:'Tajawal',Arial,sans-serif;overflow:hidden;border:1px solid rgba(76,36,129,0.14);border-radius:16px;">
+        <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" viewBox="0 0 330 536" preserveAspectRatio="none">
+          <rect x="0" y="0" width="330" height="5" fill="${prim}" />
+          <rect x="210" y="0" width="120" height="5" fill="${gold}" />
           <polygon points="0,0 58,0 0,58" fill="${prim}" />
           <polygon points="58,0 67,0 0,67 0,58" fill="${gold}" />
-          <polygon points="310,414 310,480 244,480" fill="${prim}" />
-          <polygon points="310,400 310,407 237,480 230,480" fill="${gold}" />
-          <polygon points="310,388 310,392 222,480 218,480" fill="${prim}" opacity="0.18" />
+          <polygon points="330,468 330,536 262,536" fill="${prim}" />
+          <polygon points="330,454 330,461 255,536 248,536" fill="${gold}" />
         </svg>
         <div style="position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);opacity:0.045;pointer-events:none;">
           ${buildBriskEmblemSvg(prim, gold, 195)}
         </div>
-        <div style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:16px 20px 13px;">
+        <div style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:18px 20px 14px;">
           <div style="display:flex;justify-content:flex-start;align-items:center;">${logoHTML}</div>
           ${isCenterLayout ? `${infoBlock}${photoHTML}` : `${photoHTML}${infoBlock}`}
           ${metaRows}
@@ -576,48 +686,54 @@ window.BRISK = (function () {
     const code = p.membership_code || p.temp_application_code || "BRISK-PENDING";
     const qrSrc = getQrUrl("member", code, 210);
     const customLogoUrl = cfg.custom_logo_path ? getPublicUrl(CMS_STORAGE_BUCKET, cfg.custom_logo_path) : null;
+    const isStudent = p.role === "student";
 
     return `
-      <div style="width:310px;height:480px;position:relative;background:#FFFFFF;color:#1F1A2E;font-family:'Tajawal',Arial,sans-serif;overflow:hidden;border:1px solid rgba(76,36,129,0.14);border-radius:16px;">
-        <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" viewBox="0 0 310 480" preserveAspectRatio="none">
-          <rect x="0" y="0" width="310" height="5" fill="${prim}" />
-          <rect x="0" y="0" width="110" height="5" fill="${gold}" />
-          <polygon points="310,0 262,0 310,48" fill="${prim}" />
-          <polygon points="262,0 254,0 310,56 310,48" fill="${gold}" />
-          <polygon points="0,418 0,480 62,480" fill="${prim}" />
-          <polygon points="0,404 0,411 69,480 76,480" fill="${gold}" />
+      <div style="width:330px;height:536px;position:relative;background:#FFFFFF;color:#1F1A2E;font-family:'Tajawal',Arial,sans-serif;overflow:hidden;border:1px solid rgba(76,36,129,0.14);border-radius:16px;">
+        <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" viewBox="0 0 330 536" preserveAspectRatio="none">
+          <rect x="0" y="0" width="330" height="5" fill="${prim}" />
+          <rect x="0" y="0" width="120" height="5" fill="${gold}" />
+          <polygon points="330,0 280,0 330,50" fill="${prim}" />
+          <polygon points="280,0 272,0 330,58 330,50" fill="${gold}" />
+          <polygon points="0,472 0,536 64,536" fill="${prim}" />
+          <polygon points="0,458 0,465 71,536 78,536" fill="${gold}" />
         </svg>
-        <div style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:26px 22px 16px;text-align:center;">
+        <div style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:28px 22px 18px;text-align:center;">
           <div style="display:flex;flex-direction:column;align-items:center;gap:7px;">
             ${customLogoUrl
               ? `<img src="${escapeHtml(customLogoUrl)}" alt="BRISK" style="height:76px;max-width:185px;object-fit:contain;" />`
-              : `${buildBriskEmblemSvg(prim, gold, 78)}${buildBriskWordmarkSvg(prim, gold, 128)}`
+              : `${buildBriskEmblemSvg(prim, gold, 80)}${buildBriskWordmarkSvg(prim, gold, 132)}`
             }
-            <div style="font-size:10.5px;font-weight:800;color:#64607A;margin-top:2px;">بطاقة عضوية ذكية رسمية معتمدة</div>
-            <div style="width:42px;height:2.5px;background:${gold};border-radius:99px;"></div>
+            <div style="font-size:11.5px;font-weight:800;color:${prim};margin-top:3px;">
+              ${isStudent ? "شهادة عضوية طالب مسجّل في شركة BRISK" : "بطاقة عضوية ذكية رسمية معتمدة"}
+            </div>
+            <div style="font-size:10px;color:#5F5A72;max-width:255px;line-height:1.55;">
+              ${isStudent ? "تؤكد شركة BRISK أن حامل هذه البطاقة طالب مسجّل ومعتمد في منظومتها وبرامجها التدريبية الرسمية." : "هذه البطاقة رسمية ومعتمدة لتمثيل عضو منظومة BRISK."}
+            </div>
+            <div style="width:44px;height:2.5px;background:${gold};border-radius:99px;"></div>
           </div>
 
           ${cfg.show_qr !== false ? `
-            <div style="display:flex;flex-direction:column;align-items:center;gap:7px;">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
               <div style="position:relative;padding:9px;background:#FFFFFF;border-radius:12px;border:1px solid rgba(76,36,129,0.14);box-shadow:0 10px 24px -10px rgba(76,36,129,0.22);">
                 <span style="position:absolute;top:-2px;left:-2px;width:12px;height:12px;border-top:2.5px solid ${gold};border-left:2.5px solid ${gold};border-top-left-radius:6px;"></span>
                 <span style="position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-top:2.5px solid ${prim};border-right:2.5px solid ${prim};border-top-right-radius:6px;"></span>
                 <span style="position:absolute;bottom:-2px;left:-2px;width:12px;height:12px;border-bottom:2.5px solid ${prim};border-left:2.5px solid ${prim};border-bottom-left-radius:6px;"></span>
                 <span style="position:absolute;bottom:-2px;right:-2px;width:12px;height:12px;border-bottom:2.5px solid ${gold};border-right:2.5px solid ${gold};border-bottom-right-radius:6px;"></span>
-                <img src="${escapeHtml(qrSrc)}" alt="QR ${escapeHtml(code)}" style="width:94px;height:94px;display:block;" crossorigin="anonymous" />
+                <img src="${escapeHtml(qrSrc)}" alt="QR ${escapeHtml(code)}" style="width:104px;height:104px;display:block;" crossorigin="anonymous" />
               </div>
-              <div style="font-size:9.8px;font-weight:800;color:${prim};max-width:230px;line-height:1.45;">
+              <div style="font-size:10px;font-weight:800;color:${prim};max-width:240px;line-height:1.5;">
                 امسح الرمز للتحقق الفوري من سريان العضوية وفتح الملف الرقمي
               </div>
             </div>
           ` : `<div style="font-size:12px;color:#64607A;">رمز العضوية: <strong dir="ltr">${escapeHtml(code)}</strong></div>`}
 
-          <div style="width:100%;border-top:1px solid #ECE7F6;padding-top:9px;display:flex;flex-direction:column;align-items:center;gap:2px;">
-            <div style="font-size:9.5px;font-weight:700;color:#524E68;" dir="ltr">briskofficial7@gmail.com | +970 59 369-6413</div>
-            <svg width="72" height="17" viewBox="0 0 120 32" fill="none" style="margin-top:3px;"><path d="M12 24C22 12 31 6 35 16C39 25 46 9 54 12C62 15 58 24 68 20C78 16 88 12 108 15" stroke="${prim}" stroke-width="1.8" stroke-linecap="round"/></svg>
-            <div style="width:86px;height:1px;background:rgba(76,36,129,0.22);"></div>
-            <div style="font-size:9.5px;font-weight:800;color:${prim};margin-top:2px;">الإدارة التنفيذية — BRISK</div>
-            <div style="font-size:8px;color:#7C7696;">ابتكر • طوّر • أمّن</div>
+          <div style="width:100%;border-top:1px solid #ECE7F6;padding-top:10px;display:flex;flex-direction:column;align-items:center;gap:2px;">
+            <div style="font-size:10px;font-weight:700;color:#524E68;" dir="ltr">briskofficial7@gmail.com | +970 59 369-6413</div>
+            <svg width="74" height="17" viewBox="0 0 120 32" fill="none" style="margin-top:3px;"><path d="M12 24C22 12 31 6 35 16C39 25 46 9 54 12C62 15 58 24 68 20C78 16 88 12 108 15" stroke="${prim}" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <div style="width:88px;height:1px;background:rgba(76,36,129,0.22);"></div>
+            <div style="font-size:9.8px;font-weight:800;color:${prim};margin-top:2px;">الإدارة التنفيذية — BRISK</div>
+            <div style="font-size:8.5px;color:#7C7696;">ابتكر • طوّر • أمّن</div>
           </div>
         </div>
       </div>
@@ -1039,12 +1155,26 @@ window.BRISK = (function () {
             </div>
             <div class="form-row">
               <div class="form-group">
+                <label>المنطقة / السكن</label>
+                <input id="profRegion" class="form-control" value="${escapeHtml(p.region || "")}" placeholder="مثال: خانيونس / غزة" />
+              </div>
+              <div class="form-group">
                 <label>القسم / الجامعة</label>
                 <input id="profUniv" class="form-control" value="${escapeHtml(p.department || p.university || "")}" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>الكلية</label>
+                <input id="profCollege" class="form-control" value="${escapeHtml(p.college || "")}" placeholder="مثال: كلية الهندسة" />
               </div>
               <div class="form-group">
                 <label>المسمى الوظيفي / التخصص</label>
                 <input id="profMajor" class="form-control" value="${escapeHtml(p.job_title || p.major || "")}" />
+              </div>
+              <div class="form-group">
+                <label>المستوى / السنة الدراسية</label>
+                <input id="profStudyYear" class="form-control" value="${escapeHtml(p.study_year || "")}" placeholder="مثال: سنة ثانية" />
               </div>
             </div>
             <div class="form-group">
@@ -1191,7 +1321,10 @@ window.BRISK = (function () {
     document.getElementById("briskProfileForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const updates = {
-        full_name: document.getElementById("profFullName").value.trim()
+        full_name: document.getElementById("profFullName").value.trim(),
+        region: document.getElementById("profRegion")?.value.trim() || null,
+        college: document.getElementById("profCollege")?.value.trim() || null,
+        study_year: document.getElementById("profStudyYear")?.value.trim() || null
       };
       if (allowContact) updates.whatsapp = document.getElementById("profWhatsapp").value.trim();
       if (allowBio) updates.bio = document.getElementById("profBio").value.trim() || null;

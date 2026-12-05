@@ -1200,8 +1200,8 @@ table.data-table th {
   gap: 14px;
 }
 .smart-id-scene {
-  width: 310px;
-  height: 480px;
+  width: 330px;
+  height: 536px;
   max-width: 100%;
   perspective: 1400px;
   cursor: pointer;
@@ -1238,8 +1238,8 @@ table.data-table th {
   align-items: flex-start;
 }
 .smart-id-static {
-  width: 310px;
-  height: 480px;
+  width: 330px;
+  height: 536px;
   border-radius: 16px;
   overflow: hidden;
   position: relative;
@@ -1297,7 +1297,7 @@ table.data-table th {
 @media print {
   .smart-id-scene { height: auto !important; perspective: none !important; }
   .smart-id-flipper { transform: none !important; display: flex !important; gap: 18px !important; justify-content: center !important; }
-  .smart-id-face { position: relative !important; inset: auto !important; transform: none !important; backface-visibility: visible !important; width: 310px !important; height: 480px !important; box-shadow: none !important; border: 1px solid #4C2481 !important; }
+  .smart-id-face { position: relative !important; inset: auto !important; transform: none !important; backface-visibility: visible !important; width: 330px !important; height: 536px !important; box-shadow: none !important; border: 1px solid #4C2481 !important; }
 }
 
 /* === BRISK V5 ENHANCEMENTS: SLIDER, ARTICLES, FAQ, AI, SOCIAL, INVOICES === */
