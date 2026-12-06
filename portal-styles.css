@@ -1824,3 +1824,139 @@ table.data-table th {
 @media print {
   .brisk-cert-sheet { box-shadow: none !important; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* === BRISK V7 ENHANCEMENTS: TIERS, LOYALTY POINTS, FOUNDING BADGE & VERIFIED PORTFOLIO === */
+/* Membership Tier Badges */
+.tier-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 900;
+}
+.tier-pill.trainee { background: rgba(76, 36, 129, 0.12); color: #4C2481; border: 1px solid rgba(76, 36, 129, 0.25); }
+.tier-pill.silver  { background: linear-gradient(135deg, #F3F4F6, #E5E7EB); color: #374151; border: 1px solid #9CA3AF; }
+.tier-pill.gold    { background: linear-gradient(135deg, #FEF3C7, #FDE68A); color: #7A4F00; border: 1px solid #e6b036; }
+.tier-pill.elite   { background: linear-gradient(135deg, #4C2481, #2E1065); color: #FDE6A8; border: 1.5px solid #e6b036; }
+[data-theme="dark"] .tier-pill.trainee { background: rgba(164, 121, 226, 0.2); color: #D8B4FE; }
+[data-theme="dark"] .tier-pill.silver  { background: #374151; color: #F3F4F6; border-color: #6B7280; }
+
+.founding-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(230, 176, 54, 0.24), rgba(76, 36, 129, 0.16));
+  border: 1.5px solid #e6b036;
+  color: #4C2481;
+  font-size: 12px;
+  font-weight: 900;
+}
+[data-theme="dark"] .founding-badge { color: #FDE6A8; background: linear-gradient(135deg, rgba(230, 176, 54, 0.25), rgba(76, 36, 129, 0.45)); }
+
+/* Skill Badges Chips */
+.skill-badges-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.skill-badge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid rgba(76, 36, 129, 0.25);
+  color: var(--purple);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+[data-theme="dark"] .skill-badge-chip { color: var(--gold-light); border-color: rgba(230, 176, 54, 0.35); }
+
+/* Tier Progress Milestone Track */
+.tier-journey-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+.tier-milestones {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+.tier-step {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 8px;
+  text-align: center;
+  font-size: 12px;
+  transition: 0.2s;
+}
+.tier-step.reached {
+  border-color: var(--gold);
+  background: linear-gradient(180deg, var(--surface) 0%, rgba(230, 176, 54, 0.10) 100%);
+}
+.tier-step.current {
+  border-color: var(--purple);
+  box-shadow: 0 4px 14px rgba(76, 36, 129, 0.16);
+}
+.tier-step .step-icon { font-size: 20px; display: block; margin-bottom: 3px; }
+.tier-step strong { display: block; color: var(--purple); font-size: 12.5px; }
+[data-theme="dark"] .tier-step strong { color: var(--gold); }
+.tier-step small { color: var(--text-muted); font-size: 11px; }
+
+/* Locked Student Smart ID Card Showcase */
+.locked-id-card {
+  max-width: 520px;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 2px dashed rgba(76, 36, 129, 0.35);
+  border-top: 5px solid #e6b036;
+  border-radius: 20px;
+  padding: 26px 22px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.locked-id-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  margin: 0 auto 12px;
+  background: linear-gradient(135deg, rgba(76, 36, 129, 0.14), rgba(230, 176, 54, 0.22));
+  color: var(--purple);
+  font-size: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #e6b036;
+}
+[data-theme="dark"] .locked-id-icon { color: var(--gold); }
+
+/* Verified Portfolio Course Item */
+.portfolio-course-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  border-right: 4px solid var(--purple);
+  background: var(--surface-alt);
+  margin-bottom: 10px;
+}
+[dir="ltr"] .portfolio-course-row { border-right: 1px solid var(--border); border-left: 4px solid var(--purple); }
+
+@media (max-width: 680px) {
+  .tier-milestones { grid-template-columns: repeat(2, 1fr); }
+}

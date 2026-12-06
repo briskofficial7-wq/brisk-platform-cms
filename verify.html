@@ -297,6 +297,11 @@
                     <div class="fb-badges-row">
                       <span class="badge badge-purple" dir="ltr" style="font-size:13.5px;padding:4px 12px;">${esc(data.membership_code)}</span>
                       <span class="badge badge-gold">${esc(roleTxt)}</span>
+                      ${data.role === "student" ? (() => {
+                        const tr = BRISK.computeStudentTier(data.completed_courses_count || 0, data.card_unlocked_manually === true || (data.card_unlocked === true && (data.completed_courses_count || 0) < 3));
+                        return `<span class="tier-pill ${tr.key}">${tr.icon} ${esc(tr.label)}</span>`;
+                      })() : ""}
+                      ${data.is_founding_member ? `<span class="founding-badge">🌟 ${lang === "en" ? "Founding Batch — Early BRISK" : "الدفعة التأسيسية — أوائل BRISK"}</span>` : ""}
                       <span class="badge ${active ? "badge-green" : "badge-red"}">${esc(active ? t.active : t.suspended)}</span>
                     </div>
                   </div>
@@ -324,14 +329,60 @@
             </div>
           </div>
 
-          <!-- INTERACTIVE BRISK SMART ID CARD -->
-          <div class="card">
-            <div class="card-header no-print">
-              <span class="card-title">🪪 بطاقة العضوية الذكية — BRISK Smart ID</span>
-              <span class="badge badge-purple" dir="ltr">${esc(data.membership_code)}</span>
+          ${data.role === "student" ? (() => {
+            const cCourses = Array.isArray(data.completed_courses) ? data.completed_courses : [];
+            const sBadges = Array.isArray(data.skill_badges) ? data.skill_badges : [];
+            const cCnt = Number(data.completed_courses_count || cCourses.length || 0);
+            const tHrs = Number(data.total_training_hours || 0);
+            const pts = Number(data.brisk_points || 0);
+            return `
+              <!-- VERIFIED ACADEMIC PORTFOLIO (CV / LINKEDIN READY) -->
+              <div class="card">
+                <div class="card-header">
+                  <span class="card-title">📚 ${lang === "en" ? "Verified Academic Portfolio — BRISK" : "السجل الأكاديمي الموثّق في شركة BRISK"}</span>
+                  <span class="badge badge-green">✓ ${lang === "en" ? "Verified Record" : "سجل رسمي موثّق"}</span>
+                </div>
+                <div class="kpi-grid" style="margin-bottom:14px;">
+                  <div class="kpi-card"><div class="kpi-label">${lang === "en" ? "Completed Courses" : "الدورات المنجزة"}</div><div class="kpi-value">${cCnt}</div></div>
+                  <div class="kpi-card gold"><div class="kpi-label">${lang === "en" ? "Verified Training Hours" : "الساعات التدريبية المعتمدة"}</div><div class="kpi-value">${tHrs}</div></div>
+                  <div class="kpi-card green"><div class="kpi-label">${lang === "en" ? "BRISK Loyalty Points" : "نقاط الولاء (BRISK Points)"}</div><div class="kpi-value">${pts}</div></div>
+                </div>
+                ${sBadges.length ? `
+                  <div style="margin-bottom:14px;">
+                    <strong style="color:var(--purple);font-size:13.5px;">🏅 ${lang === "en" ? "Earned Skill Badges:" : "أوسمة التخصصات المعتمدة:"}</strong>
+                    <div class="skill-badges-wrap">
+                      ${sBadges.map(sb => `<span class="skill-badge-chip">🏅 ${esc(sb)}</span>`).join("")}
+                    </div>
+                  </div>
+                ` : ""}
+                <strong style="color:var(--purple);font-size:14px;display:block;margin-bottom:10px;">🎓 ${lang === "en" ? "Completed Courses & Certificates:" : "الدورات التدريبية والشهادات المنجزة:"}</strong>
+                ${cCourses.length ? cCourses.map(cc => `
+                  <div class="portfolio-course-row">
+                    <div>
+                      <strong style="color:var(--text);font-size:15px;">${esc(cc.title || "دورة تدريبية")}</strong>
+                      <div class="course-desc">⏱️ ${Number(cc.hours || 0)} ${lang === "en" ? "hrs" : "ساعة تدريبية"}${cc.skill_badge ? ` • 🏅 ${esc(cc.skill_badge)}` : ""}${cc.completed_at ? ` • 📅 ${esc(fmtDate(cc.completed_at))}` : ""}</div>
+                    </div>
+                    ${cc.certificate_code ? `<a href="./verify.html?type=cert&code=${encodeURIComponent(cc.certificate_code)}" class="btn btn-gold btn-sm">🏆 ${esc(cc.certificate_code)}</a>` : `<span class="badge badge-green">✓ مكتملة</span>`}
+                  </div>
+                `).join("") : `<div class="empty-state" style="padding:18px;">${lang === "en" ? "No completed accredited courses recorded yet." : "لم تُسجّل دورات معتمدة مكتملة في السجل بعد."}</div>`}
+              </div>
+            `;
+          })() : ""}
+
+          <!-- INTERACTIVE BRISK SMART ID CARD (Rendered ONLY when unlocked for students, always for staff/trainers) -->
+          ${(data.role !== "student" || data.card_unlocked === true) ? `
+            <div class="card">
+              <div class="card-header no-print">
+                <span class="card-title">🪪 بطاقة العضوية الذكية — BRISK Smart ID</span>
+                <span class="badge badge-purple" dir="ltr">${esc(data.membership_code)}</span>
+              </div>
+              ${BRISK.renderMembershipCardHTML(data, data.role === "student" ? null : (data.card_settings || null), { hideActions: false })}
             </div>
-            ${BRISK.renderMembershipCardHTML(data, data.role === "student" ? null : (data.card_settings || null), { hideActions: false })}
-          </div>
+          ` : `
+            <div class="card" style="text-align:center;">
+              <span class="badge badge-gold" style="font-size:13px;padding:6px 14px;">🔒 بطاقة العضوية الرسمية للطالب تُفعَّل تلقائياً بعد إتمام 3 دورات معتمدة في BRISK (${Number(data.completed_courses_count || 0)} / 3)</span>
+            </div>
+          `}
         `;
 
         document.getElementById("btnPubVcard")?.addEventListener("click", () => downloadPublicVCard(data));

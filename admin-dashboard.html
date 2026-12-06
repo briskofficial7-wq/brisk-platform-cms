@@ -564,6 +564,20 @@
             <div class="form-group"><label>المدرب المسؤول</label><select id="cTrainer" class="form-control"></select></div>
             <div class="form-group"><label>عدد الساعات</label><input id="cHours" type="number" class="form-control" value="30" /></div>
             <div class="form-group"><label>المقاعد المتاحة</label><input id="cSeats" type="number" class="form-control" value="40" /></div>
+            <div class="form-group">
+              <label>وسام التخصص (يُمنح للطالب عند الإتمام)</label>
+              <input id="cSkillBadge" list="courseSkillsList" class="form-control" placeholder="مثال: البرمجة / الأمن السيبراني..." />
+              <datalist id="courseSkillsList">
+                <option value="البرمجة وتطوير البرمجيات"></option>
+                <option value="الأمن السيبراني وOSINT"></option>
+                <option value="تطوير الويب Front-End"></option>
+                <option value="التصميم الجرافيكي والهوية"></option>
+                <option value="المهارات المكتبية ICDL"></option>
+                <option value="الذكاء الاصطناعي"></option>
+                <option value="الإلكترونيات والأنظمة المدمجة"></option>
+                <option value="الهندسة والتصميم المعماري"></option>
+              </datalist>
+            </div>
           </div>
           <div class="form-row">
             <div class="form-group"><label>تاريخ البداية</label><input id="cStart" type="date" class="form-control" /></div>
@@ -1240,7 +1254,13 @@
             <div class="form-group"><label>رقم الهاتف الرسمي</label><input id="ssPhone" class="form-control" dir="ltr" placeholder="+970 59 369-6413" /></div>
             <div class="form-group"><label>رابط دالة المساعد الذكي السحابية (اختياري — Edge Function)</label><input id="ssAiUrl" type="url" class="form-control" dir="ltr" placeholder="اتركه فارغاً للعمل بقاعدة بيانات BRISK المباشرة" /></div>
           </div>
-          <button type="submit" id="saveSiteSettingsBtn" class="btn btn-primary btn-sm">💾 حفظ روابط التواصل وإعدادات المساعد الذكي</button>
+          <div class="form-group" style="padding:10px 14px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;">
+              <input type="checkbox" id="ssFoundingOpen" checked />
+              <span>🌟 تفعيل منح شارة <strong>«الدفعة التأسيسية — أوائل BRISK»</strong> تلقائياً للطلاب الجدد المسجلين خلال فترة الإطلاق</span>
+            </label>
+          </div>
+          <button type="submit" id="saveSiteSettingsBtn" class="btn btn-primary btn-sm">💾 حفظ روابط التواصل وإعدادات الإطلاق</button>
         </form>
       </div>
     </section>
@@ -1364,7 +1384,7 @@
     let studentInvoices = [];
     let adminFaqs = [];
     let certTemplates = [];
-    let siteSettings = { id: "default", instagram_url: "https://instagram.com/brisk_2026", facebook_url: "https://facebook.com/BRISK.Official", whatsapp_url: "https://wa.me/970593696413", email: "briskofficial7@gmail.com", phone: "+970 59 369-6413", ai_edge_function_url: "" };
+    let siteSettings = { id: "default", instagram_url: "https://instagram.com/brisk_2026", facebook_url: "https://facebook.com/BRISK.Official", whatsapp_url: "https://wa.me/970593696413", email: "briskofficial7@gmail.com", phone: "+970 59 369-6413", ai_edge_function_url: "", founding_batch_open: true };
 
     let cmsPages = [];
     let cmsBlocks = [];
@@ -2040,6 +2060,39 @@
       await loadAdminAll();
     }
 
+    function getAdminStudentProgress(uid) {
+      const p = profiles.find(x => x.id === uid) || {};
+      const cMap = Object.fromEntries(courses.map(c => [String(c.id), c]));
+      const doneCourseIds = new Set();
+      enrollments.filter(e => e.student_id === uid && e.status === "completed").forEach(e => {
+        if (e.course_id) doneCourseIds.add(String(e.course_id));
+      });
+      certs.filter(c => c.student_id === uid && c.status === "approved").forEach(c => {
+        if (c.course_id) doneCourseIds.add(String(c.course_id));
+      });
+      let totalHours = 0;
+      const skillSet = new Set(Array.isArray(p.skill_badges) ? p.skill_badges.filter(Boolean) : []);
+      doneCourseIds.forEach(cid => {
+        const c = cMap[cid];
+        if (c) {
+          totalHours += Number(c.hours || 0);
+          if (c.skill_badge) skillSet.add(c.skill_badge);
+        }
+      });
+      const completedCount = doneCourseIds.size;
+      const briskPoints = (completedCount * 100) + Number(p.bonus_points || 0);
+      const tier = BRISK.computeStudentTier(completedCount, p.card_unlocked_manually === true);
+      return { completedCount, totalHours, briskPoints, skillBadges: Array.from(skillSet), tier, cardUnlocked: tier.unlocked };
+    }
+
+    async function toggleManualCardUnlock(uid, nextVal) {
+      const { error } = await window.sb.from("profiles").update({ card_unlocked_manually: nextVal }).eq("id", uid);
+      if (error) return BRISK.toast("تعذر تحديث حالة البطاقة: " + error.message, "error");
+      await BRISK.logAudit(nextVal ? "student_card_unlocked_manual" : "student_card_locked_manual", "profiles", uid, {});
+      BRISK.toast(nextVal ? "تم فتح بطاقة العضوية الرسمية لهذا الطالب (تكريم يدوي)!" : "تمت إعادة البطاقة لشرط إتمام 3 دورات.", "success");
+      await loadAdminAll();
+    }
+
     function renderUsersTable() {
       const q = (document.getElementById("userSearchInput")?.value || "").trim().toLowerCase();
       const roleF = document.getElementById("userRoleFilter")?.value || "all";
@@ -2095,11 +2148,21 @@
                 </td>
                 <td><input id="dept_${p.id}" class="form-control" style="min-width:105px;" value="${BRISK.escapeHtml(p.department || p.university || '')}" placeholder="القسم" /></td>
                 <td><input id="job_${p.id}" class="form-control" style="min-width:105px;" value="${BRISK.escapeHtml(p.job_title || p.major || '')}" placeholder="المسمى" /></td>
-                <td>${BRISK.statusBadge(accSt)}</td>
+                <td>
+                  ${BRISK.statusBadge(accSt)}
+                  ${p.role === "student" ? (() => {
+                    const sp = getAdminStudentProgress(p.id);
+                    return `<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;">
+                      <span class="tier-pill ${sp.tier.key}" style="font-size:10.5px;padding:2px 7px;">${sp.tier.icon} ${sp.tier.shortLabel} (${sp.completedCount}/3)</span>
+                      ${p.is_founding_member ? `<span class="badge badge-gold" style="font-size:10px;" title="الدفعة التأسيسية">🌟</span>` : ""}
+                    </div>`;
+                  })() : ""}
+                </td>
                 <td style="white-space:nowrap;">
                   <button class="btn btn-primary btn-sm" onclick="updateUserProfile('${p.id}')">حفظ</button>
-                  <button class="btn btn-outline btn-sm" onclick="openAdminMemberProfileModal('${p.id}')" title="إدارة الملف الشخصي والغلاف والخصوصية">👤 ملف</button>
+                  <button class="btn btn-outline btn-sm" onclick="openAdminMemberProfileModal('${p.id}')" title="إدارة الملف والبطاقة والنقاط والخصوصية">👤 ملف</button>
                   <button class="btn btn-gold btn-sm" onclick="previewUserCard('${p.id}')" title="بطاقة العضوية الذكية QR">🪪</button>
+                  ${p.role === "student" ? `<button class="btn ${p.card_unlocked_manually ? 'btn-outline' : 'btn-success'} btn-sm" onclick="toggleManualCardUnlock('${p.id}', ${!p.card_unlocked_manually})" title="تفعيل أو إقفال بطاقة العضوية يدوياً">${p.card_unlocked_manually ? '🔒 إقفال يدوي' : '🔓 منح البطاقة'}</button>` : ""}
                   ${isPending ? `
                     <button class="btn btn-success btn-sm" onclick="approveAccount('${p.id}')">✅ اعتماد</button>
                     <button class="btn btn-danger btn-sm" onclick="rejectAccount('${p.id}')">رفض</button>
@@ -2205,7 +2268,7 @@
       const uid = document.getElementById("sidPreviewUser")?.value;
       const previewMember = profiles.find(p => p.id === uid) || ctx?.profile || {};
       const box = document.getElementById("smartIdLivePreviewBox");
-      if (box) box.innerHTML = BRISK.renderMembershipCardHTML(previewMember, cfg, { dual: true });
+      if (box) box.innerHTML = BRISK.renderMembershipCardHTML({ ...previewMember, _progress: previewMember.role === "student" ? getAdminStudentProgress(previewMember.id) : null }, cfg, { dual: true, forceAdminPreview: true });
     }
 
     function resetSmartIdDefaults() {
@@ -2375,7 +2438,26 @@
               <label style="display:flex;gap:6px;margin-bottom:4px;"><input type="checkbox" id="permContact" ${perms.can_edit_contact !== false ? "checked" : ""} /> السماح بتعديل رقم التواصل</label>
             </div>
           </div>
-          <button type="button" class="btn btn-primary" style="margin-top:12px;width:100%;" onclick="saveAdminMemberProfile('${p.id}')">💾 حفظ إعدادات الملف والصور والخصوصية</button>
+                    ${p.role === "student" ? `
+            <div style="margin-top:14px;padding:14px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);">
+              <strong style="color:var(--purple);display:block;margin-bottom:8px;">🏆 إدارة عضوية الطالب، النقاط والأوسمة (BRISK Tiers)</strong>
+              <div class="form-row">
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label>نقاط ولاء إضافية (تُضاف تلقائياً فوق نقاط الدورات)</label>
+                  <input id="ampBonusPts" type="number" min="0" class="form-control" dir="ltr" value="${Number(p.bonus_points || 0)}" />
+                </div>
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label>أوسمة التخصصات الإضافية (مفصولة بفاصلة ،)</label>
+                  <input id="ampSkills" class="form-control" value="${BRISK.escapeHtml(Array.isArray(p.skill_badges) ? p.skill_badges.join('، ') : '')}" placeholder="مثال: البرمجة، الأمن السيبراني، التصميم" />
+                </div>
+              </div>
+              <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;">
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="ampCardManual" ${p.card_unlocked_manually ? "checked" : ""} /> 🔓 تفعيل بطاقة العضوية يدوياً (تكريم قبل 3 دورات)</label>
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="ampFounding" ${p.is_founding_member ? "checked" : ""} /> 🌟 شارة «الدفعة التأسيسية — أوائل BRISK»</label>
+              </div>
+            </div>
+          ` : ""}
+          <button type="button" class="btn btn-primary" style="margin-top:12px;width:100%;" onclick="saveAdminMemberProfile('${p.id}')">💾 حفظ إعدادات الملف والعضوية والخصوصية</button>
         </div>
       `;
       BRISK.openModal("adminMemberProfileModal");
@@ -2455,6 +2537,19 @@
           can_edit_contact: document.getElementById("permContact").checked
         }
       };
+      if (document.getElementById("ampBonusPts")) {
+        payload.bonus_points = Math.max(0, Number(document.getElementById("ampBonusPts").value || 0));
+      }
+      if (document.getElementById("ampSkills")) {
+        payload.skill_badges = (document.getElementById("ampSkills").value || "")
+          .split(/[،,]/).map(s => s.trim()).filter(Boolean);
+      }
+      if (document.getElementById("ampCardManual")) {
+        payload.card_unlocked_manually = document.getElementById("ampCardManual").checked;
+      }
+      if (document.getElementById("ampFounding")) {
+        payload.is_founding_member = document.getElementById("ampFounding").checked;
+      }
       const { error } = await window.sb.from("profiles").update(payload).eq("id", uid);
       if (error) return BRISK.toast("خطأ الحفظ: " + error.message, "error");
       await BRISK.logAudit("member_profile_privacy_updated", "profiles", uid, {});
@@ -2467,7 +2562,8 @@
       const p = profiles.find(x => x.id === uid);
       if (!p) return;
       await BRISK.getSmartIdSettings(true);
-      document.getElementById("memberCardModalBody").innerHTML = BRISK.renderMembershipCardHTML(p);
+      const sp = p.role === "student" ? getAdminStudentProgress(p.id) : null;
+      document.getElementById("memberCardModalBody").innerHTML = (sp ? BRISK.renderTierProgressPanelHTML(p, sp, { showActions: false }) : "") + BRISK.renderMembershipCardHTML({ ...p, _progress: sp }, null, { forceAdminPreview: true });
       BRISK.openModal("memberCardModal");
     }
 
@@ -2926,6 +3022,7 @@
       document.getElementById("cTrainer").value = c.trainer_id || "";
       document.getElementById("cHours").value = c.hours || 0;
       document.getElementById("cSeats").value = c.max_seats || "";
+      if (document.getElementById("cSkillBadge")) document.getElementById("cSkillBadge").value = c.skill_badge || "";
       document.getElementById("cStart").value = c.start_date || "";
       document.getElementById("cEnd").value = c.end_date || "";
       document.getElementById("cIsPaid").value = c.is_paid ? "true" : "false";
@@ -2959,6 +3056,7 @@
         trainer_id: trainerId,
         hours: Number(document.getElementById("cHours").value || 0),
         max_seats: Number(document.getElementById("cSeats").value || 0) || null,
+        skill_badge: document.getElementById("cSkillBadge")?.value.trim() || null,
         start_date: document.getElementById("cStart").value || null,
         end_date: document.getElementById("cEnd").value || null,
         is_paid: isPaid,
@@ -3642,6 +3740,7 @@
       if (document.getElementById("ssEmail")) document.getElementById("ssEmail").value = siteSettings.email || "";
       if (document.getElementById("ssPhone")) document.getElementById("ssPhone").value = siteSettings.phone || "";
       if (document.getElementById("ssAiUrl")) document.getElementById("ssAiUrl").value = siteSettings.ai_edge_function_url || "";
+      if (document.getElementById("ssFoundingOpen")) document.getElementById("ssFoundingOpen").checked = siteSettings.founding_batch_open !== false;
     }
 
     document.getElementById("siteSettingsForm")?.addEventListener("submit", async (e) => {
@@ -3657,6 +3756,7 @@
           email: document.getElementById("ssEmail").value.trim() || null,
           phone: document.getElementById("ssPhone").value.trim() || null,
           ai_edge_function_url: document.getElementById("ssAiUrl").value.trim() || null,
+          founding_batch_open: document.getElementById("ssFoundingOpen")?.checked !== false,
           updated_by: ctx.user.id,
           updated_at: new Date().toISOString()
         };

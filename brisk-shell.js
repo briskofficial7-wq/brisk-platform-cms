@@ -10,6 +10,7 @@ window.BRISK = (function () {
   let smartIdCache = null;
   let siteSettingsCache = null;
   let certTemplatesCache = null;
+  let studentProgressCache = null;
   const DEFAULT_CERT_TEMPLATE = {
     id: "default",
     course_id: null,
@@ -496,6 +497,283 @@ window.BRISK = (function () {
     return `object-fit:${f};object-position:${px}% ${py}%;transform:scale(${z});transform-origin:${px}% ${py}%;`;
   }
 
+  // =========================================================================
+  // BRISK CONTINUOUS MEMBERSHIP TIERS, LOYALTY POINTS & CARD ELIGIBILITY
+  // =========================================================================
+  function computeStudentTier(completedCount = 0, cardUnlockedManually = false) {
+    const cnt = Math.max(0, Number(completedCount || 0));
+    const manual = !!cardUnlockedManually;
+    if (cnt >= 10) {
+      return {
+        key: "elite",
+        label: "نخبة وسفراء BRISK",
+        shortLabel: "نخبة BRISK",
+        icon: "👑",
+        unlocked: true,
+        nextTarget: null,
+        nextLabel: "أعلى مستوى — استمر بجمع النقاط والساعات المعتمدة",
+        progressPct: 100,
+        headerBg: "linear-gradient(135deg, #2E1065 0%, #4C2481 55%, #B8860B 100%)",
+        attestation: "👑 نخبة وسفراء شركة BRISK المعتمدون",
+        perks: "بطاقة النخبة الملكية + هدايا وعروض حصرية + أولوية فرص التدريب العملي والتطوع"
+      };
+    }
+    if (cnt >= 6) {
+      const pct = Math.min(100, Math.round(((cnt - 6) / 4) * 100));
+      return {
+        key: "gold",
+        label: "عضو متميّز — الذهبي",
+        shortLabel: "عضو ذهبي",
+        icon: "🥇",
+        unlocked: true,
+        nextTarget: 10,
+        nextLabel: `المتبقي ${10 - cnt} دورات للترقية إلى «نخبة وسفراء BRISK»`,
+        progressPct: Math.max(15, pct),
+        headerBg: "linear-gradient(135deg, #4C2481 0%, #6D3B9E 55%, #C99118 100%)",
+        attestation: "🥇 عضو متميّز (المستوى الذهبي) في شركة BRISK",
+        perks: "بطاقة العضوية الذهبية + عروض وخصومات أعلى + مقاعد في الورش التطبيقية"
+      };
+    }
+    if (cnt >= 3 || manual) {
+      const pct = cnt >= 3 ? Math.min(100, Math.round(((cnt - 3) / 3) * 100)) : Math.round((cnt / 6) * 100);
+      return {
+        key: "silver",
+        label: "عضو معتمد — الفضي",
+        shortLabel: "عضو معتمد",
+        icon: "🥈",
+        unlocked: true,
+        nextTarget: 6,
+        nextLabel: `المتبقي ${Math.max(1, 6 - cnt)} دورات للترقية إلى «عضو متميّز — الذهبي»`,
+        progressPct: Math.max(12, pct),
+        headerBg: "linear-gradient(135deg, #4C2481 0%, #3A1B66 100%)",
+        attestation: "✓ عضو معتمد وخريج رسمي في شركة BRISK",
+        perks: "بطاقة العضوية الرسمية (QR) + أولوية التسجيل + خصومات أولية على الدورات القادمة"
+      };
+    }
+    const pct = Math.round((cnt / 3) * 100);
+    return {
+      key: "trainee",
+      label: "متدرب BRISK",
+      shortLabel: "متدرب",
+      icon: "🎓",
+      unlocked: false,
+      nextTarget: 3,
+      nextLabel: `المتبقي ${3 - cnt} دورات معتمدة لتفعيل بطاقة العضوية الرسمية`,
+      progressPct: pct,
+      headerBg: "linear-gradient(135deg, #4C2481 0%, #3A1B66 100%)",
+      attestation: "متدرب مسجّل في منظومة BRISK",
+      perks: "الوصول الكامل لبوابة الطالب، الفواتير، وشهادات الدورات"
+    };
+  }
+
+  async function fetchStudentProgress(forceRefresh = false, userIdOverride = null) {
+    const uid = userIdOverride || currentUser?.id;
+    if (!uid) return null;
+    if (studentProgressCache && !forceRefresh && !userIdOverride) return studentProgressCache;
+    try {
+      const [enrRes, certRes] = await Promise.all([
+        window.sb.from("enrollments").select("course_id, status, updated_at, created_at, courses(id, title, hours, skill_badge)").eq("student_id", uid).eq("status", "completed"),
+        window.sb.from("certificates").select("course_id, certificate_code, issued_at, created_at, courses(id, title, hours, skill_badge)").eq("student_id", uid).eq("status", "approved")
+      ]);
+      const byCourse = new Map();
+      (enrRes.data || []).forEach(e => {
+        if (!e.course_id) return;
+        byCourse.set(String(e.course_id), {
+          course_id: e.course_id,
+          title: e.courses?.title || "دورة تدريبية",
+          hours: Number(e.courses?.hours || 0),
+          skill_badge: e.courses?.skill_badge || null,
+          completed_at: e.updated_at || e.created_at,
+          certificate_code: null
+        });
+      });
+      (certRes.data || []).forEach(c => {
+        if (!c.course_id) return;
+        const k = String(c.course_id);
+        const prev = byCourse.get(k) || {};
+        byCourse.set(k, {
+          course_id: c.course_id,
+          title: c.courses?.title || prev.title || "دورة تدريبية",
+          hours: Number(c.courses?.hours ?? prev.hours ?? 0),
+          skill_badge: c.courses?.skill_badge || prev.skill_badge || null,
+          completed_at: c.issued_at || c.created_at || prev.completed_at,
+          certificate_code: c.certificate_code
+        });
+      });
+
+      const completedCourses = Array.from(byCourse.values());
+      const completedCount = completedCourses.length;
+      const totalHours = completedCourses.reduce((s, c) => s + Number(c.hours || 0), 0);
+      const prof = (!userIdOverride || userIdOverride === currentUser?.id) ? (currentProfile || {}) : {};
+      const manualSkills = Array.isArray(prof.skill_badges) ? prof.skill_badges : [];
+      const skillSet = new Set([
+        ...completedCourses.map(c => c.skill_badge).filter(Boolean),
+        ...manualSkills.filter(Boolean)
+      ]);
+      const bonusPoints = Number(prof.bonus_points || 0);
+      const briskPoints = (completedCount * 100) + bonusPoints;
+      const tier = computeStudentTier(completedCount, prof.card_unlocked_manually === true);
+
+      const prog = {
+        completedCourses,
+        completedCount,
+        totalHours,
+        briskPoints,
+        bonusPoints,
+        skillBadges: Array.from(skillSet),
+        tier,
+        cardUnlocked: tier.unlocked
+      };
+      if (!userIdOverride) studentProgressCache = prog;
+      return prog;
+    } catch (_) {
+      const prof = currentProfile || {};
+      const tier = computeStudentTier(0, prof.card_unlocked_manually === true);
+      return {
+        completedCourses: [],
+        completedCount: 0,
+        totalHours: 0,
+        briskPoints: Number(prof.bonus_points || 0),
+        bonusPoints: Number(prof.bonus_points || 0),
+        skillBadges: Array.isArray(prof.skill_badges) ? prof.skill_badges : [],
+        tier,
+        cardUnlocked: tier.unlocked
+      };
+    }
+  }
+
+  function resolveProgressForProfile(p) {
+    if (p && p._progress) return p._progress;
+    if (p && (typeof p.completed_courses_count === "number" || typeof p.card_unlocked === "boolean")) {
+      const cnt = Number(p.completed_courses_count || 0);
+      const tier = computeStudentTier(cnt, p.card_unlocked_manually === true || (p.card_unlocked === true && cnt < 3));
+      return {
+        completedCourses: Array.isArray(p.completed_courses) ? p.completed_courses : [],
+        completedCount: cnt,
+        totalHours: Number(p.total_training_hours || 0),
+        briskPoints: Number(p.brisk_points ?? (cnt * 100 + Number(p.bonus_points || 0))),
+        skillBadges: Array.isArray(p.skill_badges) ? p.skill_badges : [],
+        tier,
+        cardUnlocked: p.card_unlocked === true || tier.unlocked
+      };
+    }
+    if (studentProgressCache && currentProfile && p && p.id === currentProfile.id) {
+      return studentProgressCache;
+    }
+    const tier = computeStudentTier(0, p?.card_unlocked_manually === true);
+    return {
+      completedCourses: [],
+      completedCount: 0,
+      totalHours: 0,
+      briskPoints: Number(p?.bonus_points || 0),
+      skillBadges: Array.isArray(p?.skill_badges) ? p.skill_badges : [],
+      tier,
+      cardUnlocked: tier.unlocked
+    };
+  }
+
+  function renderTierProgressPanelHTML(prof, progObj = null, options = {}) {
+    const p = prof || currentProfile || {};
+    const prog = progObj || resolveProgressForProfile(p);
+    const t = prog.tier;
+    const cnt = prog.completedCount;
+    const verifyHref = getVerifyUrl("member", p.membership_code || "");
+    const steps = [
+      { key: "trainee", icon: "🎓", title: "متدرب", req: "0–2 دورات", reached: true },
+      { key: "silver",  icon: "🥈", title: "عضو معتمد", req: "3 دورات + البطاقة", reached: cnt >= 3 || p.card_unlocked_manually === true },
+      { key: "gold",    icon: "🥇", title: "عضو ذهبي", req: "6 دورات", reached: cnt >= 6 },
+      { key: "elite",   icon: "👑", title: "نخبة BRISK", req: "10+ دورات", reached: cnt >= 10 }
+    ];
+
+    return `
+      <div class="tier-journey-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="tier-pill ${t.key}">${t.icon} ${escapeHtml(t.label)}</span>
+            ${p.is_founding_member ? `<span class="founding-badge">🌟 الدفعة التأسيسية — أوائل BRISK</span>` : ""}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:800;">
+            <span class="badge badge-gold">✨ ${prog.briskPoints} نقطة BRISK</span>
+            <span class="badge badge-purple">⏱️ ${prog.totalHours} ساعة معتمدة</span>
+            <span class="badge badge-green">🎓 ${cnt} دورات منجزة</span>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+          <strong style="color:var(--purple);">${escapeHtml(t.nextLabel)}</strong>
+          <span style="font-weight:900;color:var(--text);">${t.nextTarget ? `${cnt} / ${t.nextTarget}` : `${cnt} دورات`}</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${t.progressPct}%;"></div></div>
+
+        <div class="tier-milestones">
+          ${steps.map(st => `
+            <div class="tier-step ${st.reached ? "reached" : ""} ${t.key === st.key ? "current" : ""}">
+              <span class="step-icon">${st.icon}</span>
+              <strong>${st.title}</strong>
+              <small>${st.req}</small>
+            </div>
+          `).join("")}
+        </div>
+
+        ${prog.skillBadges.length ? `
+          <div style="margin-top:12px;">
+            <small style="font-weight:800;color:var(--text-muted);">🏅 أوسمة التخصصات المكتسبة:</small>
+            <div class="skill-badges-wrap">
+              ${prog.skillBadges.map(sb => `<span class="skill-badge-chip">🏅 ${escapeHtml(sb)}</span>`).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        ${options.showActions ? `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+            <a href="${escapeHtml(verifyHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm">👁️ فتح السجل الأكاديمي الموثّق (QR)</a>
+            <button type="button" class="btn btn-outline btn-sm" onclick="navigator.clipboard?.writeText('${escapeHtml(verifyHref)}').then(()=>BRISK.toast('تم نسخ رابط سجلك الموثّق لوضعه في الـ CV أو LinkedIn!','success'))">🔗 نسخ رابط السجل (CV / LinkedIn)</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="BRISK.showInfoPage('card')">${t.unlocked ? "🪪 عرض بطاقة العضوية الرسمية" : `🔒 حالة بطاقة العضوية (${cnt}/3)`}</button>
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }
+
+  function renderLockedStudentCardHTML(prof, progObj = null) {
+    const p = prof || currentProfile || {};
+    const prog = progObj || resolveProgressForProfile(p);
+    const cnt = prog.completedCount;
+    const rem = Math.max(1, 3 - cnt);
+    const pct = Math.min(100, Math.round((cnt / 3) * 100));
+    const verifyHref = getVerifyUrl("member", p.membership_code || "");
+
+    return `
+      <div class="locked-id-card">
+        <div class="locked-id-icon">🔒</div>
+        <h3 style="color:var(--purple);font-size:20px;font-weight:900;margin-bottom:6px;">بطاقة العضوية الرسمية مقفلة حالياً</h3>
+        <div style="margin-bottom:10px;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;">
+          <span class="tier-pill trainee">🎓 متدرب BRISK</span>
+          ${p.is_founding_member ? `<span class="founding-badge">🌟 الدفعة التأسيسية — أوائل BRISK</span>` : ""}
+        </div>
+        <p class="course-desc" style="max-width:430px;margin:0 auto 16px;line-height:1.8;">
+          حرصاً على هيبة وموثوقية عضوية <strong>BRISK</strong>، تُفعَّل بطاقة العضوية المربعة الرسمية تلقائياً فور إتمامك <strong>3 دورات تدريبية معتمدة</strong>، لتنطلق بعدها في مسار الترقيات المستمر (<strong>الفضي ← الذهبي ← النخبة</strong>).
+        </p>
+
+        <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:16px;text-align:right;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:13.5px;margin-bottom:8px;">
+            <strong style="color:var(--purple);">تقدمك نحو تفعيل البطاقة الرسمية:</strong>
+            <span class="badge badge-purple" style="font-size:13px;">${cnt} / 3 دورات</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+          <div class="course-desc" style="margin-top:8px;font-size:12.5px;">
+            المتبقي لك <strong>${rem} ${rem === 1 ? "دورة واحدة" : "دورات"}</strong> فقط لفتح بطاقة «عضو معتمد — الفضي» والاستفادة من العروض والأولوية في الورش.
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <a href="./student-portal.html?tab=courses" class="btn btn-primary btn-sm">🎓 تصفح الدورات والتسجيل الآن</a>
+          <a href="${escapeHtml(verifyHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm">📚 عرض سجلي الأكاديمي الموثّق</a>
+        </div>
+      </div>
+    `;
+  }
+
   function renderStudentOfficialFrontHTML(p, cfg) {
     const prim = cfg.primary_color || "#4C2481";
     const gold = cfg.accent_color || "#e6b036";
@@ -505,6 +783,8 @@ window.BRISK = (function () {
     const isActive = p.is_active !== false && p.membership_status !== "suspended" && (!p.account_status || p.account_status === "approved");
     const customLogoUrl = cfg.custom_logo_path ? getPublicUrl(CMS_STORAGE_BUCKET, cfg.custom_logo_path) : null;
 
+    const prog = resolveProgressForProfile(p);
+    const tier = prog.tier;
     const avSet = p.avatar_settings || {};
     const imgCss = buildImgTransformStyle(avSet.zoom ?? 1, avSet.posX ?? 50, avSet.posY ?? 50, avSet.fit || "cover");
 
@@ -512,7 +792,6 @@ window.BRISK = (function () {
     const univVal = p.university || p.department || "—";
     const collegeVal = p.college || "";
     const majorVal = p.major || p.job_title || "—";
-    const yearVal = p.study_year || "";
 
     const logoBlock = customLogoUrl
       ? `<img src="${escapeHtml(customLogoUrl)}" alt="BRISK" style="height:30px;max-width:96px;object-fit:contain;background:#fff;padding:2px 6px;border-radius:7px;" />`
@@ -523,10 +802,10 @@ window.BRISK = (function () {
 
     return `
       <div style="width:330px;height:536px;position:relative;background:#FFFFFF;color:#1F1A2E;font-family:'Tajawal',Arial,sans-serif;overflow:hidden;border:1.5px solid rgba(76,36,129,0.22);border-radius:16px;display:flex;flex-direction:column;">
-        <!-- Official Header Bar -->
-        <div style="background:linear-gradient(135deg, ${prim} 0%, #3A1B66 100%);color:#FFFFFF;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid ${gold};flex-shrink:0;">
+        <!-- Tier-Aware Official Header Bar -->
+        <div style="background:${tier.headerBg};color:#FFFFFF;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid ${gold};flex-shrink:0;">
           <div style="text-align:right;">
-            <div style="font-size:13.5px;font-weight:900;line-height:1.25;">بطاقة عضوية طالب مسجّل</div>
+            <div style="font-size:13px;font-weight:900;line-height:1.25;">${tier.icon} ${escapeHtml(tier.label)}</div>
             <div style="font-size:10px;color:#FDE6A8;font-weight:700;">شركة بريسك — BRISK Official</div>
           </div>
           ${logoBlock}
@@ -538,54 +817,58 @@ window.BRISK = (function () {
         </div>
 
         <!-- Body -->
-        <div style="position:relative;z-index:2;flex:1;padding:12px 16px 10px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:8px;">
-          <!-- LARGE SQUARE STUDENT PHOTO (NOT CIRCLE) -->
+        <div style="position:relative;z-index:2;flex:1;padding:10px 16px 8px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:6px;">
+          <!-- LARGE SQUARE STUDENT PHOTO -->
           <div style="padding:3px;background:linear-gradient(135deg, ${prim}, ${gold});border-radius:12px;box-shadow:0 10px 24px -8px rgba(76,36,129,0.28);">
-            <div class="smart-id-photo-box" style="width:144px;height:148px;border-radius:9px;border:2.5px solid #FFFFFF;background:#F4F0FA;">
+            <div class="smart-id-photo-box" style="width:138px;height:142px;border-radius:9px;border:2.5px solid #FFFFFF;background:#F4F0FA;">
               ${av
-                ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(p.full_name || "طالب BRISK")}" style="${imgCss}" crossorigin="anonymous" />`
+                ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(p.full_name || "عضو BRISK")}" style="${imgCss}" crossorigin="anonymous" />`
                 : `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:${prim};">
-                     <span style="font-size:44px;line-height:1;">${escapeHtml(initial)}</span>
-                     <span style="font-size:10px;font-weight:800;color:#6E6888;">طالب BRISK</span>
+                     ${buildBriskEmblemSvg(prim, gold, 54)}
+                     <span style="font-size:10px;font-weight:900;color:${prim};">${escapeHtml(tier.shortLabel)}</span>
                    </div>`
               }
             </div>
           </div>
 
-          <!-- Student Name + Official Registered Attestation -->
+          <!-- Student Name + Official Tier Attestation + Founding Badge -->
           <div style="text-align:center;width:100%;">
-            <div style="font-size:18.5px;font-weight:900;color:${prim};line-height:1.22;">${escapeHtml(p.full_name || p.email || "طالب BRISK")}</div>
-            <div style="margin-top:5px;display:inline-flex;align-items:center;gap:5px;padding:3px 12px;border-radius:999px;background:rgba(230,176,54,0.20);border:1px solid ${gold};color:#7A4F00;font-size:11px;font-weight:900;">
-              ✓ طالب مسجّل ومعتمد رسمياً في شركة BRISK
+            <div style="font-size:18px;font-weight:900;color:${prim};line-height:1.22;">${escapeHtml(p.full_name || p.email || "عضو BRISK")}</div>
+            <div style="margin-top:4px;display:inline-flex;align-items:center;gap:4px;padding:2.5px 11px;border-radius:999px;background:rgba(230,176,54,0.22);border:1px solid ${gold};color:#7A4F00;font-size:10.5px;font-weight:900;">
+              ${escapeHtml(tier.attestation)}
             </div>
-            <div style="margin-top:6px;">
-              <span style="display:inline-block;padding:3px 12px;border-radius:8px;background:#F4F0FA;border:1px dashed ${prim};color:${prim};font-family:monospace,'Tajawal',sans-serif;font-size:12.5px;font-weight:900;letter-spacing:0.6px;" dir="ltr">
+            <div style="margin-top:5px;display:flex;justify-content:center;align-items:center;gap:5px;flex-wrap:wrap;">
+              <span style="display:inline-block;padding:2.5px 11px;border-radius:8px;background:#F4F0FA;border:1px dashed ${prim};color:${prim};font-family:monospace,'Tajawal',sans-serif;font-size:12px;font-weight:900;letter-spacing:0.6px;" dir="ltr">
                 ${escapeHtml(code)}
               </span>
+              ${p.is_founding_member ? `<span style="display:inline-block;padding:2.5px 9px;border-radius:8px;background:#4C2481;color:#FDE6A8;font-size:9.8px;font-weight:900;">🌟 الدفعة التأسيسية</span>` : ""}
             </div>
           </div>
 
           <!-- Complete Student Details Box -->
-          <div style="width:100%;font-size:11.2px;color:#3E3952;background:#FAF8FE;border:1px solid #EAE4F5;border-radius:12px;padding:8px 11px;display:flex;flex-direction:column;gap:3.5px;">
+          <div style="width:100%;font-size:11px;color:#3E3952;background:#FAF8FE;border:1px solid #EAE4F5;border-radius:12px;padding:7px 11px;display:flex;flex-direction:column;gap:3px;">
             <div style="display:flex;justify-content:space-between;gap:8px;">
               <strong style="color:${prim};white-space:nowrap;">المنطقة:</strong>
               <span style="font-weight:700;text-align:left;">${escapeHtml(regionVal)}</span>
             </div>
-            <div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #EFEBF8;padding-top:3px;">
+            <div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #EFEBF8;padding-top:2.5px;">
               <strong style="color:${prim};white-space:nowrap;">الجامعة:</strong>
               <span style="font-weight:700;text-align:left;">${escapeHtml(univVal)}</span>
             </div>
-            ${collegeVal ? `<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #EFEBF8;padding-top:3px;"><strong style="color:${prim};white-space:nowrap;">الكلية:</strong><span style="font-weight:600;text-align:left;">${escapeHtml(collegeVal)}</span></div>` : ""}
-            <div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #EFEBF8;padding-top:3px;">
+            ${collegeVal ? `<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #EFEBF8;padding-top:2.5px;"><strong style="color:${prim};white-space:nowrap;">الكلية:</strong><span style="font-weight:600;text-align:left;">${escapeHtml(collegeVal)}</span></div>` : ""}
+            <div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #EFEBF8;padding-top:2.5px;">
               <strong style="color:${prim};white-space:nowrap;">التخصص:</strong>
               <span style="font-weight:700;text-align:left;">${escapeHtml(majorVal)}</span>
             </div>
-            ${yearVal ? `<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #EFEBF8;padding-top:3px;"><strong style="color:${prim};white-space:nowrap;">المستوى الدراسي:</strong><span style="font-weight:600;">${escapeHtml(yearVal)}</span></div>` : ""}
-            <div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #EFEBF8;padding-top:3px;">
-              <strong style="color:${prim};white-space:nowrap;">تاريخ التسجيل:</strong>
+            <div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #EFEBF8;padding-top:2.5px;">
+              <strong style="color:${prim};white-space:nowrap;">السجل المعتمد:</strong>
+              <span style="font-weight:800;color:${prim};">${prog.completedCount} دورات • ${prog.totalHours} ساعة</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #EFEBF8;padding-top:2.5px;">
+              <strong style="color:${prim};white-space:nowrap;">تاريخ العضوية:</strong>
               <span>${escapeHtml(formatDate(p.joined_at || p.created_at))}</span>
             </div>
-            <div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #EFEBF8;padding-top:3px;">
+            <div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #EFEBF8;padding-top:2.5px;">
               <strong style="color:${prim};white-space:nowrap;">حالة العضوية:</strong>
               <span style="font-weight:900;color:${isActive ? "#15803D" : "#B91C1C"};">${isActive ? "● سارية ومعتمدة" : "● غير سارية"}</span>
             </div>
@@ -594,7 +877,7 @@ window.BRISK = (function () {
 
         <!-- Bottom Official Strip -->
         <div style="background:${prim};color:#FDE6A8;font-size:9px;font-weight:800;text-align:center;padding:6px 10px;letter-spacing:0.8px;flex-shrink:0;" dir="ltr">
-          BRISK STUDENT MEMBERSHIP • INNOVATE • DEVELOP • SECURE
+          BRISK CERTIFIED MEMBER • INNOVATE • DEVELOP • SECURE
         </div>
       </div>
     `;
@@ -762,6 +1045,10 @@ window.BRISK = (function () {
 
   function renderMembershipCardHTML(prof, cfgOverride = null, options = {}) {
     const p = prof || currentProfile || {};
+    const prog = p.role === "student" ? resolveProgressForProfile(p) : null;
+    if (p.role === "student" && prog && !prog.cardUnlocked && !options.forceAdminPreview) {
+      return renderLockedStudentCardHTML(p, prog);
+    }
     const code = p.membership_code || p.temp_application_code || "BRISK-ID";
     const verifyHref = getVerifyUrl("member", code);
     const uid = "sid_" + Math.random().toString(36).slice(2, 8);
@@ -1154,6 +1441,7 @@ window.BRISK = (function () {
   // =========================================================================
   async function renderFacebookProfileOverlay(infoOverlay, backLabel) {
     await getSmartIdSettings();
+    if (currentProfile?.role === "student") await fetchStudentProgress(true);
     const p = currentProfile || {};
     const perms = {
       can_edit_avatar: true,
@@ -1512,11 +1800,13 @@ window.BRISK = (function () {
 
     if (pageKey === "card") {
       await getSmartIdSettings(true);
+      const stuProg = currentProfile?.role === "student" ? await fetchStudentProgress(true) : null;
       infoOverlay.innerHTML = `
         <div class="no-print" style="margin-bottom:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
           <button class="btn btn-outline" onclick="BRISK.showInfoPage('home')">${backLabel}</button>
           <button class="btn btn-primary btn-sm" onclick="BRISK.showInfoPage('profile')">👤 الملف الشخصي وصورة الغلاف</button>
         </div>
+        ${stuProg ? renderTierProgressPanelHTML(currentProfile, stuProg, { showActions: false }) : ""}
         <div class="card">
           <div class="card-header no-print">
             <span class="card-title">🪪 بطاقة العضوية الذكية — BRISK Smart ID</span>
@@ -1723,6 +2013,42 @@ window.BRISK = (function () {
       return null;
     }
 
+    // Auto-sync any missing registration fields from Auth user_metadata / local backup into profiles
+    try {
+      const meta = currentUser.user_metadata || {};
+      let pending = {};
+      try {
+        const rawP = sessionStorage.getItem("brisk_pending_signup") || localStorage.getItem("brisk_pending_signup") || "{}";
+        const parsedP = JSON.parse(rawP) || {};
+        if (parsedP.email && currentUser.email && parsedP.email.toLowerCase() === currentUser.email.toLowerCase()) {
+          pending = parsedP;
+        }
+      } catch (_) {}
+
+      const pick = (k) => {
+        const v1 = pending[k];
+        if (v1 && String(v1).trim()) return String(v1).trim();
+        const v2 = meta[k];
+        if (v2 && String(v2).trim()) return String(v2).trim();
+        return null;
+      };
+
+      const syncUpdates = {};
+      ["full_name", "whatsapp", "region", "university", "college", "major", "study_year"].forEach(k => {
+        if ((!profile[k] || !String(profile[k]).trim()) && pick(k)) {
+          syncUpdates[k] = pick(k);
+        }
+      });
+
+      if (Object.keys(syncUpdates).length > 0) {
+        const { error: syncErr } = await window.sb.from("profiles").update(syncUpdates).eq("id", currentUser.id);
+        if (!syncErr) {
+          Object.assign(profile, syncUpdates);
+          try { sessionStorage.removeItem("brisk_pending_signup"); localStorage.removeItem("brisk_pending_signup"); } catch (_) {}
+        }
+      }
+    } catch (_) {}
+
     currentProfile = profile;
     if (!allowedRoles.includes(profile.role)) {
       window.location.href = ROLE_ROUTES[profile.role] || "./login.html";
@@ -1757,6 +2083,10 @@ window.BRISK = (function () {
     resolveCertTemplate,
     renderCertificateHTML,
     DEFAULT_CERT_TEMPLATE,
+    computeStudentTier,
+    fetchStudentProgress,
+    renderTierProgressPanelHTML,
+    renderLockedStudentCardHTML,
     downloadElementAsPng,
     getCmsPages,
     openImageLightbox,

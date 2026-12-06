@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>إنشاء حساب طالب وعضوية جديدة | BRISK</title>
+  <title>إنشاء حساب طالب جديد | BRISK</title>
   <link rel="icon" href="./brisk-logo.png" type="image/png" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -14,54 +14,20 @@
     </div>
     <div class="brand-heading">BRISK</div>
     <h1>إنشاء حساب طالب جديد</h1>
-    <p class="subtitle">سجّل بياناتك ليصلك رمز التحقق المكوّن من 6 أرقام على بريدك الإلكتروني وتدخل مباشرة إلى بوابة الطالب وتصدر بطاقة عضويتك الرسمية</p>
+    <p class="subtitle">سجّل بياناتك ليصلك رمز التحقق المكوّن من 6 أرقام على بريدك الإلكتروني وتدخل مباشرة إلى بوابة الطالب وتبدأ رحلتك التعليمية في BRISK</p>
+
+    <div style="background:linear-gradient(135deg,rgba(76,36,129,0.08),rgba(230,176,54,0.14));border:1px solid rgba(230,176,54,0.55);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:12.5px;line-height:1.7;color:#1F1A2E;text-align:center;">
+      <strong style="color:#4C2481;">🌟 مسار عضوية BRISK:</strong> تُفعَّل بطاقة العضوية الرسمية وسجل الـ QR الموثّق تلقائياً بعد إتمام <strong>3 دورات معتمدة</strong> (ويمكنك رفع صورتك الشخصية لاحقاً من ملفك عند استحقاق البطاقة).
+    </div>
 
     <div id="suAlert" class="alert-box"></div>
 
     <form id="suForm">
-      <!-- Optional Profile Photo Upload (Large Square Frame matching Student ID Card) -->
-      <div class="photo-upload-card">
-        <label style="display:block;font-size:13.5px;font-weight:800;color:var(--purple);margin-bottom:8px;text-align:center;">
-          الصورة الشخصية لبطاقة العضوية (اختيارية)
-        </label>
-        <div class="photo-preview-stage" id="suPhotoStage">
-          <div class="photo-placeholder" id="suPhotoPlaceholder">صورة مربعة اختيارية<br />يمكنك رفعها الآن أو لاحقاً</div>
-          <img id="suPhotoImg" alt="معاينة الصورة الشخصية" style="display:none;" />
-        </div>
-        <div style="text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-          <label for="suPhotoFile" class="btn btn-outline" style="display:inline-block;width:auto;cursor:pointer;">
-            🖼️ اختيار صورة من الاستديو (اختياري)
-          </label>
-          <button type="button" id="removePhotoBtn" class="btn btn-outline" style="display:none;width:auto;color:#B91C1C;border-color:#FECACA;" onclick="clearSelectedPhoto()">
-            ✕ إزالة الصورة
-          </button>
-          <input id="suPhotoFile" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" style="display:none;" />
-        </div>
-        <div style="font-size:11.5px;color:var(--muted);margin-top:6px;text-align:center;">
-          الصيغ المدعومة: PNG، JPG، JPEG، WebP — حتى 5 ميجابايت (اختيارية)
-        </div>
-
-        <div class="crop-sliders" id="suCropSliders">
-          <div class="slider-row">
-            <span>التكبير:</span>
-            <input id="suZoom" type="range" min="100" max="220" value="100" oninput="updatePhotoPreview()" />
-          </div>
-          <div class="slider-row">
-            <span>تحريك أفقي:</span>
-            <input id="suPosX" type="range" min="-50" max="50" value="0" oninput="updatePhotoPreview()" />
-          </div>
-          <div class="slider-row">
-            <span>تحريك عمودي:</span>
-            <input id="suPosY" type="range" min="-50" max="50" value="0" oninput="updatePhotoPreview()" />
-          </div>
-        </div>
-      </div>
-
-      <!-- Complete Student Registration Data Fields -->
+      <!-- Complete Student Registration Data Fields (Dropdowns + Clean Inputs) -->
       <div class="form-grid-2">
         <div class="form-group">
           <label>الاسم الرباعي الكامل *</label>
-          <input id="suName" type="text" class="form-control" required placeholder="الاسم كما سيظهر في بطاقة العضوية والشهادات" />
+          <input id="suName" type="text" class="form-control" required placeholder="الاسم كما سيظهر في الشهادات والسجل الأكاديمي" />
         </div>
         <div class="form-group">
           <label>البريد الإلكتروني *</label>
@@ -224,10 +190,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-config.js"></script>
   <script>
-    const ALLOWED_EXTS = ["png", "jpg", "jpeg", "webp"];
-    let selectedPhotoImg = null;
-    let selectedPhotoRatio = 1;
-
     function toggleOtherInput(selId, otherId) {
       const sel = document.getElementById(selId);
       const oth = document.getElementById(otherId);
@@ -244,112 +206,6 @@
       if (!sel) return "";
       if (sel.value === "__other__") return (oth?.value || "").trim();
       return sel.value.trim();
-    }
-
-    function clearSelectedPhoto() {
-      selectedPhotoImg = null;
-      document.getElementById("suPhotoFile").value = "";
-      document.getElementById("suPhotoImg").style.display = "none";
-      document.getElementById("suPhotoPlaceholder").style.display = "block";
-      document.getElementById("suCropSliders").classList.remove("open");
-      document.getElementById("removePhotoBtn").style.display = "none";
-    }
-
-    document.getElementById("suPhotoFile").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const ext = (file.name.split(".").pop() || "").toLowerCase();
-      if (!ALLOWED_EXTS.includes(ext)) {
-        showAlert("suAlert", "صيغة الصورة غير مدعومة. يرجى اختيار صورة بصيغة PNG أو JPG أو JPEG أو WebP.");
-        e.target.value = "";
-        return;
-      }
-      if (file.size > 5 * 1024 * 1024) {
-        showAlert("suAlert", "حجم الصورة يتجاوز الحد المسموح (5 ميجابايت). يرجى اختيار صورة أصغر.");
-        e.target.value = "";
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          selectedPhotoImg = img;
-          selectedPhotoRatio = (img.width || 1) / (img.height || 1);
-          const prevImg = document.getElementById("suPhotoImg");
-          prevImg.src = ev.target.result;
-          prevImg.style.display = "block";
-          document.getElementById("suPhotoPlaceholder").style.display = "none";
-          document.getElementById("suZoom").value = 100;
-          document.getElementById("suPosX").value = 0;
-          document.getElementById("suPosY").value = 0;
-          document.getElementById("suCropSliders").classList.add("open");
-          document.getElementById("removePhotoBtn").style.display = "inline-block";
-          updatePhotoPreview();
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    function updatePhotoPreview() {
-      if (!selectedPhotoImg) return;
-      const boxW = 144, boxH = 150;
-      const zoom = Number(document.getElementById("suZoom").value || 100) / 100;
-      const offX = Number(document.getElementById("suPosX").value || 0);
-      const offY = Number(document.getElementById("suPosY").value || 0);
-
-      let w, h;
-      if (selectedPhotoRatio >= boxW / boxH) {
-        h = boxH * zoom;
-        w = h * selectedPhotoRatio;
-      } else {
-        w = boxW * zoom;
-        h = w / selectedPhotoRatio;
-      }
-      const left = (boxW - w) / 2 + (offX / 100) * boxW;
-      const top = (boxH - h) / 2 + (offY / 100) * boxH;
-
-      const el = document.getElementById("suPhotoImg");
-      el.style.width = w.toFixed(1) + "px";
-      el.style.height = h.toFixed(1) + "px";
-      el.style.left = left.toFixed(1) + "px";
-      el.style.top = top.toFixed(1) + "px";
-    }
-
-    function renderCroppedBlob() {
-      return new Promise((resolve, reject) => {
-        if (!selectedPhotoImg) return resolve(null);
-        const wOut = 540, hOut = 560;
-        const canvas = document.createElement("canvas");
-        canvas.width = wOut;
-        canvas.height = hOut;
-        const ctx = canvas.getContext("2d");
-
-        const zoom = Number(document.getElementById("suZoom").value || 100) / 100;
-        const offX = Number(document.getElementById("suPosX").value || 0);
-        const offY = Number(document.getElementById("suPosY").value || 0);
-
-        let w, h;
-        if (selectedPhotoRatio >= wOut / hOut) {
-          h = hOut * zoom;
-          w = h * selectedPhotoRatio;
-        } else {
-          w = wOut * zoom;
-          h = w / selectedPhotoRatio;
-        }
-        const left = (wOut - w) / 2 + (offX / 100) * wOut;
-        const top = (hOut - h) / 2 + (offY / 100) * hOut;
-
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(0, 0, wOut, hOut);
-        ctx.drawImage(selectedPhotoImg, left, top, w, h);
-
-        canvas.toBlob((blob) => {
-          if (!blob) return reject(new Error("تعذر معالجة الصورة الشخصية."));
-          resolve(blob);
-        }, "image/jpeg", 0.90);
-      });
     }
 
     document.getElementById("suForm").addEventListener("submit", async (e) => {
@@ -378,19 +234,6 @@
       btn.textContent = "جاري إنشاء الحساب وإرسال رمز التحقق...";
 
       try {
-        let avatarSettings = { zoom: 1, posX: 50, posY: 50, fit: "cover" };
-        let croppedBlob = null;
-        if (selectedPhotoImg) {
-          croppedBlob = await renderCroppedBlob();
-          avatarSettings = {
-            zoom: Number(document.getElementById("suZoom").value || 100) / 100,
-            posX: 50 + Number(document.getElementById("suPosX").value || 0),
-            posY: 50 + Number(document.getElementById("suPosY").value || 0),
-            fit: "cover"
-          };
-        }
-
-        // Public self-registration is strictly STUDENT ONLY
         const { data, error } = await window.sb.auth.signUp({
           email,
           password,
@@ -437,21 +280,6 @@
         }
 
         const userId = data.user.id;
-
-        // Optional Photo Upload (Non-blocking)
-        let uploadedPath = null;
-        if (croppedBlob) {
-          const storagePath = `registrations/${userId}_${Date.now()}.jpg`;
-          const upRes = await window.sb.storage.from("avatars").upload(storagePath, croppedBlob, {
-            contentType: "image/jpeg",
-            cacheControl: "3600",
-            upsert: true
-          });
-          if (!upRes.error && upRes.data?.path) {
-            uploadedPath = upRes.data.path;
-          }
-        }
-
         const pendingData = {
           id: userId,
           full_name,
@@ -463,12 +291,11 @@
           major,
           study_year: study_year || null,
           role: "student",
-          avatar_path: uploadedPath,
-          avatar_settings: avatarSettings
+          avatar_path: null,
+          avatar_settings: { zoom: 1, posX: 50, posY: 50, fit: "cover" }
         };
-        try { sessionStorage.setItem("brisk_pending_signup", JSON.stringify(pendingData)); } catch (_) {}
+        try { sessionStorage.setItem("brisk_pending_signup", JSON.stringify(pendingData)); localStorage.setItem("brisk_pending_signup", JSON.stringify(pendingData)); } catch (_) {}
 
-        // Case A: Email 6-digit OTP verification is active -> Go to verify-otp.html
         if (!data.session) {
           showAlert("suAlert", "تم إنشاء حسابك وإرسال رمز التحقق (6 أرقام) إلى بريدك الإلكتروني! جاري نقلك لإدخال الرمز...", "success");
           setTimeout(() => {
@@ -477,7 +304,6 @@
           return;
         }
 
-        // Case B: Immediate session -> Save profile & enter Student Portal directly
         const rpcRes = await window.sb.rpc("complete_signup_profile", {
           p_full_name: full_name,
           p_whatsapp: whatsapp,
@@ -487,8 +313,8 @@
           p_major: major,
           p_study_year: study_year || null,
           p_role: "student",
-          p_avatar_path: uploadedPath,
-          p_avatar_settings: avatarSettings
+          p_avatar_path: null,
+          p_avatar_settings: { zoom: 1, posX: 50, posY: 50, fit: "cover" }
         });
 
         if (rpcRes.error) {
@@ -506,13 +332,11 @@
             membership_type: "student",
             account_status: "approved",
             membership_status: "active",
-            is_active: true,
-            avatar_path: uploadedPath,
-            avatar_settings: avatarSettings
+            is_active: true
           });
         }
 
-        try { sessionStorage.removeItem("brisk_pending_signup"); } catch (_) {}
+        try { sessionStorage.removeItem("brisk_pending_signup"); localStorage.removeItem("brisk_pending_signup"); } catch (_) {}
         showAlert("suAlert", "تم إنشاء حسابك بنجاح في BRISK. أهلًا بك في منصتنا! جاري الدخول إلى بوابتك...", "success");
         setTimeout(() => { window.location.href = "./student-portal.html"; }, 1100);
       } catch (err) {

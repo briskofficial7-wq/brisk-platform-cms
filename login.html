@@ -185,6 +185,26 @@
         return;
       }
 
+      // Auto-fill any empty registration fields from user_metadata or pending local backup
+      try {
+        const meta = data.user.user_metadata || {};
+        let pending = {};
+        try {
+          const rawP = sessionStorage.getItem("brisk_pending_signup") || localStorage.getItem("brisk_pending_signup") || "{}";
+          const parsedP = JSON.parse(rawP) || {};
+          if (parsedP.email && data.user.email && parsedP.email.toLowerCase() === data.user.email.toLowerCase()) pending = parsedP;
+        } catch (_) {}
+        const syncUpd = {};
+        ["full_name", "whatsapp", "region", "university", "college", "major", "study_year"].forEach(k => {
+          const val = (pending[k] && String(pending[k]).trim()) || (meta[k] && String(meta[k]).trim()) || "";
+          if ((!profile[k] || !String(profile[k]).trim()) && val) syncUpd[k] = val;
+        });
+        if (Object.keys(syncUpd).length > 0) {
+          await window.sb.from("profiles").update(syncUpd).eq("id", data.user.id);
+          try { sessionStorage.removeItem("brisk_pending_signup"); localStorage.removeItem("brisk_pending_signup"); } catch (_) {}
+        }
+      } catch (_) {}
+
       const st = profile.account_status || (profile.is_active === false ? "suspended" : "approved");
       if (st === "pending_review" || st === "awaiting_verification") {
         await window.sb.auth.signOut();

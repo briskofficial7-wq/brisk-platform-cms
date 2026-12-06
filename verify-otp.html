@@ -51,7 +51,7 @@
       document.getElementById("otpEmail").value = paramEmail;
     } else {
       try {
-        const pending = JSON.parse(sessionStorage.getItem("brisk_pending_signup") || "null");
+        const pending = JSON.parse(sessionStorage.getItem("brisk_pending_signup") || localStorage.getItem("brisk_pending_signup") || "null");
         if (pending?.email) document.getElementById("otpEmail").value = pending.email;
       } catch (_) {}
     }
@@ -69,7 +69,11 @@
     async function finalizeVerifiedProfile(user) {
       let pending = {};
       try {
-        pending = JSON.parse(sessionStorage.getItem("brisk_pending_signup") || "{}") || {};
+        const raw = sessionStorage.getItem("brisk_pending_signup") || localStorage.getItem("brisk_pending_signup") || "{}";
+        const parsed = JSON.parse(raw) || {};
+        if (!parsed.email || !user?.email || parsed.email.toLowerCase() === user.email.toLowerCase()) {
+          pending = parsed;
+        }
       } catch (_) {}
 
       const meta = user?.user_metadata || {};
@@ -118,7 +122,7 @@
         });
       }
 
-      try { sessionStorage.removeItem("brisk_pending_signup"); } catch (_) {}
+      try { sessionStorage.removeItem("brisk_pending_signup"); localStorage.removeItem("brisk_pending_signup"); } catch (_) {}
       return role;
     }
 
@@ -218,7 +222,7 @@
       if (mode !== "signup") return;
       try {
         const { data: { session } } = await window.sb.auth.getSession();
-        if (session?.user && sessionStorage.getItem("brisk_pending_signup")) {
+        if (session?.user && (sessionStorage.getItem("brisk_pending_signup") || localStorage.getItem("brisk_pending_signup"))) {
           const finalRole = await finalizeVerifiedProfile(session.user);
           if (finalRole === "student") {
             window.location.href = "./student-portal.html";

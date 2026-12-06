@@ -16,7 +16,7 @@
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <button class="btn btn-gold" onclick="switchTab('courses')">📚 تصفح الدورات المتاحة</button>
-        <button class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.45);" onclick="BRISK.showInfoPage('card')">🪪 بطاقة عضويتي (QR)</button>
+        <button id="stuCardBannerBtn" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.45);" onclick="BRISK.showInfoPage('card')">🪪 بطاقة عضويتي (QR)</button>
       </div>
     </div>
 
@@ -29,6 +29,8 @@
 
     <!-- OVERVIEW TAB -->
     <section id="tab-overview" class="tab-section active">
+      <div id="studentTierJourneyWrap"></div>
+
       <div class="kpi-grid">
         <div class="kpi-card"><div class="kpi-label">الدورات المسجل بها</div><div id="kpiEnrolled" class="kpi-value">0</div></div>
         <div class="kpi-card gold"><div class="kpi-label">بانتظار الموافقة</div><div id="kpiPending" class="kpi-value">0</div></div>
@@ -243,10 +245,22 @@
         ? Math.round(approved.reduce((sum, e) => sum + (e.progress_percent || 0), 0) / approved.length)
         : 0;
 
+      const stuProg = await BRISK.fetchStudentProgress(true);
       document.getElementById("kpiEnrolled").textContent = myEnrollments.length;
       document.getElementById("kpiPending").textContent = pending.length;
-      document.getElementById("kpiCompleted").textContent = completed.length;
+      document.getElementById("kpiCompleted").textContent = stuProg ? stuProg.completedCount : completed.length;
       document.getElementById("kpiProgress").textContent = avgProg + "%";
+
+      const journeyBox = document.getElementById("studentTierJourneyWrap");
+      if (journeyBox && stuProg) {
+        journeyBox.innerHTML = BRISK.renderTierProgressPanelHTML(ctx.profile, stuProg, { showActions: true });
+      }
+      const cardBtn = document.getElementById("stuCardBannerBtn");
+      if (cardBtn && stuProg) {
+        cardBtn.textContent = stuProg.cardUnlocked
+          ? `${stuProg.tier.icon} بطاقة عضويتي (${stuProg.tier.shortLabel})`
+          : `🔒 بطاقة العضوية (${stuProg.completedCount}/3 دورات)`;
+      }
 
       // Announcements
       const anns = annRes.data || [];
