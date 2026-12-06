@@ -20,6 +20,7 @@
       <strong style="color:#4C2481;">🌟 مسار عضوية BRISK:</strong> تُفعَّل بطاقة العضوية الرسمية وسجل الـ QR الموثّق تلقائياً بعد إتمام <strong>3 دورات معتمدة</strong> (ويمكنك رفع صورتك الشخصية لاحقاً من ملفك عند استحقاق البطاقة).
     </div>
 
+    <div id="suIntendedCourseBanner" style="display:none;background:linear-gradient(135deg,#4C2481,#3A1B66);color:#fff;border-right:5px solid #e6b036;border-radius:12px;padding:11px 14px;margin-bottom:14px;font-size:13px;line-height:1.65;"></div>
     <div id="suAlert" class="alert-box"></div>
 
     <form id="suForm">
@@ -338,13 +339,41 @@
 
         try { sessionStorage.removeItem("brisk_pending_signup"); localStorage.removeItem("brisk_pending_signup"); } catch (_) {}
         showAlert("suAlert", "تم إنشاء حسابك بنجاح في BRISK. أهلًا بك في منصتنا! جاري الدخول إلى بوابتك...", "success");
-        setTimeout(() => { window.location.href = "./student-portal.html"; }, 1100);
+        setTimeout(() => {
+          let target = "./student-portal.html";
+          try {
+            const ic = JSON.parse(localStorage.getItem("brisk_intended_course") || sessionStorage.getItem("brisk_intended_course") || "null");
+            if (ic?.id) target = `./student-portal.html?tab=courses&enroll=${encodeURIComponent(ic.id)}`;
+          } catch (_) {}
+          window.location.href = target;
+        }, 1100);
       } catch (err) {
         showAlert("suAlert", "حدث خطأ أثناء إتمام التسجيل: " + (err.message || err));
         btn.disabled = false;
         btn.textContent = "إنشاء الحساب وإرسال رمز التحقق (6 أرقام)";
       }
     });
+
+    // Detect Smart Course Registration Deep-Link (?course=ID)
+    (async () => {
+      try {
+        const qCid = new URLSearchParams(window.location.search).get("course");
+        let ic = JSON.parse(localStorage.getItem("brisk_intended_course") || sessionStorage.getItem("brisk_intended_course") || "null");
+        if (qCid && (!ic || String(ic.id) !== String(qCid))) {
+          const { data } = await window.sb.from("courses").select("id, title").eq("id", qCid).maybeSingle();
+          ic = { id: qCid, title: data?.title || "الدورة المختارة" };
+          localStorage.setItem("brisk_intended_course", JSON.stringify(ic));
+          sessionStorage.setItem("brisk_intended_course", JSON.stringify(ic));
+        }
+        if (ic?.id) {
+          const b = document.getElementById("suIntendedCourseBanner");
+          if (b) {
+            b.innerHTML = `🎓 أنت تنشئ حسابك الآن للتسجيل في دورة: <strong style="color:#FDE6A8;">${(ic.title || "الدورة المختارة").replace(/</g,"&lt;")}</strong><br /><small style="opacity:0.9;">فور تأكيد رمز الـ 6 أرقام ستفتح لك الدورة مباشرة لإتمام التسجيل.</small>`;
+            b.style.display = "block";
+          }
+        }
+      } catch (_) {}
+    })();
   </script>
 </body>
 </html>

@@ -166,7 +166,7 @@
         if (user) {
           const finalRole = await finalizeVerifiedProfile(user);
           showAlert("otpAlert", "تم تأكيد بريدك الإلكتروني وحفظ بياناتك بنجاح! أهلاً بك في BRISK، جاري الدخول إلى بوابتك...", "success");
-          setTimeout(() => { window.location.href = "./student-portal.html"; }, 900);
+          setTimeout(() => { (() => { let u = "./student-portal.html"; try { const ic = JSON.parse(localStorage.getItem("brisk_intended_course") || sessionStorage.getItem("brisk_intended_course") || "null"); if (ic?.id) u = `./student-portal.html?tab=courses&enroll=${encodeURIComponent(ic.id)}`; } catch (_) {} window.location.href = u; })(); }, 900);
         } else {
           showAlert("otpAlert", "تم تأكيد بريدك الإلكتروني بنجاح! يمكنك الآن تسجيل الدخول.", "success");
           setTimeout(() => { window.location.href = `./login.html?verified=1&email=${encodeURIComponent(email)}`; }, 1200);
@@ -219,7 +219,7 @@
         if (session?.user && (sessionStorage.getItem("brisk_pending_signup") || localStorage.getItem("brisk_pending_signup"))) {
           const finalRole = await finalizeVerifiedProfile(session.user);
           if (finalRole === "student") {
-            window.location.href = "./student-portal.html";
+            (() => { let u = "./student-portal.html"; try { const ic = JSON.parse(localStorage.getItem("brisk_intended_course") || sessionStorage.getItem("brisk_intended_course") || "null"); if (ic?.id) u = `./student-portal.html?tab=courses&enroll=${encodeURIComponent(ic.id)}`; } catch (_) {} window.location.href = u; })();
           } else {
             window.location.href = "./login.html?verified=1";
           }

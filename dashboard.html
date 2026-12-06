@@ -73,7 +73,7 @@
           employee: "./employee-portal.html",
           student: "./student-portal.html"
         };
-        window.location.href = routes[role] || "./student-portal.html";
+        let dest = routes[role] || "./student-portal.html"; if (role === "student") { try { const ic = JSON.parse(localStorage.getItem("brisk_intended_course") || sessionStorage.getItem("brisk_intended_course") || "null"); if (ic?.id) dest = `./student-portal.html?tab=courses&enroll=${encodeURIComponent(ic.id)}`; } catch (_) {} } window.location.href = dest;
       } catch (err) {
         document.getElementById("statusMsg").textContent = "حدث خطأ غير متوقع، يرجى إعادة تسجيل الدخول.";
         document.getElementById("fallbackActions").style.display = "block";

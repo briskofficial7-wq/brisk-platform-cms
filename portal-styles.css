@@ -2421,3 +2421,684 @@ table.data-table th {
 @media print {
   .admin-preview-strip { display: none !important; }
 }
+
+/* === BRISK V10: UNIFIED OFFICIAL CONTENT TEMPLATE (CMS BRAND CARD) === */
+.brisk-tpl-card {
+  position: relative;
+  background: var(--surface);
+  border: 1.5px solid rgba(76, 36, 129, 0.22);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 14px 34px rgba(76, 36, 129, 0.11);
+  margin-bottom: 20px;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.brisk-tpl-card:hover {
+  box-shadow: 0 18px 42px rgba(76, 36, 129, 0.16);
+}
+.brisk-tpl-watermark {
+  position: absolute;
+  inset: 0;
+  background-image: url('./brisk-logo.png');
+  background-repeat: no-repeat;
+  background-position: center 62%;
+  background-size: 260px auto;
+  opacity: 0.038;
+  pointer-events: none;
+  z-index: 0;
+}
+[data-theme="dark"] .brisk-tpl-watermark { opacity: 0.055; }
+
+.brisk-tpl-header {
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(135deg, #4C2481 0%, #3A1B66 65%, #5D2F9E 100%);
+  color: #FFFFFF;
+  padding: 13px 20px;
+  border-bottom: 4px solid #e6b036;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.brisk-tpl-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.brisk-tpl-logo-pill {
+  background: #FFFFFF;
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(230, 176, 54, 0.75);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  flex-shrink: 0;
+}
+.brisk-tpl-logo-pill img {
+  height: 34px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+.brisk-tpl-section-label {
+  font-size: 14px;
+  font-weight: 900;
+  color: #FFFFFF;
+  line-height: 1.25;
+}
+.brisk-tpl-section-sub {
+  font-size: 11px;
+  color: #FDE6A8;
+  font-weight: 700;
+}
+.brisk-tpl-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.brisk-tpl-pill-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(230, 176, 54, 0.94);
+  color: #1F1400;
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 3px 12px;
+  border-radius: 999px;
+}
+.brisk-tpl-pill-glass {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  color: #FFFFFF;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 3px 11px;
+  border-radius: 999px;
+}
+
+.brisk-tpl-body {
+  position: relative;
+  z-index: 2;
+  padding: 22px 24px 18px;
+}
+.brisk-tpl-title {
+  font-size: 21px;
+  font-weight: 900;
+  color: var(--purple);
+  line-height: 1.38;
+  margin-bottom: 5px;
+}
+[data-theme="dark"] .brisk-tpl-title { color: var(--gold); }
+.brisk-tpl-subtitle {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+.brisk-tpl-accent-line {
+  width: 64px;
+  height: 3.5px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #4C2481, #e6b036);
+  margin-bottom: 14px;
+}
+
+/* Smart Adaptive Photo Frame inside Unified Template */
+.brisk-tpl-media {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 16px;
+}
+.brisk-tpl-media.count-1 { grid-template-columns: 1fr; }
+.brisk-tpl-media.count-2 { grid-template-columns: repeat(2, 1fr); }
+.brisk-tpl-media.count-many { grid-template-columns: repeat(2, 1fr); }
+.brisk-tpl-media.count-many .brisk-tpl-fig:first-child { grid-column: 1 / -1; }
+
+.brisk-tpl-fig {
+  margin: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid rgba(76, 36, 129, 0.18);
+  background: var(--surface-alt);
+  position: relative;
+}
+.brisk-tpl-fig img {
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+  display: block;
+  cursor: pointer;
+  transition: transform 0.35s ease;
+}
+.brisk-tpl-media.count-1 .brisk-tpl-fig img,
+.brisk-tpl-media.count-many .brisk-tpl-fig:first-child img {
+  height: 310px;
+}
+.brisk-tpl-fig:hover img { transform: scale(1.03); }
+.brisk-tpl-fig figcaption {
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  border-top: 1px solid var(--border);
+}
+
+.brisk-tpl-text {
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+.brisk-tpl-highlights-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-right: 4px solid #e6b036;
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin: 14px 0;
+}
+[dir="ltr"] .brisk-tpl-highlights-box { border-right: 1px solid var(--border); border-left: 4px solid #e6b036; }
+.brisk-tpl-highlights-title {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--purple);
+  margin-bottom: 8px;
+}
+[data-theme="dark"] .brisk-tpl-highlights-title { color: var(--gold); }
+.brisk-tpl-bullets {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.brisk-tpl-bullets li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--text);
+}
+.brisk-tpl-bullets li::before {
+  content: "✦";
+  color: #e6b036;
+  font-weight: 900;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.brisk-tpl-footer {
+  position: relative;
+  z-index: 2;
+  background: var(--surface-alt);
+  border-top: 1.5px solid var(--border);
+  padding: 11px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.brisk-tpl-footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 900;
+  color: var(--purple);
+}
+[data-theme="dark"] .brisk-tpl-footer-brand { color: var(--gold); }
+.brisk-tpl-footer-brand img {
+  height: 22px;
+  background: #fff;
+  padding: 2px 5px;
+  border-radius: 6px;
+}
+
+/* Smart Electronic Auto-Writer Panel inside Admin CMS */
+.cms-autowriter-box {
+  background: linear-gradient(135deg, rgba(76, 36, 129, 0.08), rgba(230, 176, 54, 0.14));
+  border: 1.5px solid rgba(230, 176, 54, 0.55);
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+}
+.cms-tpl-preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 10px 0 12px;
+}
+.cms-preset-chip {
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--purple);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 6px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+[data-theme="dark"] .cms-preset-chip { color: var(--gold-light); }
+.cms-preset-chip:hover, .cms-preset-chip.active {
+  background: var(--purple);
+  color: #fff;
+  border-color: var(--purple);
+}
+
+@media (max-width: 680px) {
+  .brisk-tpl-header { padding: 11px 14px; }
+  .brisk-tpl-body { padding: 16px 15px 14px; }
+  .brisk-tpl-title { font-size: 18px; }
+  .brisk-tpl-media.count-2,
+  .brisk-tpl-media.count-many { grid-template-columns: 1fr; }
+  .brisk-tpl-fig img,
+  .brisk-tpl-media.count-1 .brisk-tpl-fig img,
+  .brisk-tpl-media.count-many .brisk-tpl-fig:first-child img { height: 220px; }
+}
+
+/* === BRISK V11: COURSE AD POSTER STUDIO, CUSTOM CERT OVERLAY & SPOTLIGHT === */
+/* Course Ad Poster Studio (4:5 Social Media Ratio — BRISK Purple & Gold on Crisp White) */
+.poster-preview-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 6px 0;
+}
+.brisk-course-poster {
+  width: 440px;
+  height: 550px;
+  position: relative;
+  background: radial-gradient(circle at 22% 80%, rgba(230, 176, 54, 0.08), transparent 46%),
+              radial-gradient(circle at 85% 15%, rgba(76, 36, 129, 0.07), transparent 45%),
+              #FFFFFF;
+  color: #1F1A2E;
+  font-family: 'Tajawal', Arial, sans-serif;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2px solid rgba(76, 36, 129, 0.22);
+  box-shadow: 0 22px 54px -14px rgba(76, 36, 129, 0.28);
+  flex-shrink: 0;
+  direction: rtl;
+  user-select: none;
+}
+.bcp-soft-ring {
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  border: 34px solid rgba(76, 36, 129, 0.045);
+  left: -80px;
+  top: 170px;
+  pointer-events: none;
+  z-index: 0;
+}
+.bcp-top-logo {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.94);
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(76, 36, 129, 0.14);
+}
+.bcp-top-logo img {
+  height: 44px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+.bcp-top-logo span {
+  font-size: 9px;
+  font-weight: 800;
+  color: #4C2481;
+  margin-top: 2px;
+}
+
+/* Angled 4-Line Headline Block (Top Right) */
+.bcp-headline-block {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 295px;
+  transform: rotate(-2.5deg);
+}
+.bcp-h-line1 {
+  font-size: 16.5px;
+  font-weight: 900;
+  color: #2E1065;
+  padding-right: 6px;
+  line-height: 1.25;
+}
+.bcp-h-line2 {
+  background: #e6b036;
+  color: #2E1065;
+  font-size: 29px;
+  font-weight: 900;
+  padding: 2px 16px 5px;
+  border-radius: 6px;
+  line-height: 1.18;
+  margin-top: 3px;
+  box-shadow: 0 6px 16px rgba(230, 176, 54, 0.34);
+}
+.bcp-h-line3 {
+  font-size: 15.5px;
+  font-weight: 900;
+  color: #2E1065;
+  padding: 4px 6px 2px;
+  line-height: 1.25;
+}
+.bcp-h-line4 {
+  background: #4C2481;
+  color: #FFFFFF;
+  font-size: 23px;
+  font-weight: 900;
+  padding: 3px 18px 6px;
+  border-radius: 6px;
+  line-height: 1.2;
+  margin-top: 2px;
+  box-shadow: 0 8px 20px rgba(76, 36, 129, 0.28);
+}
+
+/* Center Geometric Backdrop + Expressive Course Photo */
+.bcp-backdrop-shape {
+  position: absolute;
+  left: 50%;
+  top: 176px;
+  transform: translateX(-54%);
+  z-index: 1;
+  pointer-events: none;
+}
+.bcp-photo-zone {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-56%);
+  width: 280px;
+  height: 345px;
+  z-index: 3;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.bcp-photo-zone.framed {
+  bottom: 54px;
+  width: 218px;
+  height: 255px;
+  border-radius: 22px;
+  border: 4px solid #4C2481;
+  outline: 3px solid #e6b036;
+  box-shadow: 0 18px 36px rgba(76, 36, 129, 0.26);
+  background: #F4F0FA;
+}
+.bcp-photo-zone img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.bcp-photo-placeholder {
+  width: 185px;
+  height: 185px;
+  margin-bottom: 72px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, rgba(76, 36, 129, 0.14), rgba(230, 176, 54, 0.22));
+  border: 2.5px dashed #4C2481;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #4C2481;
+  font-weight: 800;
+  font-size: 13px;
+  text-align: center;
+  padding: 12px;
+}
+
+/* Right Mid Course Name & Hours Stack */
+.bcp-course-meta {
+  position: absolute;
+  right: 16px;
+  top: 255px;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 158px;
+}
+.bcp-with-lbl {
+  font-size: 13px;
+  font-weight: 900;
+  color: #2E1065;
+  margin-bottom: 4px;
+}
+.bcp-course-pill {
+  background: #4C2481;
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 900;
+  padding: 8px 13px;
+  border-radius: 12px;
+  border-left: 4px solid #e6b036;
+  box-shadow: 0 10px 22px rgba(76, 36, 129, 0.28);
+  line-height: 1.3;
+  word-break: break-word;
+}
+.bcp-hours-lbl {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #2E1065;
+  margin-top: 10px;
+  margin-bottom: 4px;
+}
+.bcp-hours-box {
+  background: #e6b036;
+  color: #2E1065;
+  font-size: 21px;
+  font-weight: 900;
+  min-width: 52px;
+  padding: 3px 12px;
+  border-radius: 10px;
+  box-shadow: 0 6px 14px rgba(230, 176, 54, 0.36);
+}
+.bcp-trainer-chip {
+  margin-top: 8px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1.5px solid #4C2481;
+  color: #4C2481;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+/* Bottom Left Price + Strikethrough Discount Badge */
+.bcp-price-block {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 130px;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 12px 26px rgba(76, 36, 129, 0.30);
+}
+.bcp-price-main {
+  background: #4C2481;
+  color: #FFFFFF;
+  font-size: 27px;
+  font-weight: 900;
+  padding: 6px 16px;
+  text-align: center;
+  line-height: 1.2;
+}
+.bcp-price-old {
+  background: #e6b036;
+  color: #2E1065;
+  font-size: 14.5px;
+  font-weight: 900;
+  padding: 4px 12px;
+  text-align: center;
+}
+.bcp-strike-num {
+  position: relative;
+  display: inline-block;
+  padding: 0 4px;
+}
+.bcp-strike-num::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 52%;
+  height: 3px;
+  background: #DC2626;
+  transform: rotate(-11deg);
+  border-radius: 2px;
+}
+
+/* Bottom Right WhatsApp & Optional QR */
+.bcp-bottom-right {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bcp-whatsapp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1.5px solid rgba(76, 36, 129, 0.22);
+  padding: 4px 11px;
+  border-radius: 999px;
+  color: #2E1065;
+  font-size: 13.5px;
+  font-weight: 900;
+  direction: ltr;
+}
+.bcp-wa-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #e6b036;
+  color: #2E1065;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+.bcp-qr-mini {
+  width: 48px;
+  height: 48px;
+  padding: 3px;
+  background: #FFFFFF;
+  border: 1.5px solid #e6b036;
+  border-radius: 8px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
+}
+.bcp-qr-mini img { width: 100%; height: 100%; display: block; }
+
+/* Custom Certificate Background Overlay Canvas */
+.brisk-cert-custom-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto 14px;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 14px 36px rgba(76, 36, 129, 0.18);
+  background: #FFFFFF;
+  border: 1.5px solid rgba(76, 36, 129, 0.18);
+}
+.brisk-cert-custom-bg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.brisk-cert-overlay-field {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  width: 86%;
+  font-family: 'Tajawal', Arial, sans-serif;
+  line-height: 1.3;
+  z-index: 3;
+}
+.brisk-cert-overlay-qr {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: #FFFFFF;
+  padding: 4px;
+  border-radius: 8px;
+  border: 2px solid #e6b036;
+  z-index: 4;
+  text-align: center;
+}
+.brisk-cert-overlay-qr img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Course Spotlight Deep-Link Modal */
+.spotlight-banner-img {
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  background: var(--surface-alt);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  margin-bottom: 14px;
+  display: block;
+}
+.course-price-strike {
+  text-decoration: line-through;
+  color: #DC2626;
+  font-size: 12.5px;
+  font-weight: 800;
+  margin-inline-start: 6px;
+}
+
+@media (max-width: 500px) {
+  .brisk-course-poster {
+    transform: scale(0.76);
+    transform-origin: top center;
+    margin-bottom: -125px;
+  }
+}

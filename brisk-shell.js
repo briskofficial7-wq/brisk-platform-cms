@@ -28,7 +28,20 @@ window.BRISK = (function () {
     show_logo: true,
     show_qr: true,
     show_member_code: true,
-    show_date: true
+    show_date: true,
+    bg_image_path: null,
+    use_custom_bg: false,
+    layout_config: {
+      nameY: 46,
+      courseY: 60,
+      metaY: 71,
+      qrX: 12,
+      qrY: 74,
+      qrSize: 82,
+      textColor: "#4C2481",
+      nameSize: 28,
+      courseSize: 19
+    }
   };
   const DEFAULT_SITE_SETTINGS = {
     id: "default",
@@ -269,6 +282,26 @@ window.BRISK = (function () {
     return `${base}?type=${encodeURIComponent(type)}&code=${encodeURIComponent(code || "")}`;
   }
 
+  function getCourseSmartUrl(courseId) {
+    const base = new URL("./index.html", window.location.href).href;
+    return `${base}?course=${encodeURIComponent(courseId || "")}`;
+  }
+
+  function goStudentTab(tab) {
+    closeDrawer();
+    const isStudentPage = window.location.pathname.includes("student-portal");
+    if (isStudentPage && typeof window.switchTab === "function") {
+      const infoOverlay = document.getElementById("briskInfoOverlay");
+      const portalMain = document.getElementById("portalMainContent");
+      if (infoOverlay) infoOverlay.classList.remove("active");
+      if (portalMain) portalMain.style.display = "block";
+      window.switchTab(tab);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      window.location.href = `./student-portal.html?tab=${encodeURIComponent(tab)}`;
+    }
+  }
+
   function getQrUrl(type, code, size = 180) {
     const verifyUrl = getVerifyUrl(type, code);
     return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&color=4C2481&bgcolor=FFFFFF&margin=4&data=${encodeURIComponent(verifyUrl)}`;
@@ -426,6 +459,17 @@ window.BRISK = (function () {
     } catch (err) {
       toast("تعذر تحميل الصورة: " + (err.message || err), "error");
     }
+  }
+
+  async function renderElementToBlob(elementId, scale = 2.5) {
+    const el = document.getElementById(elementId);
+    if (!el) throw new Error("تعذر العثور على التصميم.");
+    const h2c = await ensureHtml2Canvas();
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const canvas = await h2c(el, { scale, useCORS: true, allowTaint: true, backgroundColor: "#ffffff", logging: false });
+    return await new Promise((resolve, reject) => {
+      canvas.toBlob(b => b ? resolve(b) : reject(new Error("تعذر تحويل التصميم إلى صورة.")), "image/png", 0.96);
+    });
   }
 
   async function getCmsPages(forceRefresh = false) {
@@ -1173,6 +1217,45 @@ window.BRISK = (function () {
     const vUrl = getVerifyUrl("cert", certCode);
     const elId = "cert_box_" + Math.random().toString(36).slice(2, 9);
 
+    // Custom Uploaded Certificate Design Background Mode
+    const customBgUrl = (tpl.use_custom_bg && tpl.bg_image_path)
+      ? getPublicUrl(CMS_STORAGE_BUCKET, tpl.bg_image_path)
+      : null;
+
+    if (customBgUrl) {
+      const lc = { ...DEFAULT_CERT_TEMPLATE.layout_config, ...(tpl.layout_config || {}) };
+      const txtCol = lc.textColor || prim;
+      return `
+        <div style="margin-bottom:18px;">
+          <div id="${elId}" class="brisk-cert-custom-wrap">
+            <img src="${escapeHtml(customBgUrl)}" alt="شهادة BRISK" class="brisk-cert-custom-bg" crossorigin="anonymous" />
+            <div class="brisk-cert-overlay-field" style="top:${Number(lc.nameY ?? 46)}%;font-size:${Number(lc.nameSize ?? 28)}px;font-weight:900;color:${escapeHtml(txtCol)};">
+              ${escapeHtml(studentName)}
+            </div>
+            <div class="brisk-cert-overlay-field" style="top:${Number(lc.courseY ?? 60)}%;font-size:${Number(lc.courseSize ?? 19)}px;font-weight:800;color:#1F1A2E;">
+              ${escapeHtml(courseTitle)}
+            </div>
+            <div class="brisk-cert-overlay-field" style="top:${Number(lc.metaY ?? 71)}%;font-size:13.5px;font-weight:700;color:#453F5E;">
+              ${courseHours ? `بواقع (${escapeHtml(courseHours)}) ساعة تدريبية` : ""}${tpl.show_date !== false ? ` &nbsp;•&nbsp; التاريخ: ${escapeHtml(issueDate)}` : ""}${tpl.show_member_code !== false ? ` &nbsp;•&nbsp; العضوية: ${escapeHtml(memberCode)}` : ""}
+            </div>
+            ${tpl.show_qr !== false ? `
+              <div class="brisk-cert-overlay-qr" style="left:${Number(lc.qrX ?? 12)}%;top:${Number(lc.qrY ?? 74)}%;width:${Number(lc.qrSize ?? 82)}px;border-color:${gold};">
+                <img src="${escapeHtml(qrUrl)}" alt="QR ${escapeHtml(certCode)}" crossorigin="anonymous" />
+                <div style="font-size:8.5px;font-weight:900;color:${prim};margin-top:2px;font-family:monospace;" dir="ltr">${escapeHtml(certCode)}</div>
+              </div>
+            ` : ""}
+          </div>
+          ${options.hideActions ? "" : `
+            <div class="no-print" style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="BRISK.downloadElementAsPng('${elId}', '${escapeHtml(certCode)}.png')">📸 تحميل الشهادة (PNG)</button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+              <a href="${escapeHtml(vUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🔍 التحقق من الشهادة (QR)</a>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
     return `
       <div style="margin-bottom:18px;">
         <div id="${elId}" class="brisk-cert-sheet" style="border:6px double ${gold};outline:2px solid ${prim};outline-offset:-10px;">
@@ -1226,24 +1309,44 @@ window.BRISK = (function () {
     `;
   }
 
+  const CMS_SECTION_META = {
+    about:        { ar: "من نحن — الهوية المؤسسية",       en: "About BRISK",                icon: "🏢", bulletsAr: "أبرز مرتكزات BRISK:" },
+    "why-brisk":  { ar: "لماذا BRISK؟",                   en: "Why BRISK?",                 icon: "⭐", bulletsAr: "مزايا تميّز BRISK:" },
+    vision:       { ar: "رؤيتنا المؤسسية",                en: "Our Vision",                 icon: "👁️", bulletsAr: "ملامح الرؤية:" },
+    mission:      { ar: "رسالتنا",                        en: "Our Mission",                icon: "🎯", bulletsAr: "محاور الرسالة:" },
+    goals:        { ar: "أهدافنا الاستراتيجية",           en: "Strategic Goals",            icon: "📌", bulletsAr: "الأهداف الرئيسية:" },
+    values:       { ar: "قيمنا ومبادئنا",                 en: "Our Values",                 icon: "💎", bulletsAr: "قيمنا المعتمدة:" },
+    domains:      { ar: "مجالات عملنا",                   en: "Our Domains",                icon: "💻", bulletsAr: "أبرز المسارات:" },
+    services:     { ar: "خدماتنا وحلولنا",                en: "Services & Solutions",       icon: "🛠️", bulletsAr: "مخرجات الخدمة:" },
+    academy:      { ar: "الأكاديمية التدريبية",           en: "Training Academy",           icon: "🎓", bulletsAr: "مميزات التدريب:" },
+    achievements: { ar: "المشاركات والمشاريع والإنجازات", en: "Projects & Participations",  icon: "🏆", bulletsAr: "أبرز ما تم إنجازه:" },
+    initiatives:  { ar: "المبادرات المجتمعية — BRISK",    en: "Community Initiatives",      icon: "🌱", bulletsAr: "أبرز أنشطة ومخرجات المبادرة:" },
+    partnerships: { ar: "الشراكات والتعاون المؤسسي",      en: "Institutional Partnerships", icon: "🤝", bulletsAr: "مجالات التعاون المشترك:" },
+    articles:     { ar: "المقالات والأخبار الرسمية",      en: "Official Articles & News",   icon: "📰", bulletsAr: "أهم النقاط:" },
+    contact:      { ar: "تواصل معنا",                     en: "Contact BRISK",              icon: "📞", bulletsAr: "قنوات التواصل:" }
+  };
+
   function renderMediaGallery(mediaItems, position) {
     if (!Array.isArray(mediaItems) || !mediaItems.length || position === "none") return "";
-    const cards = mediaItems.map(m => {
-      const src = getPublicUrl(CMS_STORAGE_BUCKET, m.path || m.url);
-      if (!src) return "";
-      const caption = m.caption ? `<div class="course-desc" style="margin-top:6px;font-size:12px;">${escapeHtml(m.caption)}</div>` : "";
-      return `
-        <figure style="margin:0;border:1px solid var(--border);border-radius:10px;padding:8px;background:var(--surface-alt, var(--surface));">
-          <img src="${escapeHtml(src)}" alt="${escapeHtml(m.caption || "BRISK Media")}" style="width:100%;max-height:240px;object-fit:cover;border-radius:8px;display:block;cursor:pointer;" onclick="BRISK.openImageLightbox('${escapeHtml(src)}', '${escapeHtml(m.caption || "")}')" />
-          ${caption}
-        </figure>
-      `;
-    }).filter(Boolean).join("");
-    if (!cards) return "";
-    return `<div class="grid-2" style="margin:12px 0;">${cards}</div>`;
+    const valid = mediaItems.map(m => ({
+      src: getPublicUrl(CMS_STORAGE_BUCKET, m.path || m.url),
+      caption: m.caption || ""
+    })).filter(x => x.src);
+    if (!valid.length) return "";
+    const cls = valid.length === 1 ? "count-1" : (valid.length === 2 ? "count-2" : "count-many");
+    return `
+      <div class="brisk-tpl-media ${cls}">
+        ${valid.map(m => `
+          <figure class="brisk-tpl-fig">
+            <img src="${escapeHtml(m.src)}" alt="${escapeHtml(m.caption || "BRISK")}" crossorigin="anonymous" onclick="BRISK.openImageLightbox('${escapeHtml(m.src)}', '${escapeHtml(m.caption || "")}')" />
+            ${m.caption ? `<figcaption>${escapeHtml(m.caption)}</figcaption>` : ""}
+          </figure>
+        `).join("")}
+      </div>
+    `;
   }
 
-  function renderCmsBlocksHTML(pageMeta, blocks, targetContext = "website") {
+  function renderCmsBlocksHTML(pageMeta, blocks, targetContext = "website", options = {}) {
     const title = currentLang === "en"
       ? (pageMeta?.title_en || pageMeta?.title_ar || pageMeta?.slug || "Page Content")
       : (pageMeta?.title_ar || pageMeta?.slug || "محتوى الصفحة");
@@ -1258,6 +1361,8 @@ window.BRISK = (function () {
     }
 
     const itemsHTML = blocks.map(b => {
+      const slug = b.page_slug || pageMeta?.slug || "about";
+      const sMeta = CMS_SECTION_META[slug] || { ar: title, en: title, icon: pageMeta?.icon || "🏛️", bulletsAr: "أبرز النقاط والمخرجات:" };
       const bTitle = currentLang === "en" ? (b.title_en || b.title) : b.title;
       const bSubtitle = currentLang === "en" ? (b.subtitle_en || b.subtitle) : b.subtitle;
       const bBody = currentLang === "en" ? (b.body_en || b.body) : b.body;
@@ -1267,6 +1372,7 @@ window.BRISK = (function () {
       const links = Array.isArray(b.external_links) ? b.external_links.filter(l => l && (l.url || l.href)) : [];
       const mediaHTML = renderMediaGallery(b.media_items, b.image_position || "top");
       const pos = b.image_position || "top";
+      const cardElId = "brisk_tpl_" + Math.random().toString(36).slice(2, 9);
 
       let videoHTML = "";
       if (b.video_url) {
@@ -1276,39 +1382,68 @@ window.BRISK = (function () {
           : `<div style="margin:10px 0;"><a href="${escapeHtml(b.video_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm">🎬 مشاهدة الفيديو ↗</a></div>`;
       }
 
-      const metaBadges = [
-        b.category ? `<span class="badge badge-purple">${escapeHtml(b.category)}</span>` : "",
-        b.partner_type && b.page_slug === "partnerships" ? `<span class="badge badge-gold">${escapeHtml(b.partner_type)}</span>` : "",
-        b.partner_status && b.page_slug === "partnerships" ? statusBadge(b.partner_status) : "",
-        b.event_date ? `<span class="badge badge-gray">${escapeHtml(formatDate(b.event_date))}</span>` : "",
-        b.job_title ? `<span class="badge badge-blue">${escapeHtml(b.job_title)}${b.department ? " — " + escapeHtml(b.department) : ""}</span>` : ""
-      ].filter(Boolean).join(" ");
+      const headerPills = [
+        b.category ? `<span class="brisk-tpl-pill-gold">${escapeHtml(b.category)}</span>` : "",
+        b.partner_type && slug === "partnerships" ? `<span class="brisk-tpl-pill-gold">${escapeHtml(b.partner_type)}</span>` : "",
+        b.event_date ? `<span class="brisk-tpl-pill-glass">📅 ${escapeHtml(formatDate(b.event_date))}</span>` : ""
+      ].filter(Boolean).join("");
 
       const textBodyHTML = `
-        ${bSubtitle ? `<div style="font-weight:700;color:var(--purple);margin-bottom:8px;">${escapeHtml(bSubtitle)}</div>` : ""}
-        ${bBody ? `<p style="line-height:1.85;margin-bottom:10px;">${escapeHtml(bBody)}</p>` : ""}
-        ${b.bio ? `<p style="line-height:1.85;margin-bottom:10px;">${escapeHtml(b.bio)}</p>` : ""}
-        ${b.extra_description ? `<p class="course-desc" style="margin-bottom:10px;">${escapeHtml(b.extra_description)}</p>` : ""}
-        ${paragraphs.map(p => `<p style="line-height:1.85;margin-bottom:10px;">${escapeHtml(typeof p === "string" ? p : (p.text || ""))}</p>`).join("")}
-        ${subheadings.map(sh => `<h4 style="color:var(--purple);margin:14px 0 6px;">${escapeHtml(typeof sh === "string" ? sh : (sh.title || ""))}</h4>`).join("")}
-        ${bullets.length ? `<ul style="padding-inline-start:20px;margin:10px 0;line-height:1.8;">${bullets.map(item => `<li>${escapeHtml(typeof item === "string" ? item : (item.text || ""))}</li>`).join("")}</ul>` : ""}
+        <h3 class="brisk-tpl-title">${escapeHtml(bTitle)}</h3>
+        ${bSubtitle ? `<div class="brisk-tpl-subtitle">${escapeHtml(bSubtitle)}</div>` : ""}
+        <div class="brisk-tpl-accent-line"></div>
+        ${bBody ? `<p class="brisk-tpl-text">${escapeHtml(bBody)}</p>` : ""}
+        ${b.bio ? `<p class="brisk-tpl-text">${escapeHtml(b.bio)}</p>` : ""}
+        ${b.extra_description ? `<p class="course-desc" style="margin-bottom:10px;line-height:1.8;">${escapeHtml(b.extra_description)}</p>` : ""}
+        ${paragraphs.map(p => `<p class="brisk-tpl-text">${escapeHtml(typeof p === "string" ? p : (p.text || ""))}</p>`).join("")}
+        ${subheadings.map(sh => `<h4 style="color:var(--purple);margin:14px 0 6px;font-weight:800;">${escapeHtml(typeof sh === "string" ? sh : (sh.title || ""))}</h4>`).join("")}
+        ${bullets.length ? `
+          <div class="brisk-tpl-highlights-box">
+            <div class="brisk-tpl-highlights-title">${currentLang === "en" ? "Key Highlights:" : escapeHtml(sMeta.bulletsAr)}</div>
+            <ul class="brisk-tpl-bullets">
+              ${bullets.map(item => `<li>${escapeHtml(typeof item === "string" ? item : (item.text || ""))}</li>`).join("")}
+            </ul>
+          </div>
+        ` : ""}
         ${videoHTML}
         ${links.length ? `
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+          <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
             ${links.map(l => `<a href="${escapeHtml(l.url || l.href)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">${escapeHtml(l.label || l.title || (currentLang === "en" ? "Open Link" : "فتح الرابط"))} ↗</a>`).join("")}
           </div>
         ` : ""}
       `;
 
-      const contentBody = (pos === "bottom") ? `${textBodyHTML}${mediaHTML}` : `${mediaHTML}${textBodyHTML}`;
+      const bodyOrder = (pos === "bottom") ? `${textBodyHTML}${mediaHTML}` : `${mediaHTML}${textBodyHTML}`;
+      const showExportBtn = options.showExport !== false;
+
       return `
-        <article class="partner-card" style="margin-bottom:14px;">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
-            <h3 style="color:var(--purple);margin:0;">${escapeHtml(bTitle)}</h3>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">${metaBadges}</div>
-          </div>
-          ${contentBody}
-        </article>
+        <div style="margin-bottom:20px;">
+          <article id="${cardElId}" class="brisk-tpl-card" style="margin-bottom:8px;">
+            <div class="brisk-tpl-watermark"></div>
+            <div class="brisk-tpl-header">
+              <div class="brisk-tpl-brand">
+                <div class="brisk-tpl-logo-pill"><img src="./brisk-logo.png" alt="BRISK" crossorigin="anonymous" /></div>
+                <div>
+                  <div class="brisk-tpl-section-label">${sMeta.icon} ${escapeHtml(currentLang === "en" ? sMeta.en : sMeta.ar)}</div>
+                  <div class="brisk-tpl-section-sub">شركة بريسك للتطوير والتدريب — BRISK Official</div>
+                </div>
+              </div>
+              <div class="brisk-tpl-header-meta">${headerPills}</div>
+            </div>
+            <div class="brisk-tpl-body">
+              ${bodyOrder}
+            </div>
+            <div class="brisk-tpl-footer">
+              <span class="brisk-tpl-footer-brand"><img src="./brisk-logo.png" alt="BRISK" crossorigin="anonymous" /> BRISK — ابتكر • طوّر • أمّن</span>
+              <span dir="ltr" style="font-weight:700;">@brisk_2026 &nbsp;|&nbsp; +970 59 369-6413</span>
+            </div>
+          </article>
+          ${showExportBtn ? `
+            <div class="no-print" style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-gold btn-sm" onclick="BRISK.downloadElementAsPng('${cardElId}', 'BRISK-${escapeHtml(slug)}.png')">📸 تحميل بطاقة القالب (PNG)</button>
+            </div>
+          ` : ""}
+        </div>
       `;
     }).join("");
 
@@ -1974,10 +2109,12 @@ window.BRISK = (function () {
         </div>
         <nav class="drawer-nav">
           <button class="drawer-item active" onclick="BRISK.showInfoPage('home')">🏛️ BRISK</button>
-          ${currentProfile.role === "student" ? `
-            <a class="drawer-item" href="./student-portal.html">🎓 بوابة الطالب</a>
-            <a class="drawer-item" href="./student-portal.html?tab=invoices">🧾 فواتيري</a>
-            <a class="drawer-item" href="./student-portal.html?tab=certificates">🏆 شهاداتي</a>
+          ${(currentProfile.role === "student" || (isAdminPreview && location.pathname.includes("student-portal"))) ? `
+            <div style="padding:4px 12px;font-size:11.5px;font-weight:800;color:var(--text-muted);">🎓 خدمات الطالب</div>
+            <button type="button" class="drawer-item" onclick="BRISK.goStudentTab('overview')">🏠 بوابة الطالب</button>
+            <button type="button" class="drawer-item" onclick="BRISK.goStudentTab('courses')">📚 دوراتي</button>
+            <button type="button" class="drawer-item" onclick="BRISK.goStudentTab('invoices')">🧾 فواتيري</button>
+            <button type="button" class="drawer-item" onclick="BRISK.goStudentTab('certificates')">🏆 شهاداتي</button>
             <div class="drawer-divider"></div>
           ` : ""}
           ${["admin", "super_admin"].includes(currentProfile.role) ? `
@@ -2108,6 +2245,9 @@ window.BRISK = (function () {
     renderTierProgressPanelHTML,
     renderLockedStudentCardHTML,
     downloadElementAsPng,
+    renderElementToBlob,
+    getCourseSmartUrl,
+    goStudentTab,
     getCmsPages,
     openImageLightbox,
     closeImageLightbox,

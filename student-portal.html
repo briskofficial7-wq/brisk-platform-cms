@@ -190,6 +190,36 @@
     </div>
   </div>
 
+  <!-- FREE COURSE QUICK ENROLL CONFIRM MODAL (Deep-Link Arrival) -->
+  <div id="freeEnrollConfirmModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🎓 تأكيد التسجيل في الدورة المجانية</h3>
+        <button class="drawer-close" onclick="BRISK.closeModal('freeEnrollConfirmModal')">✕</button>
+      </div>
+      <div id="freeEnrollConfirmBody" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline btn-sm" onclick="BRISK.closeModal('freeEnrollConfirmModal')">لاحقاً</button>
+        <button type="button" id="confirmFreeEnrollBtn" class="btn btn-primary btn-sm">✅ تأكيد التسجيل الآن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CELEBRATION MODAL: AUTOMATIC SMART CERTIFICATE ISSUED AFTER EXAM -->
+  <div id="autoCertCongratsModal" class="modal-overlay">
+    <div class="modal-box wide">
+      <div class="modal-header" style="background:linear-gradient(135deg,#4C2481,#B8860B);">
+        <h3>🎉 مبروك! اجتزت الاختبار وصدرت شهادتك المعتمدة تلقائياً</h3>
+        <button class="drawer-close" onclick="BRISK.closeModal('autoCertCongratsModal')">✕</button>
+      </div>
+      <div id="autoCertCongratsBody" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary btn-sm" onclick="BRISK.closeModal('autoCertCongratsModal');switchTab('certificates');">🏆 عرض جميع شهاداتي</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="BRISK.closeModal('autoCertCongratsModal')">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-config.js"></script>
   <script src="./brisk-shell.js"></script>
@@ -403,9 +433,13 @@
         return;
       }
 
+      const currSymMap = { USD: "$", ILS: "₪", JOD: "د.أ" };
       grid.innerHTML = filtered.map(c => {
         const en = enrollByCourse[c.id];
         const isLogoImg = !c.image_url || c.image_url.includes("brisk-logo");
+        const sym = currSymMap[c.currency || "USD"] || (c.currency || "USD");
+        const origHtml = (c.is_paid && Number(c.original_price || 0) > Number(c.price || 0))
+          ? `<span class="course-price-strike">${c.original_price} ${sym}</span>` : "";
         let actionHTML = "";
         let statusHTML = `<span class="badge badge-gray">غير مسجل</span>`;
 
@@ -430,10 +464,10 @@
           <div class="course-card">
             <div class="course-cover">
               <img src="${BRISK.escapeHtml(c.image_url || './brisk-logo.png')}" class="${isLogoImg ? 'logo-fallback' : ''}" alt="${BRISK.escapeHtml(c.title)}" />
-              <span class="course-price-badge ${c.is_paid ? '' : 'free'}">${c.is_paid ? (c.price + ' ' + (c.currency || 'USD')) : 'مجانية'}</span>
+              <span class="course-price-badge ${c.is_paid ? '' : 'free'}">${c.is_paid ? (c.price + ' ' + sym) : 'مجانية'}</span>
             </div>
             <div class="course-body">
-              <div class="course-title">${BRISK.escapeHtml(c.title)}</div>
+              <div class="course-title">${BRISK.escapeHtml(c.title)} ${origHtml}</div>
               <div class="course-desc">${BRISK.escapeHtml(c.description || "دورة تدريبية معتمدة من شركة BRISK.")}</div>
               <div class="course-meta">
                 <span>👨‍🏫 ${BRISK.escapeHtml(trainerMap[c.trainer_id] || "يُحدد من الإدارة")}</span>
@@ -620,18 +654,34 @@
           box.innerHTML = `<div class="card"><div class="empty-state">لا توجد اختبارات مضافة في هذه الدورة حالياً.</div></div>`;
           return;
         }
-        box.innerHTML = `<div class="card">${activeClassData.exams.map(ex => {
+        const totalMat = activeClassData.materials.length;
+        const doneMat = activeClassData.completedIds.size;
+        const lockedByMat = activeCourse.require_materials_for_exam === true && totalMat > 0 && doneMat < totalMat;
+        const passReq = Number(activeCourse.passing_score || 60);
+        const autoCertBanner = activeCourse.auto_issue_cert !== false
+          ? `<div style="background:linear-gradient(135deg,rgba(76,36,129,0.08),rgba(230,176,54,0.16));border:1px solid rgba(230,176,54,0.55);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:13px;">
+               🏆 <strong>الإصدار التلقائي للشهادة مفعّل:</strong> عند تحقيق نسبة نجاح <strong>${passReq}%</strong> فأكثر في الاختبار، ستصدر شهادتك المعتمدة برمز QR وتُضاف إلى «شهاداتي» ونقاط ولائك تلقائياً وفوراً!
+             </div>` : "";
+        const lockBanner = lockedByMat
+          ? `<div style="background:rgba(217,119,6,0.12);border:1px solid rgba(217,119,6,0.4);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--warning);font-weight:700;">
+               🔒 يشترط المدرب إكمال جميع المحاضرات والمواد أولاً قبل فتح الاختبار (أكملت ${doneMat} من ${totalMat}).
+             </div>` : "";
+        box.innerHTML = `<div class="card">${autoCertBanner}${lockBanner}${activeClassData.exams.map(ex => {
           const att = activeClassData.attempts.find(a => a.exam_id === ex.id);
+          const attPct = att && att.max_score > 0 ? Math.round((att.score / att.max_score) * 100) : 0;
           return `
             <div class="list-item">
               <div>
                 <strong>${BRISK.escapeHtml(ex.title)}</strong>
                 <div class="course-desc">المدة: ${ex.duration_minutes} دقيقة | الدرجة الكلية: ${ex.total_marks} | آخر موعد: ${BRISK.formatDate(ex.due_date)}</div>
               </div>
-              <div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                 ${att
-                  ? `<span class="badge badge-green" style="font-size:13px;">النتيجة: ${att.score} / ${att.max_score}</span>`
-                  : `<button class="btn btn-primary btn-sm" onclick="startExam('${ex.id}')">ابدأ الاختبار</button>`
+                  ? `<span class="badge ${attPct >= passReq ? 'badge-green' : 'badge-gold'}" style="font-size:13px;">النتيجة: ${att.score} / ${att.max_score} (${attPct}%)</span>
+                     ${activeClassData.certificate ? `<button class="btn btn-gold btn-sm" onclick="switchClassSub('cert')">🏆 عرض الشهادة</button>` : ""}`
+                  : (lockedByMat
+                      ? `<button class="btn btn-outline btn-sm" disabled>🔒 أكمل المحاضرات أولاً</button>`
+                      : `<button class="btn btn-primary btn-sm" onclick="startExam('${ex.id}')">ابدأ الاختبار</button>`)
                 }
               </div>
             </div>
@@ -902,19 +952,63 @@
         if (val === Number(q.correct)) score += pts;
       });
 
-      const { error } = await window.sb.from("exam_attempts").insert({
+      const finalMax = maxScore || activeExam.total_marks || 100;
+      const { data: attemptRow, error } = await window.sb.from("exam_attempts").insert({
         exam_id: activeExam.id,
         course_id: activeCourse.id,
         student_id: ctx.user.id,
         answers,
         score,
-        max_score: maxScore || activeExam.total_marks
-      });
+        max_score: finalMax
+      }).select().single();
       if (error) return BRISK.toast("تعذر تسليم الاختبار: " + error.message, "error");
       BRISK.closeModal("examModal");
-      BRISK.toast(`تم تسليم الاختبار بنجاح! نتيجتك: ${score} / ${maxScore}`, "success");
-      await refreshClassroomData();
-      switchClassSub("exams");
+
+      let certOutcome = null;
+      if (attemptRow?.id) {
+        try {
+          const rpcRes = await window.sb.rpc("evaluate_and_issue_exam_certificate", { p_attempt_id: attemptRow.id });
+          if (!rpcRes.error && rpcRes.data) certOutcome = rpcRes.data;
+        } catch (_) {}
+      }
+
+      const pct = finalMax > 0 ? Math.round((score / finalMax) * 100) : 0;
+      await Promise.all([refreshClassroomData(), loadAllStudentData()]);
+
+      if (certOutcome?.issued && certOutcome?.certificate_code) {
+        await BRISK.getCertificateTemplates(true);
+        const stuProg = await BRISK.fetchStudentProgress(true);
+        const congratsBody = document.getElementById("autoCertCongratsBody");
+        if (congratsBody) {
+          congratsBody.innerHTML = `
+            <div style="text-align:center;margin-bottom:16px;">
+              <div class="badge badge-green" style="font-size:14.5px;padding:6px 16px;margin-bottom:8px;">
+                ✅ نتيجتك: ${score} / ${finalMax} (${pct}%) — ناجح ومعتمد!
+              </div>
+              <p class="course-desc">تم اعتماد شهادتك تلقائياً وإضافة <strong>+100 نقطة ولاء</strong> وتحديث سجلّك الأكاديمي الموثّق ومستوى عضويتك في BRISK.</p>
+            </div>
+            ${stuProg ? BRISK.renderTierProgressPanelHTML(ctx.profile, stuProg, { showActions: false }) : ""}
+            ${BRISK.renderCertificateHTML({
+              certificate_code: certOutcome.certificate_code,
+              course_id: activeCourse.id,
+              course_title: activeCourse.title,
+              course_hours: activeCourse.hours || 0,
+              student_name: ctx.profile.full_name,
+              membership_code: ctx.profile.membership_code,
+              issued_at: new Date().toISOString()
+            })}
+          `;
+        }
+        BRISK.openModal("autoCertCongratsModal");
+        switchClassSub("cert");
+      } else {
+        const reqPass = certOutcome?.passing_score ?? activeCourse.passing_score ?? 60;
+        const extraHint = (activeCourse.auto_issue_cert !== false && pct < reqPass)
+          ? ` (نسبة النجاح المطلوبة للشهادة التلقائية هي ${reqPass}%)`
+          : "";
+        BRISK.toast(`تم تسليم الاختبار بنجاح! نتيجتك: ${score} / ${finalMax} (${pct}%)${extraHint}`, pct >= reqPass ? "success" : "info");
+        switchClassSub("exams");
+      }
     }
 
     function openAssignModal(assignId, title) {
@@ -978,9 +1072,56 @@
       document.getElementById("stuSubtitle").innerHTML = `رقم عضويتك: <strong dir="ltr" style="color:#FDE6A8;">${BRISK.escapeHtml(ctx.profile.membership_code || "—")}</strong> — تابع دوراتك التدريبية، محاضراتك، واجباتك، وشهاداتك المعتمدة.`;
       document.getElementById("portalMainContent").style.display = "block";
       await loadAllStudentData();
-      const qTab = new URLSearchParams(window.location.search).get("tab");
+      const urlParams = new URLSearchParams(window.location.search);
+      const qTab = urlParams.get("tab");
       if (qTab && ["overview", "courses", "invoices", "certificates"].includes(qTab)) {
         switchTab(qTab);
+      }
+
+      // Smart Course Registration Deep-Link Arrival (?enroll=ID or saved intended course)
+      let enrollId = urlParams.get("enroll");
+      if (!enrollId) {
+        try {
+          const ic = JSON.parse(localStorage.getItem("brisk_intended_course") || sessionStorage.getItem("brisk_intended_course") || "null");
+          if (ic?.id) enrollId = ic.id;
+        } catch (_) {}
+      }
+      if (enrollId) {
+        try { localStorage.removeItem("brisk_intended_course"); sessionStorage.removeItem("brisk_intended_course"); } catch (_) {}
+        const targetCourse = allCourses.find(c => String(c.id) === String(enrollId));
+        if (targetCourse) {
+          switchTab("courses");
+          const existing = myEnrollments.find(e => String(e.course_id) === String(targetCourse.id));
+          if (existing && (existing.status === "approved" || existing.status === "completed")) {
+            openClassroom(targetCourse.id);
+          } else if (existing && existing.status === "pending") {
+            BRISK.toast(`طلب تسجيلك في دورة «${targetCourse.title}» قيد مراجعة الإدارة حالياً.`, "info");
+          } else if (targetCourse.is_paid) {
+            openPaidModal(targetCourse.id, existing?.id || "");
+          } else {
+            const body = document.getElementById("freeEnrollConfirmBody");
+            if (body) {
+              body.innerHTML = `
+                <div class="partner-card" style="margin:0;">
+                  <h3 style="color:var(--purple);margin-bottom:6px;">${BRISK.escapeHtml(targetCourse.title)}</h3>
+                  <p class="course-desc">${BRISK.escapeHtml(targetCourse.description || "")}</p>
+                  <div class="course-meta" style="margin-top:8px;">
+                    <span>⏱️ ${targetCourse.hours || 0} ساعة تدريبية</span>
+                    <span class="badge badge-green">مجانية بالكامل</span>
+                  </div>
+                </div>
+              `;
+            }
+            const cBtn = document.getElementById("confirmFreeEnrollBtn");
+            if (cBtn) {
+              cBtn.onclick = async () => {
+                BRISK.closeModal("freeEnrollConfirmModal");
+                await enrollFreeCourse(targetCourse.id);
+              };
+            }
+            BRISK.openModal("freeEnrollConfirmModal");
+          }
+        }
       }
     })();
   </script>

@@ -77,6 +77,7 @@
 
     const urlP = new URLSearchParams(window.location.search);
     if (urlP.get("email")) document.getElementById("email").value = urlP.get("email");
+    if (urlP.get("course")) { try { const obj = JSON.stringify({ id: urlP.get("course"), title: "" }); localStorage.setItem("brisk_intended_course", obj); sessionStorage.setItem("brisk_intended_course", obj); } catch (_) {} }
     if (urlP.get("verified") === "1") {
       showAlert("loginAlert", "تم تأكيد بريدك الإلكتروني وحفظ بياناتك بنجاح! يمكنك الآن تسجيل الدخول.", "success");
     }
@@ -225,7 +226,7 @@
         return;
       }
 
-      window.location.href = ROLE_DESTINATIONS[profile.role] || "./dashboard.html";
+      let dest = ROLE_DESTINATIONS[profile.role] || "./dashboard.html"; if (profile.role === "student") { try { const ic = JSON.parse(localStorage.getItem("brisk_intended_course") || sessionStorage.getItem("brisk_intended_course") || "null"); if (ic?.id) dest = `./student-portal.html?tab=courses&enroll=${encodeURIComponent(ic.id)}`; } catch (_) {} } window.location.href = dest;
     });
   </script>
 </body>
