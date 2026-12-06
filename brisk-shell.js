@@ -29,6 +29,7 @@ window.BRISK = (function () {
     show_qr: true,
     show_member_code: true,
     show_date: true,
+    style_mode: "bilingual",
     bg_image_path: null,
     use_custom_bg: false,
     layout_config: {
@@ -1181,18 +1182,221 @@ window.BRISK = (function () {
       .replace(/\{member_code\}/g, vars.member_code || "");
   }
 
+  // =========================================================================
+  // BRISK AI TRANSLATION, TRANSLITERATION & VISUAL GENERATION ENGINE
+  // =========================================================================
+  const AR_NAME_DICT = {
+    "محمد": "Mohammed", "أحمد": "Ahmed", "احمد": "Ahmed", "رأفت": "Rafat", "رافت": "Rafat",
+    "مالك": "Malik", "أبو": "Abu", "ابو": "Abu", "عجيرم": "Agiram", "دقة": "Daqqa", "دقه": "Daqqa",
+    "حماد": "Hammad", "براء": "Baraa", "عبدالرحمن": "Abdulrahman", "عبد": "Abdul", "الرحمن": "Rahman",
+    "الأسطل": "Al-Astal", "الاسطل": "Al-Astal", "منة": "Menna", "منه": "Menna", "مصطفى": "Mustafa",
+    "إيمان": "Eman", "ايمان": "Eman", "رزق": "Rizq", "رغد": "Raghad", "فرحانة": "Farhana",
+    "نصر": "Nasr", "السرسك": "Al-Sarsak", "أيمن": "Ayman", "ايمن": "Ayman", "حافظ": "Hafez",
+    "بركة": "Baraka", "بركه": "Baraka", "عيسى": "Issa", "خالد": "Khaled", "عمر": "Omar",
+    "علي": "Ali", "يوسف": "Youssef", "إبراهيم": "Ibrahim", "ابراهيم": "Ibrahim", "محمود": "Mahmoud",
+    "سارة": "Sara", "نور": "Nour", "لينا": "Lina", "مريم": "Mariam", "فاطمة": "Fatima",
+    "أسامة": "Osama", "اسامة": "Osama", "طارق": "Tarek", "بلال": "Bilal", "حسن": "Hassan",
+    "حسين": "Hussein", "كريم": "Karim", "رامي": "Rami", "سامي": "Sami", "م.": "Eng.", "د.": "Dr."
+  };
+
+  function transliterateArabicToEnglish(text) {
+    if (!text) return "";
+    const raw = String(text).trim();
+    if (!/[\u0600-\u06FF]/.test(raw)) return raw;
+    const charMap = {
+      "أ": "A", "إ": "E", "آ": "A", "ا": "a", "ب": "b", "ت": "t", "ث": "th", "ج": "j",
+      "ح": "h", "خ": "kh", "د": "d", "ذ": "dh", "ر": "r", "ز": "z", "س": "s", "ش": "sh",
+      "ص": "s", "ض": "d", "ط": "t", "ظ": "z", "ع": "a", "غ": "gh", "ف": "f", "ق": "q",
+      "ك": "k", "ل": "l", "م": "m", "ن": "n", "ه": "h", "ة": "a", "و": "w", "ي": "y",
+      "ى": "a", "ئ": "e", "ؤ": "o", "ء": ""
+    };
+    return raw.split(/\s+/).map(word => {
+      if (AR_NAME_DICT[word]) return AR_NAME_DICT[word];
+      if (!/[\u0600-\u06FF]/.test(word)) return word;
+      let w = word;
+      let prefix = "";
+      if (w.startsWith("ال") && w.length > 3) { prefix = "Al-"; w = w.slice(2); }
+      let out = "";
+      for (const ch of w) out += (charMap[ch] !== undefined ? charMap[ch] : ch);
+      out = out.replace(/[^a-zA-Z0-9\-]/g, "");
+      if (!out) return "";
+      return prefix + out.charAt(0).toUpperCase() + out.slice(1);
+    }).filter(Boolean).join(" ");
+  }
+
+  function translateCourseTitleToEnglish(arTitle) {
+    if (!arTitle) return "Accredited Training Program";
+    const s = String(arTitle).trim();
+    if (!/[\u0600-\u06FF]/.test(s)) return s;
+    const rules = [
+      [/تدريب\s*مدربين|tot/i, "Training of Trainers (TOT)"],
+      [/بايثون|python/i, "Python Programming Track"],
+      [/front[\s-]*end|تطوير\s*(ال)?ويب|واجهات/i, "Front-End Web Development"],
+      [/أمن\s*سيبراني|سيبراني|osint|cyber/i, "Cybersecurity & OSINT Fundamentals"],
+      [/ذكاء\s*اصطناعي|\bai\b/i, "Artificial Intelligence Applications"],
+      [/icdl|الرخصة\s*الدولية|مهارات\s*حاسوب/i, "ICDL International Computer Driving License"],
+      [/تصميم\s*جرافيك|جرافيكي|فوتوشوب|كانفا/i, "Graphic Design & Visual Branding"],
+      [/إلكترونيات|الكترونيات|أردوينو|اردوينو/i, "Interactive Electronics & Arduino"],
+      [/أوتوكاد|اوتوكاد|autocad|معمار/i, "AutoCAD & Architectural Drafting"],
+      [/برمجة|برمجيات/i, "Software Programming & Development"],
+      [/تسويق\s*رقمي|تسويق/i, "Digital Marketing & Content Strategy"],
+      [/تمريض/i, "Fundamentals of Nursing"],
+      [/إدارة\s*مشاريع|ريادة/i, "Project Management & Entrepreneurship"]
+    ];
+    for (const [rx, en] of rules) {
+      if (rx.test(s)) return en;
+    }
+    return `BRISK Training Course (${transliterateArabicToEnglish(s)})`;
+  }
+
+  function buildAiPromptForTopic(kind, title = "", details = "") {
+    const hay = `${title} ${details}`.toLowerCase();
+    let subject = "modern university technology innovation workshop and digital collaboration";
+    if (/أمن|سيبر|cyber|osint|اختراق|حماية/.test(hay)) {
+      subject = "futuristic cybersecurity analyst with glowing holographic security shield and digital code streams";
+    } else if (/بايثون|برمج|ويب|front|python|java|web|كود|تطبيق/.test(hay)) {
+      subject = "confident young software developer working with sleek modern laptop and glowing UI code interfaces";
+    } else if (/ذكاء|ai|بيانات|روبوت/.test(hay)) {
+      subject = "modern artificial intelligence glowing neural network brain and sleek digital workspace";
+    } else if (/تصميم|جرافيك|فوتوشوب|كانفا|هوية/.test(hay)) {
+      subject = "creative graphic designer workspace with vibrant geometric shapes tablet stylus and branding boards";
+    } else if (/معمار|هندس|اوتوكاد|بناء|مخطط/.test(hay)) {
+      subject = "modern architectural engineer with sleek building maquette blueprint drawings and glowing grid";
+    } else if (/إلكترون|الكترون|أردوينو|اردوينو/.test(hay)) {
+      subject = "hands-on robotics and arduino circuit board engineering project with glowing LEDs";
+    } else if (/icdl|حاسوب|مكتب|اكسل|مهارات/.test(hay)) {
+      subject = "professional young specialist working confidently on sleek modern laptop with clean analytics charts";
+    } else if (/تمريض|طب|صحة|إسعاف/.test(hay)) {
+      subject = "confident young medical nurse professional holding stethoscope in crisp modern clinic lighting";
+    } else if (/تدريب|tot|مدرب|ورشة|مخيم/.test(hay)) {
+      subject = "inspiring professional trainer presenting modern tech workshop to engaged students";
+    } else if (kind === "partnerships") {
+      subject = "professional corporate executive handshake and strategic institutional partnership signing in modern office";
+    } else if (kind === "initiatives") {
+      subject = "energetic youth community tech education initiative workshop with students smiling and collaborating";
+    } else if (kind === "achievements") {
+      subject = "prestigious technology innovation exhibition trophy award showcase and celebrating team";
+    } else if (kind === "about") {
+      subject = "sleek luxury modern technology academy headquarters and collaborative engineering team";
+    } else if (kind === "articles" || kind === "campaigns") {
+      subject = "editorial modern technology innovation digital future banner with glowing purple and gold accents";
+    } else if (kind === "portrait") {
+      subject = "clean studio corporate headshot portrait of a confident young professional wearing smart formal attire, soft purple and warm gold rim lighting";
+    }
+
+    if (kind === "course_poster") {
+      return `${subject}, clean isolated studio composition on pure bright white background, subtle royal purple #4C2481 and warm gold #e6b036 accents, ultra crisp commercial advertisement photography, high contrast, no text, no watermark`;
+    }
+    return `${subject}, luxury modern corporate editorial photography, royal purple #4C2481 and warm gold #e6b036 color accents, crisp studio lighting, ultra high quality 4k, clean composition, no text, no watermark`;
+  }
+
+  function buildAiImageUrl(promptText, opts = {}) {
+    const w = opts.width || 960;
+    const h = opts.height || 640;
+    const seed = opts.seed || Math.floor(10000 + Math.random() * 899999);
+    const cleanPrompt = encodeURIComponent(String(promptText || "modern technology workshop royal purple and gold aesthetic, no text").slice(0, 420));
+    return `https://image.pollinations.ai/prompt/${cleanPrompt}?width=${w}&height=${h}&seed=${seed}&nologo=true&enhance=true`;
+  }
+
+  function buildFallbackArtDataUrl(topic = "BRISK", kind = "course_poster") {
+    const isPoster = kind === "course_poster";
+    const hay = String(topic || "").toLowerCase();
+    let icon = "🚀";
+    let label = "BRISK INNOVATION";
+    if (/أمن|سيبر|cyber|osint/.test(hay)) { icon = "🛡️"; label = "CYBERSECURITY"; }
+    else if (/بايثون|برمج|ويب|python|web|front/.test(hay)) { icon = "💻"; label = "SOFTWARE & WEB"; }
+    else if (/ذكاء|ai/.test(hay)) { icon = "🤖"; label = "ARTIFICIAL INTELLIGENCE"; }
+    else if (/تصميم|جرافيك|فوتوشوب/.test(hay)) { icon = "🎨"; label = "CREATIVE DESIGN"; }
+    else if (/معمار|هندس|اوتوكاد/.test(hay)) { icon = "📐"; label = "ARCHITECTURE & CAD"; }
+    else if (/شراك|تعاون/.test(hay) || kind === "partnerships") { icon = "🤝"; label = "PARTNERSHIP"; }
+    else if (/مبادر/.test(hay) || kind === "initiatives") { icon = "🌱"; label = "COMMUNITY INITIATIVE"; }
+    else if (/إنجاز|مشارك/.test(hay) || kind === "achievements") { icon = "🏆"; label = "ACHIEVEMENT"; }
+
+    const svg = isPoster
+      ? `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="620" viewBox="0 0 520 620">
+           <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4C2481"/><stop offset="100%" stop-color="#2E1065"/></linearGradient></defs>
+           <rect x="35" y="45" width="450" height="530" rx="46" fill="url(#g1)"/>
+           <circle cx="260" cy="255" r="135" fill="rgba(230,176,54,0.18)" stroke="#e6b036" stroke-width="5"/>
+           <circle cx="260" cy="255" r="95" fill="rgba(255,255,255,0.10)"/>
+           <text x="260" y="292" font-size="112" text-anchor="middle">${icon}</text>
+           <rect x="95" y="435" width="330" height="56" rx="28" fill="#e6b036"/>
+           <text x="260" y="472" font-family="Arial,sans-serif" font-size="22" font-weight="900" fill="#2E1065" text-anchor="middle">${label}</text>
+         </svg>`
+      : `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+           <defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2E1065"/><stop offset="55%" stop-color="#4C2481"/><stop offset="100%" stop-color="#8F6214"/></linearGradient></defs>
+           <rect width="960" height="540" fill="url(#g2)"/>
+           <circle cx="760" cy="120" r="190" fill="rgba(230,176,54,0.18)"/>
+           <circle cx="190" cy="430" r="220" fill="rgba(255,255,255,0.08)"/>
+           <circle cx="480" cy="235" r="96" fill="rgba(255,255,255,0.12)" stroke="#e6b036" stroke-width="4"/>
+           <text x="480" y="272" font-size="92" text-anchor="middle">${icon}</text>
+           <rect x="290" y="370" width="380" height="52" rx="26" fill="#e6b036"/>
+           <text x="480" y="404" font-family="Arial,sans-serif" font-size="22" font-weight="900" fill="#2E1065" text-anchor="middle">BRISK • ${label}</text>
+         </svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  function formatCertNumericDate(d) {
+    if (!d) return "—";
+    try {
+      const dt = new Date(d);
+      if (isNaN(dt.getTime())) return String(d);
+      const dd = String(dt.getDate()).padStart(2, "0");
+      const mm = String(dt.getMonth() + 1).padStart(2, "0");
+      const yy = dt.getFullYear();
+      return `${dd}/${mm}/${yy}`;
+    } catch { return String(d); }
+  }
+
+  function buildBriskGoldRosetteSvg(prim, gold) {
+    const p = prim || "#4C2481";
+    const g = gold || "#e6b036";
+    // Scalloped 12-point golden rosette medallion with BRISK emblem inside
+    return `<svg width="118" height="118" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="briskGoldGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FDE6A8"/>
+          <stop offset="45%" stop-color="${g}"/>
+          <stop offset="100%" stop-color="#A67412"/>
+        </linearGradient>
+      </defs>
+      <path d="M60 4 L71 12 L85 10 L92 22 L106 26 L107 40 L117 50 L112 63 L117 76 L106 85 L105 99 L91 102 L83 114 L69 111 L60 118 L51 111 L37 114 L29 102 L15 99 L14 85 L3 76 L8 63 L3 50 L13 40 L14 26 L28 22 L35 10 L49 12 Z" fill="url(#briskGoldGrad)" stroke="#9A6700" stroke-width="1.5"/>
+      <circle cx="60" cy="61" r="40" fill="${p}" stroke="#FDE6A8" stroke-width="2.5"/>
+      <circle cx="60" cy="61" r="34" fill="none" stroke="${g}" stroke-width="1" stroke-dasharray="3 2"/>
+      <g transform="translate(36, 33) scale(0.40)">
+        <path d="M34 8H74C95 8 106 20 106 34C106 44 101 52 93 56H75C84 52 89 44 89 35C89 26 83 21 72 21H49V54H34V8Z" fill="#FFFFFF"/>
+        <circle cx="26" cy="65" r="7.2" fill="#FFFFFF"/>
+        <path d="M28 65H46C51 65 55 63 59 59.5" stroke="#FFFFFF" stroke-width="8.5" stroke-linecap="round"/>
+        <path d="M55 62L76 43" stroke="${g}" stroke-width="8.5"/>
+        <polygon points="88,33 67.5,36 82,51.5" fill="${g}"/>
+        <circle cx="26" cy="84" r="7.5" fill="${g}"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M34 80C52 80 61 68 75 56H93C103 61 110 70 110 83C110 99 98 110 75 110H34V80ZM49 87V97H74C86 97 93 91 93 82C93 74 87 69 78 69C68 69 60 80 49 87Z" fill="${g}"/>
+      </g>
+      <text x="60" y="92" fill="#FDE6A8" font-family="Arial,sans-serif" font-size="8.5" font-weight="900" text-anchor="middle" letter-spacing="1.4">BRISK</text>
+    </svg>`;
+  }
+
   function renderCertificateHTML(certData, tplOverride = null, options = {}) {
     const d = certData || {};
     const courseId = d.course_id || null;
     const tpl = tplOverride ? { ...DEFAULT_CERT_TEMPLATE, ...tplOverride } : resolveCertTemplate(courseId);
     const prim = tpl.primary_color || "#4C2481";
     const gold = tpl.accent_color || "#e6b036";
-    const certCode = d.certificate_code || "BRISK-2026-CERT";
+    const certCode = d.certificate_code || "BRISK-CERT-2026-0001";
     const studentName = d.student_name || currentProfile?.full_name || "اسم المتدرب";
+    const studentNameEn = d.student_name_en || transliterateArabicToEnglish(studentName);
     const memberCode = d.membership_code || currentProfile?.membership_code || "—";
-    const courseTitle = d.course_title || d.courses?.title || "الدورة التدريبية";
-    const courseHours = d.course_hours ?? d.courses?.hours ?? 0;
-    const issueDate = formatDate(d.issued_at || d.created_at || new Date().toISOString());
+    const courseTitle = d.course_title || d.courses?.title || "الدورة التدريبية المعتمدة";
+    const courseTitleEn = d.course_title_en || translateCourseTitleToEnglish(courseTitle);
+    const courseHours = d.course_hours ?? d.courses?.hours ?? 30;
+    const startRaw = d.course_start_date || d.start_date || d.courses?.start_date || d.issued_at || new Date().toISOString();
+    const endRaw = d.course_end_date || d.end_date || d.courses?.end_date || d.issued_at || new Date().toISOString();
+    const startFmt = formatCertNumericDate(startRaw);
+    const endFmt = formatCertNumericDate(endRaw);
+    const issueRaw = d.issued_at || d.created_at || new Date().toISOString();
+    const issueDate = formatDate(issueRaw);
+    const issueDateNum = formatCertNumericDate(issueRaw);
+    const trainerAr = d.trainer_name || tpl.signer2_name || "فريق التدريب المعتمد — BRISK";
+    const trainerEn = d.trainer_name_en || transliterateArabicToEnglish(trainerAr);
 
     const vars = {
       student_name: studentName,
@@ -1208,16 +1412,16 @@ window.BRISK = (function () {
     const introTxt = interpolateCertText(tpl.intro_text, vars);
     const bodyTxt = interpolateCertText(tpl.body_text, vars);
     const extraTxt = interpolateCertText(tpl.extra_text, vars);
-    const s1Name = interpolateCertText(tpl.signer1_name, vars);
-    const s1Title = interpolateCertText(tpl.signer1_title, vars);
-    const s2Name = interpolateCertText(tpl.signer2_name, vars);
-    const s2Title = interpolateCertText(tpl.signer2_title, vars);
+    const s1Name = interpolateCertText(tpl.signer1_name, vars) || "م. أحمد أبو دقة";
+    const s1Title = interpolateCertText(tpl.signer1_title, vars) || "المدير التنفيذي — BRISK";
+    const s2Name = interpolateCertText(tpl.signer2_name, vars) || "إدارة الأكاديمية والتدريب";
+    const s2Title = interpolateCertText(tpl.signer2_title, vars) || "شركة بريسك — BRISK";
 
     const qrUrl = getQrUrl("cert", certCode, 180);
     const vUrl = getVerifyUrl("cert", certCode);
     const elId = "cert_box_" + Math.random().toString(36).slice(2, 9);
 
-    // Custom Uploaded Certificate Design Background Mode
+    // 1) Custom Uploaded Certificate Design Background Mode
     const customBgUrl = (tpl.use_custom_bg && tpl.bg_image_path)
       ? getPublicUrl(CMS_STORAGE_BUCKET, tpl.bg_image_path)
       : null;
@@ -1236,7 +1440,7 @@ window.BRISK = (function () {
               ${escapeHtml(courseTitle)}
             </div>
             <div class="brisk-cert-overlay-field" style="top:${Number(lc.metaY ?? 71)}%;font-size:13.5px;font-weight:700;color:#453F5E;">
-              ${courseHours ? `بواقع (${escapeHtml(courseHours)}) ساعة تدريبية` : ""}${tpl.show_date !== false ? ` &nbsp;•&nbsp; التاريخ: ${escapeHtml(issueDate)}` : ""}${tpl.show_member_code !== false ? ` &nbsp;•&nbsp; العضوية: ${escapeHtml(memberCode)}` : ""}
+              ${courseHours ? `بواقع (${escapeHtml(courseHours)}) ساعة تدريبية` : ""}${tpl.show_date !== false ? ` &nbsp;•&nbsp; التاريخ: ${escapeHtml(issueDateNum)}` : ""}${tpl.show_member_code !== false ? ` &nbsp;•&nbsp; العضوية: ${escapeHtml(memberCode)}` : ""}
             </div>
             ${tpl.show_qr !== false ? `
               <div class="brisk-cert-overlay-qr" style="left:${Number(lc.qrX ?? 12)}%;top:${Number(lc.qrY ?? 74)}%;width:${Number(lc.qrSize ?? 82)}px;border-color:${gold};">
@@ -1256,6 +1460,131 @@ window.BRISK = (function () {
       `;
     }
 
+    // 2) NEW OFFICIAL DEFAULT MODE: BRISK Bilingual Luxury Certificate (AR + EN — Purple & Gold)
+    if (tpl.style_mode !== "classic") {
+      return `
+        <div style="margin-bottom:18px;">
+          <div class="brisk-bcert-stage">
+            <div id="${elId}" class="brisk-bcert">
+              <div class="brisk-bcert-grid-bg"></div>
+              <div class="brisk-bcert-watermark"></div>
+
+              <!-- BRISK Sweeping Geometric Purple & Gold Frame Ribbons -->
+              <svg class="brisk-bcert-corner-svg" viewBox="0 0 860 590" preserveAspectRatio="none">
+                <!-- Top-Right Diagonal Gold & Deep Purple Ribbon -->
+                <polygon points="860,0 675,0 860,185" fill="${prim}" />
+                <polygon points="675,0 650,0 860,210 860,185" fill="${gold}" />
+                <polygon points="860,0 745,0 860,115" fill="#2E1065" opacity="0.72" />
+                <!-- Top-Left Sweeping Luxury Swoosh under Rosette -->
+                <path d="M0,0 L285,0 C240,68 152,126 0,126 Z" fill="${prim}" />
+                <path d="M285,0 L312,0 C262,82 165,142 0,142 L0,126 C152,126 240,68 285,0 Z" fill="${gold}" />
+                <!-- Subtle Bottom Border Bar -->
+                <rect x="0" y="582" width="560" height="8" fill="${prim}" />
+                <rect x="560" y="582" width="300" height="8" fill="${gold}" />
+              </svg>
+
+              <!-- Top-Left Gold Scalloped Rosette Medallion with BRISK Logo -->
+              <div class="brisk-bcert-rosette">
+                ${buildBriskGoldRosetteSvg(prim, gold)}
+              </div>
+
+              <!-- Top Center Calligraphic Dual Title + BRISK Identity -->
+              <div class="brisk-bcert-header">
+                <div class="brisk-bcert-title-row">
+                  <span class="brisk-bcert-title-ar" style="color:${prim};">شَـهَـادَة</span>
+                  <span class="brisk-bcert-title-en" style="color:${gold};">Certificate</span>
+                </div>
+                <div class="brisk-bcert-org-row">
+                  ${tpl.show_logo !== false ? `<img src="./brisk-logo.png" alt="BRISK" crossorigin="anonymous" />` : ""}
+                  <div style="text-align:right;">
+                    <div class="brisk-bcert-org-ar" style="color:${prim};">شركة بريسك للتطوير والتدريب</div>
+                    <div class="brisk-bcert-org-en" dir="ltr">BRISK Training &amp; Development Company</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bilingual Dual-Column Official Body (Arabic Right | English Left) -->
+              <div class="brisk-bcert-body">
+                <!-- ARABIC COLUMN (RIGHT) -->
+                <div class="brisk-bcert-col-ar">
+                  <div class="brisk-bcert-witness">تشهد شركة بريسك للتطوير والتدريب (BRISK)</div>
+                  <div class="brisk-bcert-field-line">
+                    <span>بأن السيد / ة :</span>
+                    <span class="brisk-bcert-underline brisk-bcert-name-val">${escapeHtml(studentName)}</span>
+                  </div>
+                  <div style="margin-top:4px;">قد أتم / ت دورة تدريبية بعنوان :</div>
+                  <div class="brisk-bcert-course-val">${escapeHtml(courseTitle)}</div>
+                  <div>وذلك بعد استيفائه/ا كافة متطلبات البرنامج التدريبي المعتمد</div>
+                  <div style="font-weight:900;margin:3px 0;">بواقع &quot; <span style="color:${prim};">${escapeHtml(courseHours)}</span> &quot; ساعة تدريبية</div>
+                  <div>خلال الفترة من <span class="brisk-bcert-dotted" dir="ltr">${escapeHtml(startFmt)}</span> إلى <span class="brisk-bcert-dotted" dir="ltr">${escapeHtml(endFmt)}</span></div>
+                  <div class="brisk-bcert-meta-row">
+                    <span>بقيادة المدرب : <span class="brisk-bcert-dotted">${escapeHtml(trainerAr)}</span></span>
+                    <span>برقم اعتماد : <span class="brisk-bcert-dotted" dir="ltr">${escapeHtml(certCode)}</span></span>
+                  </div>
+                  ${tpl.show_date !== false ? `<div style="margin-top:5px;">صدرت بتاريخ : <strong dir="ltr">${escapeHtml(issueDateNum)}</strong>${tpl.show_member_code !== false && memberCode !== "—" ? ` &nbsp;|&nbsp; العضوية: <strong dir="ltr">${escapeHtml(memberCode)}</strong>` : ""}</div>` : ""}
+                </div>
+
+                <!-- ENGLISH COLUMN (LEFT) -->
+                <div class="brisk-bcert-col-en">
+                  <div class="brisk-bcert-witness">BRISK Training &amp; Development Is Witnessing</div>
+                  <div class="brisk-bcert-field-line">
+                    <span>That Mr/Ms :</span>
+                    <span class="brisk-bcert-underline brisk-bcert-name-val">${escapeHtml(studentNameEn)}</span>
+                  </div>
+                  <div style="margin-top:4px;">has completed a training course entitled :</div>
+                  <div class="brisk-bcert-course-val">${escapeHtml(courseTitleEn)}</div>
+                  <div>This is after he/she has fulfilled all the requirements of the</div>
+                  <div style="font-weight:900;margin:3px 0;">approved training program Totaling &quot; <span style="color:${prim};">${escapeHtml(courseHours)}</span> &quot; training hours</div>
+                  <div>From <span class="brisk-bcert-dotted">${escapeHtml(startFmt)}</span> to <span class="brisk-bcert-dotted">${escapeHtml(endFmt)}</span></div>
+                  <div class="brisk-bcert-meta-row">
+                    <span>Led by trainer : <span class="brisk-bcert-dotted">${escapeHtml(trainerEn)}</span></span>
+                    <span>Accreditation No : <span class="brisk-bcert-dotted">${escapeHtml(certCode)}</span></span>
+                  </div>
+                  ${tpl.show_date !== false ? `<div style="margin-top:5px;">Issued on: <strong>${escapeHtml(issueDateNum)}</strong></div>` : ""}
+                </div>
+              </div>
+
+              <!-- Footer: Executive Signatory + Circular Stamp + Bottom-Left QR -->
+              <div class="brisk-bcert-footer">
+                <div></div>
+                <div class="brisk-bcert-sign-center">
+                  <div class="brisk-bcert-sign-text">
+                    <div style="font-weight:900;color:${prim};">شركة بريسك للتطوير والتدريب</div>
+                    <div style="font-weight:800;">${escapeHtml(s1Title)}</div>
+                    <div style="font-weight:900;color:#1F1A2E;margin-top:2px;">${escapeHtml(s1Name)}</div>
+                  </div>
+                  <svg width="86" height="32" viewBox="0 0 120 38" fill="none">
+                    <path d="M10 29 C24 8, 35 5, 40 20 C45 33, 56 8, 67 14 C76 19, 71 31, 84 24 C95 18, 102 15, 114 19" stroke="${prim}" stroke-width="2.2" stroke-linecap="round"/>
+                  </svg>
+                  <div class="brisk-bcert-stamp" style="border-color:${prim};">
+                    <img src="./brisk-logo.png" alt="BRISK Seal" crossorigin="anonymous" />
+                    <span>BRISK OFFICIAL</span>
+                  </div>
+                </div>
+
+                <div class="brisk-bcert-qr-corner">
+                  ${tpl.show_qr !== false ? `
+                    <div class="brisk-bcert-qr-frame" style="border-color:${gold};">
+                      <img src="${escapeHtml(qrUrl)}" alt="QR ${escapeHtml(certCode)}" crossorigin="anonymous" />
+                    </div>
+                  ` : ""}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          ${options.hideActions ? "" : `
+            <div class="no-print" style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="BRISK.downloadElementAsPng('${elId}', '${escapeHtml(certCode)}.png')">📸 تحميل الشهادة (PNG)</button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+              <a href="${escapeHtml(vUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🔍 التحقق من الشهادة (QR)</a>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // 3) Classic Single-Language Arabic Official Certificate Mode
     return `
       <div style="margin-bottom:18px;">
         <div id="${elId}" class="brisk-cert-sheet" style="border:6px double ${gold};outline:2px solid ${prim};outline-offset:-10px;">
@@ -2239,6 +2568,11 @@ window.BRISK = (function () {
     getCertificateTemplates,
     resolveCertTemplate,
     renderCertificateHTML,
+    transliterateArabicToEnglish,
+    translateCourseTitleToEnglish,
+    buildAiPromptForTopic,
+    buildAiImageUrl,
+    buildFallbackArtDataUrl,
     DEFAULT_CERT_TEMPLATE,
     computeStudentTier,
     fetchStudentProgress,

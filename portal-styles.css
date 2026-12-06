@@ -3102,3 +3102,361 @@ table.data-table th {
     margin-bottom: -125px;
   }
 }
+
+/* === BRISK V12: BILINGUAL CERTIFICATE (BRISK THEME) & UNIFIED AI STUDIO === */
+/* Unified AI Studio Sub-Navigation */
+.studio-subtabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.studio-subtab-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: right;
+  transition: 0.2s;
+  box-shadow: var(--shadow);
+}
+.studio-subtab-btn:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+.studio-subtab-btn.active {
+  background: linear-gradient(135deg, #4C2481 0%, #3A1B66 100%);
+  color: #FFFFFF;
+  border-color: #e6b036;
+  box-shadow: 0 10px 24px rgba(76, 36, 129, 0.28);
+}
+.studio-subtab-btn .st-icon {
+  font-size: 22px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(230, 176, 54, 0.18);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.studio-subtab-btn.active .st-icon {
+  background: rgba(230, 176, 54, 0.28);
+}
+.studio-subtab-btn small {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.78;
+}
+.studio-pane { display: none; }
+.studio-pane.active { display: block; animation: fadeIn 0.22s ease; }
+
+.ai-gen-box {
+  background: linear-gradient(135deg, rgba(76, 36, 129, 0.08), rgba(230, 176, 54, 0.14));
+  border: 1.5px solid rgba(230, 176, 54, 0.65);
+  border-radius: 14px;
+  padding: 13px 15px;
+  margin-bottom: 14px;
+}
+.ai-gen-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--purple);
+  margin-top: 6px;
+}
+[data-theme="dark"] .ai-gen-status { color: var(--gold-light); }
+
+/* ==========================================================================
+   BRISK BILINGUAL OFFICIAL CERTIFICATE (Landscape AR/EN — #4C2481 & #e6b036)
+   Modeled after the approved bilingual institutional certificate layout
+   ========================================================================== */
+.brisk-bcert-stage {
+  width: 100%;
+  overflow-x: auto;
+  padding: 6px 2px 10px;
+}
+.brisk-bcert {
+  position: relative;
+  width: 860px;
+  min-height: 590px;
+  margin: 0 auto;
+  background: #FFFFFF;
+  color: #1A1626;
+  font-family: 'Tajawal', Arial, sans-serif;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid rgba(76, 36, 129, 0.24);
+  box-shadow: 0 20px 54px -16px rgba(76, 36, 129, 0.26);
+  direction: rtl;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.brisk-bcert-grid-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(76, 36, 129, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(76, 36, 129, 0.035) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+  z-index: 0;
+}
+.brisk-bcert-corner-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.brisk-bcert-watermark {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 290px;
+  height: 290px;
+  background-image: url('./brisk-logo.png');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  opacity: 0.055;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Top Gold Rosette Medallion Seal (Top-Left visually in RTL -> physically left or right matching reference) */
+.brisk-bcert-rosette {
+  position: absolute;
+  top: 18px;
+  left: 34px;
+  width: 122px;
+  height: 122px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Header Block */
+.brisk-bcert-header {
+  position: relative;
+  z-index: 4;
+  text-align: center;
+  padding: 28px 150px 10px;
+}
+.brisk-bcert-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.brisk-bcert-title-ar {
+  font-size: 42px;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 0.5px;
+}
+.brisk-bcert-title-en {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+.brisk-bcert-org-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(76, 36, 129, 0.14);
+}
+.brisk-bcert-org-row img {
+  height: 32px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+.brisk-bcert-org-ar {
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.25;
+}
+.brisk-bcert-org-en {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #5F5A72;
+  letter-spacing: 0.3px;
+}
+
+/* Dual-Column Bilingual Body */
+.brisk-bcert-body {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  padding: 12px 36px 8px;
+  align-items: start;
+}
+.brisk-bcert-col-ar {
+  direction: rtl;
+  text-align: center;
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: #1F1A2E;
+}
+.brisk-bcert-col-en {
+  direction: ltr;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.82;
+  color: #1F1A2E;
+  font-family: 'Segoe UI', 'Tajawal', Arial, sans-serif;
+}
+.brisk-bcert-witness {
+  font-size: 14.5px;
+  font-weight: 900;
+  margin-bottom: 10px;
+  color: #1A1626;
+}
+.brisk-bcert-field-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px 0;
+  flex-wrap: wrap;
+}
+.brisk-bcert-underline {
+  display: inline-block;
+  min-width: 210px;
+  border-bottom: 1.5px solid #B7AFC9;
+  padding: 0 10px 2px;
+  font-weight: 900;
+}
+.brisk-bcert-name-val {
+  font-size: 18px;
+  color: #991B1B;
+}
+.brisk-bcert-course-val {
+  font-size: 15.5px;
+  color: #991B1B;
+  display: block;
+  border-bottom: 1.5px solid #B7AFC9;
+  padding: 2px 8px 4px;
+  margin: 3px auto 8px;
+  width: 92%;
+  font-weight: 900;
+}
+.brisk-bcert-meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 12.2px;
+  flex-wrap: wrap;
+}
+.brisk-bcert-dotted {
+  border-bottom: 1px dotted #7C7696;
+  padding: 0 5px;
+  font-weight: 800;
+}
+
+/* Bottom Footer: Signatory + Official Circular Stamp + Bottom-Left QR */
+.brisk-bcert-footer {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: 120px 1fr 120px;
+  align-items: end;
+  padding: 10px 30px 20px;
+  gap: 12px;
+}
+.brisk-bcert-qr-corner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-self: end;
+}
+.brisk-bcert-qr-frame {
+  width: 82px;
+  height: 82px;
+  padding: 4px;
+  background: #FFFFFF;
+  border: 2px solid #e6b036;
+  border-radius: 9px;
+  box-shadow: 0 4px 14px rgba(76, 36, 129, 0.14);
+}
+.brisk-bcert-qr-frame img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.brisk-bcert-sign-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+}
+.brisk-bcert-sign-text {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #1F1A2E;
+}
+.brisk-bcert-stamp {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  border: 2.5px double #4C2481;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 0 0 2px rgba(230, 176, 54, 0.45);
+  flex-shrink: 0;
+}
+.brisk-bcert-stamp img {
+  height: 30px;
+  width: auto;
+  object-fit: contain;
+}
+.brisk-bcert-stamp span {
+  font-size: 7.5px;
+  font-weight: 900;
+  color: #4C2481;
+  margin-top: 2px;
+  letter-spacing: 0.3px;
+}
+
+@media print {
+  .brisk-bcert {
+    width: 100% !important;
+    box-shadow: none !important;
+    border: 1px solid #4C2481 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

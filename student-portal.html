@@ -259,7 +259,7 @@
         window.sb.from("enrollments").select("*").eq("student_id", ctx.user.id),
         window.sb.from("profiles").select("id, full_name").eq("role", "trainer"),
         window.sb.from("announcements").select("*").order("created_at", { ascending: false }).limit(8),
-        window.sb.from("certificates").select("*, courses(title, hours)").eq("student_id", ctx.user.id).eq("status", "approved"),
+        window.sb.from("certificates").select("*, courses(title, hours, start_date, end_date, trainer_id)").eq("student_id", ctx.user.id).eq("status", "approved"),
         window.sb.from("student_invoices").select("*, courses(title, hours)").eq("student_id", ctx.user.id).order("issued_at", { ascending: false })
       ]);
 
@@ -354,6 +354,9 @@
           course_id: ct.course_id,
           course_title: ct.courses?.title || "",
           course_hours: ct.courses?.hours || 0,
+          course_start_date: ct.courses?.start_date || null,
+          course_end_date: ct.courses?.end_date || null,
+          trainer_name: trainerMap[ct.courses?.trainer_id] || "",
           student_name: ctx.profile.full_name,
           membership_code: ctx.profile.membership_code,
           issued_at: ct.issued_at || ct.created_at
@@ -863,6 +866,9 @@
             course_id: activeCourse.id,
             course_title: activeCourse.title,
             course_hours: activeCourse.hours || 0,
+            course_start_date: activeCourse.start_date || null,
+            course_end_date: activeCourse.end_date || null,
+            trainer_name: trainerMap[activeCourse.trainer_id] || "",
             student_name: ctx.profile.full_name,
             membership_code: ctx.profile.membership_code,
             issued_at: ct.issued_at || ct.created_at
@@ -993,6 +999,9 @@
               course_id: activeCourse.id,
               course_title: activeCourse.title,
               course_hours: activeCourse.hours || 0,
+              course_start_date: activeCourse.start_date || null,
+              course_end_date: activeCourse.end_date || null,
+              trainer_name: trainerMap[activeCourse.trainer_id] || "",
               student_name: ctx.profile.full_name,
               membership_code: ctx.profile.membership_code,
               issued_at: new Date().toISOString()

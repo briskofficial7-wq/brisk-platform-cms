@@ -122,6 +122,7 @@
 
     <div class="portal-tabs no-print">
       <button class="portal-tab active" data-tab="overview" onclick="switchTab('overview')">🏛️ BRISK — الملخص</button>
+      <button class="portal-tab" data-tab="studio" onclick="switchTab('studio')" style="border:1.5px solid rgba(230,176,54,0.65);">🎨 استوديو القوالب (AI)</button>
       <button class="portal-tab" data-tab="users" onclick="switchTab('users')">👥 الحسابات والعضويات</button>
       <button class="portal-tab" data-tab="smartid" onclick="switchTab('smartid')">🪪 استوديو البطاقة الذكية</button>
       <button class="portal-tab" data-tab="courses" onclick="switchTab('courses')">🎓 الدورات والمدربون</button>
@@ -251,6 +252,306 @@
             <input id="actSearchInput" class="form-control" style="width:170px;" placeholder="تصفية النشاطات..." oninput="renderRecentActivities()" />
           </div>
           <div id="recentActivityBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- 1B. BRISK UNIFIED AI TEMPLATES & DESIGN STUDIO (ALL-IN-ONE)      -->
+    <!-- ================================================================ -->
+    <section id="tab-studio" class="tab-section">
+      <div class="card" style="padding:18px 20px;">
+        <div class="card-header" style="margin-bottom:14px;">
+          <span class="card-title">🎨 استوديو BRISK الموحّد للقوالب والذكاء الاصطناعي (AI Studio)</span>
+          <span class="badge badge-gold">توليد الصور بالذكاء الاصطناعي + تعبئة فورية تلقائية + تحميل PNG ونشر مباشر</span>
+        </div>
+
+        <div class="studio-subtabs">
+          <button type="button" class="studio-subtab-btn active" data-spane="poster" onclick="switchStudioPane('poster')">
+            <span class="st-icon">🎓</span>
+            <div>إعلانات الدورات (AI)<small>بوستر تلقائي + صورة ذكاء اصطناعي + رابط ذكي</small></div>
+          </button>
+          <button type="button" class="studio-subtab-btn" data-spane="content" onclick="switchStudioPane('content')">
+            <span class="st-icon">🏛️</span>
+            <div>قوالب المحتوى الرسمي<small>من نحن، الإنجازات، الشراكات، المبادرات، الحملات</small></div>
+          </button>
+          <button type="button" class="studio-subtab-btn" data-spane="cert" onclick="switchStudioPane('cert')">
+            <span class="st-icon">🏆</span>
+            <div>الشهادة الثنائية الذكية<small>عربي + إنجليزي بألوان BRISK + تعبئة فورية</small></div>
+          </button>
+          <button type="button" class="studio-subtab-btn" data-spane="smartid" onclick="switchStudioPane('smartid')">
+            <span class="st-icon">🪪</span>
+            <div>البطاقة الذكية (AI)<small>تعبئة فورية بالذكاء الاصطناعي + QR موثّق</small></div>
+          </button>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- PANE 1: AI COURSE AD POSTER STUDIO                           -->
+        <!-- ============================================================ -->
+        <div id="studio-pane-poster" class="studio-pane active">
+          <div id="coursePosterStudioCard" class="grid-2" style="align-items:start;">
+            <div>
+              <div class="ai-gen-box">
+                <strong style="color:var(--purple);display:block;margin-bottom:6px;font-size:14.5px;">🤖 الربط الذكي وتوليد الصورة المعبرة بالذكاء الاصطناعي</strong>
+                <div class="form-row">
+                  <div class="form-group" style="margin-bottom:8px;">
+                    <label>اختر الدورة المسجّلة للربط التلقائي *</label>
+                    <select id="cpCourseSelect" class="form-control" onchange="syncPosterFromCourse(true)"></select>
+                  </div>
+                  <div class="form-group" style="margin-bottom:8px;">
+                    <label>فكرة الصورة المعبرة (اختياري — يُكتب تلقائياً من الكورس)</label>
+                    <input id="cpAiPrompt" class="form-control" placeholder="يولّده الذكاء الاصطناعي تلقائياً حسب مجال الدورة..." />
+                  </div>
+                </div>
+                <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+                  <button type="button" id="cpGenAiImgBtn" class="btn btn-primary btn-sm" onclick="generateCoursePosterAiImage()">✨ توليد صورة معبّرة بالذكاء الاصطناعي</button>
+                  <button type="button" class="btn btn-gold btn-sm" onclick="autoWritePosterCopy()">✍️ صياغة العنوان التسويقي تلقائياً</button>
+                  <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0;">
+                    📤 رفع صورة يدوية
+                    <input id="cpPhotoFile" type="file" accept=".png,.jpg,.jpeg,.webp,image/*" style="display:none;" onchange="handlePosterPhotoUpload(this.files[0])" />
+                  </label>
+                </div>
+                <div id="cpAiStatus" class="ai-gen-status">جاهز — اختر أي دورة لتوليد صورتها وعنوانها ورابطها الذكي تلقائياً.</div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group"><label>السطر التمهيدي (1)</label><input id="cpL1" class="form-control" value="مشروعك الأول" oninput="renderCoursePosterPreview()" /></div>
+                <div class="form-group"><label>الشريط الذهبي المائل (2)</label><input id="cpL2" class="form-control" value="في سوق العمل" oninput="renderCoursePosterPreview()" /></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label>السطر التكميلي (3)</label><input id="cpL3" class="form-control" value="رح يكون باحترافية" oninput="renderCoursePosterPreview()" /></div>
+                <div class="form-group"><label>الشريط البنفسجي المائل (4)</label><input id="cpL4" class="form-control" value="وكلك ثقة" oninput="renderCoursePosterPreview()" /></div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group"><label>اسم الدورة على الإعلان</label><input id="cpCourseName" class="form-control" value="تطوير الويب" oninput="renderCoursePosterPreview()" /></div>
+                <div class="form-group"><label>عدد الساعات</label><input id="cpHours" type="number" class="form-control" dir="ltr" value="30" oninput="renderCoursePosterPreview()" /></div>
+                <div class="form-group"><label>المدرب (اختياري)</label><input id="cpTrainer" class="form-control" placeholder="م. اسم المدرب" oninput="renderCoursePosterPreview()" /></div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label>العملة</label>
+                  <select id="cpCurrency" class="form-control" onchange="renderCoursePosterPreview()">
+                    <option value="ILS">شيكل (₪)</option>
+                    <option value="USD">دولار ($)</option>
+                    <option value="JOD">دينار (د.أ)</option>
+                  </select>
+                </div>
+                <div class="form-group"><label>السعر الحالي (0 = مجاناً)</label><input id="cpPrice" type="number" step="0.5" class="form-control" dir="ltr" value="100" oninput="renderCoursePosterPreview()" /></div>
+                <div class="form-group"><label>السعر قبل الخصم (شطب أحمر)</label><input id="cpOrigPrice" type="number" step="0.5" class="form-control" dir="ltr" value="150" oninput="renderCoursePosterPreview()" /></div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label>أسلوب إطار الصورة</label>
+                  <select id="cpPhotoStyle" class="form-control" onchange="renderCoursePosterPreview()">
+                    <option value="framed" selected>إطار BRISK العصري (مثالي لصور الذكاء الاصطناعي)</option>
+                    <option value="cutout">عرض مفرّغ الخلفية (للصور PNG المفرغة)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>العنصر الهندسي الخلفي</label>
+                  <select id="cpBackdrop" class="form-control" onchange="renderCoursePosterPreview()">
+                    <option value="one">رقم 1 الهندسي (بنفسجي)</option>
+                    <option value="arch">قوس BRISK العصري</option>
+                    <option value="emblem">حرف B الملكي</option>
+                  </select>
+                </div>
+                <div class="form-group"><label>رقم الواتساب</label><input id="cpPhone" class="form-control" dir="ltr" value="+970 59 369-6413" oninput="renderCoursePosterPreview()" /></div>
+              </div>
+
+              <div class="img-editor-sliders" style="margin-bottom:10px;">
+                <div class="form-row">
+                  <div><label><span>تكبير الصورة</span><span id="cpZoomLbl">100%</span></label><input id="cpZoom" type="range" min="70" max="200" value="100" oninput="renderCoursePosterPreview()" /></div>
+                  <div><label><span>تحريك أفقي (X)</span><span id="cpXLbl">50%</span></label><input id="cpPosX" type="range" min="0" max="100" value="50" oninput="renderCoursePosterPreview()" /></div>
+                  <div><label><span>تحريك عمودي (Y)</span><span id="cpYLbl">50%</span></label><input id="cpPosY" type="range" min="0" max="100" value="50" oninput="renderCoursePosterPreview()" /></div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;">
+                <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:12.5px;font-weight:700;"><input type="checkbox" id="cpShowTrainer" checked onchange="renderCoursePosterPreview()" /> إظهار اسم المدرب</label>
+                <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:12.5px;font-weight:700;"><input type="checkbox" id="cpShowQr" checked onchange="renderCoursePosterPreview()" /> طباعة رمز QR للرابط الذكي</label>
+              </div>
+
+              <div style="background:var(--surface-alt);border:1.5px solid rgba(230,176,54,0.55);border-radius:12px;padding:10px 12px;margin-bottom:12px;">
+                <label style="font-size:12px;font-weight:800;color:var(--purple);display:block;margin-bottom:4px;">🔗 رابط التسجيل الذكي المباشر لهذه الدورة (تلقائي للستوري والبوست):</label>
+                <div style="display:flex;gap:6px;">
+                  <input id="cpSmartLinkInput" class="form-control" dir="ltr" readonly style="font-size:12px;" />
+                  <button type="button" class="btn btn-primary btn-sm" onclick="copyCurrentPosterSmartLink()">نسخ الرابط</button>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="downloadCoursePosterPng()">📸 تحميل البوستر (PNG)</button>
+                <button type="button" id="applyPosterCourseBtn" class="btn btn-gold btn-sm" onclick="applyPosterAsCourseCover()">🖼️ اعتماده صورة رسمية للدورة</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="copyCourseSocialCaption()">📋 نسخ نص المنشور الجاهز (Caption)</button>
+              </div>
+            </div>
+
+            <div class="poster-preview-stage">
+              <div id="briskCoursePosterNode" class="brisk-course-poster"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- PANE 2: AI OFFICIAL CONTENT STUDIO (ALL BRISK SECTIONS)      -->
+        <!-- ============================================================ -->
+        <div id="studio-pane-content" class="studio-pane">
+          <div class="ai-gen-box">
+            <strong style="color:var(--purple);display:block;margin-bottom:6px;font-size:15px;">🏛️ استوديو قوالب المحتوى الرسمي بالذكاء الاصطناعي (شعار BRISK + صورة AI + كتابة إلكترونية + نشر فوري)</strong>
+            <p class="course-desc" style="font-size:13px;margin-bottom:8px;">
+              اختر القسم (من نحن، الإنجازات، الشراكات والتعاون، المبادرات، الحملات والأخبار، أو الخدمات)، اكتب فكرة مختصرة عمّا فعلتموه، واضغط <strong>«✨ توليد المحتوى والصورة بالذكاء الاصطناعي»</strong> ليبني النظام القالب الكامل بشعار BRISK وصورة معبّرة جاهزاً للتحميل `PNG` أو النشر المباشر على الموقع.
+            </p>
+            <div class="cms-tpl-preset-chips" id="stContentChips">
+              <button type="button" class="cms-preset-chip active" data-slug="about" onclick="selectStudioContentSection('about', this)">🏢 من نحن</button>
+              <button type="button" class="cms-preset-chip" data-slug="achievements" onclick="selectStudioContentSection('achievements', this)">🏆 الإنجازات والمشاركات</button>
+              <button type="button" class="cms-preset-chip" data-slug="partnerships" onclick="selectStudioContentSection('partnerships', this)">🤝 الشراكات والتعاون</button>
+              <button type="button" class="cms-preset-chip" data-slug="initiatives" onclick="selectStudioContentSection('initiatives', this)">🌱 المبادرات المجتمعية</button>
+              <button type="button" class="cms-preset-chip" data-slug="articles" onclick="selectStudioContentSection('articles', this)">📣 الحملات والأخبار</button>
+              <button type="button" class="cms-preset-chip" data-slug="services" onclick="selectStudioContentSection('services', this)">🛠️ الخدمات والحلول</button>
+            </div>
+            <input type="hidden" id="stContentSlug" value="about" />
+
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:8px;">
+                <label>عنوان الموضوع / المبادرة / الشراكة / الحملة *</label>
+                <input id="stCTopic" class="form-control" placeholder="مثال: مبادرة المخيم الصيفي التقني / شراكة BRISK مع TechNova / حملة الإطلاق الرسمي" />
+              </div>
+              <div class="form-group" style="margin-bottom:8px;">
+                <label>المكان أو الجهة الشريكة (اختياري)</label>
+                <input id="stCPlace" class="form-control" placeholder="مثال: خانيونس — مدرسة الإلهام والأمل / الجامعة الإسلامية" />
+              </div>
+              <div class="form-group" style="margin-bottom:8px;">
+                <label>التاريخ</label>
+                <input id="stCDate" type="date" class="form-control" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:8px;">
+                <label>ماذا فعلنا فيها؟ (رؤوس أقلام بأسلوبك والذكاء الاصطناعي يصوغها رسمياً)</label>
+                <input id="stCWhat" class="form-control" placeholder="مثال: قدمنا ورشة ذكاء اصطناعي، عرضنا مشروع أردوينو، ووزعنا شهادات تقدير للطلبة..." />
+              </div>
+              <div class="form-group" style="margin-bottom:8px;">
+                <label>أبرز النتائج والنقاط (مفصولة بفاصلة ، — اختياري)</label>
+                <input id="stCPoints" class="form-control" placeholder="مشاركة 90 طالباً، تطبيق عملي مباشر، تكريم المتميزين" />
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px;">
+              <button type="button" id="stGenAllBtn" class="btn btn-primary btn-sm" onclick="generateStudioContentAllAI()">✨ توليد النص الرسمي + الصورة بالذكاء الاصطناعي</button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="regenerateStudioContentImageAI()">🔄 توليد صورة AI أخرى</button>
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0;">
+                📤 إضافة صور من الجهاز
+                <input id="stCManualFiles" type="file" accept=".jpg,.jpeg,.png,.webp,image/*" multiple style="display:none;" onchange="handleStudioContentManualFiles(this.files)" />
+              </label>
+              <button type="button" id="stPublishCmsBtn" class="btn btn-success btn-sm" onclick="publishStudioContentToSite()">🚀 حفظ ونشر مباشرة في الموقع (CMS)</button>
+            </div>
+            <div id="stCAiStatus" class="ai-gen-status">اختر القسم واكتب فكرتك ثم اضغط «✨ توليد النص الرسمي + الصورة بالذكاء الاصطناعي».</div>
+          </div>
+
+          <details class="card" style="margin-bottom:14px;background:var(--surface-alt);padding:12px 16px;">
+            <summary style="cursor:pointer;font-weight:800;color:var(--purple);">✏️ تعديل النص الإلكتروني المولّد قبل النشر أو التحميل</summary>
+            <div class="form-row" style="margin-top:10px;">
+              <div class="form-group"><label>العنوان</label><input id="stCEditTitle" class="form-control" oninput="renderStudioContentPreview()" /></div>
+              <div class="form-group"><label>العنوان الفرعي</label><input id="stCEditSub" class="form-control" oninput="renderStudioContentPreview()" /></div>
+              <div class="form-group"><label>الوسم الذهبي</label><input id="stCEditCat" class="form-control" oninput="renderStudioContentPreview()" /></div>
+            </div>
+            <div class="form-group"><label>النص الرئيسي</label><textarea id="stCEditBody" class="form-control" rows="3" oninput="renderStudioContentPreview()"></textarea></div>
+            <div class="form-group"><label>النقاط المنجزة (كل سطر = نقطة)</label><textarea id="stCEditBullets" class="form-control" rows="3" oninput="renderStudioContentPreview()"></textarea></div>
+          </details>
+
+          <div id="stContentLivePreview"><div class="empty-state">ستظهر هنا المعاينة الحيّة لقالب BRISK الرسمي الموحّد مع الصورة المولّدة بالذكاء الاصطناعي وزر التحميل PNG.</div></div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- PANE 3: AI BILINGUAL CERTIFICATE STUDIO (BRISK THEME)        -->
+        <!-- ============================================================ -->
+        <div id="studio-pane-cert" class="studio-pane">
+          <div class="ai-gen-box">
+            <strong style="color:var(--purple);display:block;margin-bottom:6px;font-size:15px;">🏆 استوديو الشهادة الثنائية الذكي (عربي + إنجليزي — إطار وألوان BRISK المعتمدة)</strong>
+            <p class="course-desc" style="font-size:13px;margin-bottom:10px;">
+              اختر الدورة والطالب ليقوم النظام فوراً بسحب كامل البيانات وترجمتها تلقائياً بالعربية والإنجليزية (الاسم، الكورس، الساعات، تاريخ البداية والنهاية، المدرب، رقم الاعتماد، ورمز QR) — ويعمل نفس القالب تلقائياً فور نجاح الطالب بالاختبار!
+            </p>
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:8px;">
+                <label>اختر الدورة التدريبية *</label>
+                <select id="scCourseSel" class="form-control" onchange="syncStudioCertFromDB()"></select>
+              </div>
+              <div class="form-group" style="margin-bottom:8px;">
+                <label>اختر الطالب / المتدرب *</label>
+                <select id="scStudentSel" class="form-control" onchange="syncStudioCertFromDB()"></select>
+              </div>
+              <div class="form-group" style="margin-bottom:8px;">
+                <label>رقم الاعتماد / رمز الشهادة (تلقائي)</label>
+                <input id="scCertCode" class="form-control" dir="ltr" value="BRISK-CERT-2026-0001" oninput="renderStudioCertPreview()" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:8px;"><label>اسم المتدرب (بالعربية)</label><input id="scNameAr" class="form-control" oninput="renderStudioCertPreview()" /></div>
+              <div class="form-group" style="margin-bottom:8px;"><label>Student Name (English — Auto AI)</label><input id="scNameEn" class="form-control" dir="ltr" oninput="renderStudioCertPreview()" /></div>
+              <div class="form-group" style="margin-bottom:8px;"><label>اسم الدورة (بالعربية)</label><input id="scCourseAr" class="form-control" oninput="renderStudioCertPreview()" /></div>
+              <div class="form-group" style="margin-bottom:8px;"><label>Course Title (English — Auto AI)</label><input id="scCourseEn" class="form-control" dir="ltr" oninput="renderStudioCertPreview()" /></div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:8px;"><label>المدرب (عربي)</label><input id="scTrainerAr" class="form-control" oninput="renderStudioCertPreview()" /></div>
+              <div class="form-group" style="margin-bottom:8px;"><label>Trainer (English)</label><input id="scTrainerEn" class="form-control" dir="ltr" oninput="renderStudioCertPreview()" /></div>
+              <div class="form-group" style="margin-bottom:8px;"><label>الساعات</label><input id="scHours" type="number" class="form-control" dir="ltr" value="30" oninput="renderStudioCertPreview()" /></div>
+              <div class="form-group" style="margin-bottom:8px;"><label>من تاريخ</label><input id="scStart" type="date" class="form-control" onchange="renderStudioCertPreview()" /></div>
+              <div class="form-group" style="margin-bottom:8px;"><label>إلى تاريخ</label><input id="scEnd" type="date" class="form-control" onchange="renderStudioCertPreview()" /></div>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+              <button type="button" class="btn btn-gold btn-sm" onclick="aiAutoFillStudioCert()">✨ تعبئة وترجمة تلقائية بالذكاء الاصطناعي</button>
+              <button type="button" id="scIssueBtn" class="btn btn-success btn-sm" onclick="issueStudioCertToStudent()">🏆 إصدار واعتماد الشهادة فوراً في حساب الطالب</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('certs')">⚙️ إعدادات القوالب والتواقيع</button>
+            </div>
+          </div>
+
+          <div id="scLivePreviewBox"></div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- PANE 4: AI SMART ID MEMBERSHIP CARD STUDIO                   -->
+        <!-- ============================================================ -->
+        <div id="studio-pane-smartid" class="studio-pane">
+          <div class="ai-gen-box">
+            <strong style="color:var(--purple);display:block;margin-bottom:6px;font-size:15px;">🪪 استوديو البطاقة الذكية بالذكاء الاصطناعي (BRISK Smart ID — تعبئة فورية تلقائية)</strong>
+            <p class="course-desc" style="font-size:13px;margin-bottom:10px;">
+              اختر أي عضو (طالب، مدرب، موظف، أو مدير) لتتعبأ بطاقته الذكية تلقائياً بكامل بياناته ومستوى عضويته ورمز الـ QR — مع زر الذكاء الاصطناعي لصياغة المسمى والنبذة الاحترافية أو توليد صورة رمزية احترافية عند الحاجة.
+            </p>
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:8px;">
+                <label>اختر العضو للتعبئة الفورية *</label>
+                <select id="ssidMemberSel" class="form-control" onchange="syncStudioSmartIdMember()"></select>
+              </div>
+              <div class="form-group" style="margin-bottom:8px;">
+                <label>المسمى / التخصص على البطاقة</label>
+                <input id="ssidTitle" class="form-control" oninput="renderStudioSmartIdPreview()" />
+              </div>
+              <div class="form-group" style="margin-bottom:8px;">
+                <label>القسم / الجامعة</label>
+                <input id="ssidDept" class="form-control" oninput="renderStudioSmartIdPreview()" />
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:10px;">
+              <label>النبذة المهنية (تظهر في الملف الرقمي للعضو عبر QR)</label>
+              <input id="ssidBio" class="form-control" placeholder="يكتبها الذكاء الاصطناعي تلقائياً حسب التخصص والدور..." />
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="aiAutoFillStudioSmartId()">✨ تعبئة وتنسيق ذكي بالذكاء الاصطناعي</button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="generateStudioSmartIdAiAvatar()">🤖 توليد صورة شخصية رمزية بالذكاء الاصطناعي</button>
+              <button type="button" id="ssidSaveBtn" class="btn btn-success btn-sm" onclick="saveStudioSmartIdMember()">💾 حفظ وتحديث ملف وبطاقة العضو فوراً</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('smartid')">🎨 التحكم بألوان وشكل البطاقات</button>
+            </div>
+            <div id="ssidAiStatus" class="ai-gen-status">اختر عضواً لتتعبأ بطاقته الذكية تلقائياً أمامك.</div>
+          </div>
+
+          <div id="ssidLivePreviewBox"></div>
         </div>
       </div>
     </section>
@@ -641,116 +942,6 @@
         <div class="card-header"><span class="card-title">جميع الدورات وتعديلها وتعيين / استبدال المدربين</span></div>
         <div id="adminCoursesTable"></div>
       </div>
-      <!-- BRISK COURSE AD POSTER STUDIO (Smart Linked to Course Data + Direct Registration Link) -->
-      <div id="coursePosterStudioCard" class="card">
-        <div class="card-header">
-          <span class="card-title">🎨 استوديو قوالب إعلانات الدورات (BRISK Course Poster Studio)</span>
-          <span class="badge badge-gold">ربط ذكي ببيانات الدورة + رابط التسجيل للستوري</span>
-        </div>
-
-        <div class="grid-2" style="align-items:start;">
-          <!-- Controls -->
-          <div>
-            <div class="form-row">
-              <div class="form-group">
-                <label>اختر الدورة للربط الذكي التلقائي *</label>
-                <select id="cpCourseSelect" class="form-control" onchange="syncPosterFromCourse()"></select>
-              </div>
-              <div class="form-group">
-                <label>صياغة إلكترونية سريعة للعنوان الإعلاني</label>
-                <button type="button" class="btn btn-gold btn-sm" style="width:100%;padding:10px;" onclick="autoWritePosterCopy()">✨ اقتراح عنوان تسويقي جذاب</button>
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group"><label>السطر التمهيدي (1)</label><input id="cpL1" class="form-control" value="مشروعك الأول" oninput="renderCoursePosterPreview()" /></div>
-              <div class="form-group"><label>الشريط الذهبي المائل (2)</label><input id="cpL2" class="form-control" value="في سوق العمل" oninput="renderCoursePosterPreview()" /></div>
-            </div>
-            <div class="form-row">
-              <div class="form-group"><label>السطر التكميلي (3)</label><input id="cpL3" class="form-control" value="رح يكون باحترافية" oninput="renderCoursePosterPreview()" /></div>
-              <div class="form-group"><label>الشريط البنفسجي المائل (4)</label><input id="cpL4" class="form-control" value="وكلك ثقة" oninput="renderCoursePosterPreview()" /></div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group"><label>اسم الدورة على الإعلان</label><input id="cpCourseName" class="form-control" value="تطوير الويب" oninput="renderCoursePosterPreview()" /></div>
-              <div class="form-group"><label>عدد الساعات</label><input id="cpHours" type="number" class="form-control" dir="ltr" value="30" oninput="renderCoursePosterPreview()" /></div>
-              <div class="form-group"><label>المدرب (اختياري)</label><input id="cpTrainer" class="form-control" placeholder="م. اسم المدرب" oninput="renderCoursePosterPreview()" /></div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label>العملة</label>
-                <select id="cpCurrency" class="form-control" onchange="renderCoursePosterPreview()">
-                  <option value="ILS">شيكل (₪)</option>
-                  <option value="USD">دولار ($)</option>
-                  <option value="JOD">دينار (د.أ)</option>
-                </select>
-              </div>
-              <div class="form-group"><label>السعر الحالي (0 = مجاناً)</label><input id="cpPrice" type="number" step="0.5" class="form-control" dir="ltr" value="100" oninput="renderCoursePosterPreview()" /></div>
-              <div class="form-group"><label>السعر قبل الخصم (شطب أحمر)</label><input id="cpOrigPrice" type="number" step="0.5" class="form-control" dir="ltr" value="150" oninput="renderCoursePosterPreview()" /></div>
-            </div>
-
-            <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;">
-              <strong style="color:var(--purple);display:block;margin-bottom:8px;font-size:13.5px;">🖼️ الصورة المعبّرة عن الكورس (يفضّل PNG مفرّغة الخلفية أو صورة عادية)</strong>
-              <div class="form-row">
-                <div class="form-group" style="margin-bottom:8px;">
-                  <input id="cpPhotoFile" type="file" accept=".png,.jpg,.jpeg,.webp,image/*" class="form-control" onchange="handlePosterPhotoUpload(this.files[0])" />
-                </div>
-                <div class="form-group" style="margin-bottom:8px;">
-                  <select id="cpPhotoStyle" class="form-control" onchange="renderCoursePosterPreview()">
-                    <option value="cutout">عرض مفرّغ الخلفية (نفس النموذج المعتمد)</option>
-                    <option value="framed">إطار عصري مدمج (للصور العادية)</option>
-                  </select>
-                </div>
-                <div class="form-group" style="margin-bottom:8px;">
-                  <select id="cpBackdrop" class="form-control" onchange="renderCoursePosterPreview()">
-                    <option value="one">خلفية رقم 1 الهندسي (بنفسجي)</option>
-                    <option value="arch">خلفية قوس BRISK العصري</option>
-                    <option value="emblem">خلفية حرف B الملكي</option>
-                  </select>
-                </div>
-              </div>
-              <div class="img-editor-sliders" style="margin-top:4px;">
-                <label><span>تكبير الصورة</span><span id="cpZoomLbl">100%</span></label>
-                <input id="cpZoom" type="range" min="70" max="200" value="100" oninput="renderCoursePosterPreview()" />
-                <label><span>تحريك أفقي (X)</span><span id="cpXLbl">50%</span></label>
-                <input id="cpPosX" type="range" min="0" max="100" value="50" oninput="renderCoursePosterPreview()" />
-                <label><span>تحريك عمودي (Y)</span><span id="cpYLbl">50%</span></label>
-                <input id="cpPosY" type="range" min="0" max="100" value="50" oninput="renderCoursePosterPreview()" />
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group"><label>رقم الواتساب أسفل الإعلان</label><input id="cpPhone" class="form-control" dir="ltr" value="+970 59 369-6413" oninput="renderCoursePosterPreview()" /></div>
-              <div class="form-group" style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;padding-bottom:8px;">
-                <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:12.5px;"><input type="checkbox" id="cpShowTrainer" checked onchange="renderCoursePosterPreview()" /> إظهار المدرب</label>
-                <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:12.5px;"><input type="checkbox" id="cpShowQr" checked onchange="renderCoursePosterPreview()" /> رمز QR للرابط</label>
-              </div>
-            </div>
-
-            <!-- Smart Registration Link Box -->
-            <div style="background:var(--surface-alt);border:1.5px solid rgba(230,176,54,0.55);border-radius:12px;padding:10px 12px;margin-bottom:12px;">
-              <label style="font-size:12px;font-weight:800;color:var(--purple);display:block;margin-bottom:4px;">🔗 رابط التسجيل الذكي المباشر لهذه الدورة (ضعه في ستوري الإنستا أو وصف المنشور):</label>
-              <div style="display:flex;gap:6px;">
-                <input id="cpSmartLinkInput" class="form-control" dir="ltr" readonly style="font-size:12px;" />
-                <button type="button" class="btn btn-primary btn-sm" onclick="copyCurrentPosterSmartLink()">نسخ الرابط</button>
-              </div>
-            </div>
-
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary btn-sm" onclick="downloadCoursePosterPng()">📸 تحميل البوستر (PNG)</button>
-              <button type="button" id="applyPosterCourseBtn" class="btn btn-gold btn-sm" onclick="applyPosterAsCourseCover()">🖼️ اعتماده صورة رسمية للدورة</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="copyCourseSocialCaption()">📋 نسخ نص المنشور الجاهز (Caption)</button>
-            </div>
-          </div>
-
-          <!-- Live 1:1 Social Media Ad Preview -->
-          <div class="poster-preview-stage">
-            <div id="briskCoursePosterNode" class="brisk-course-poster"></div>
-          </div>
-        </div>
-      </div>
-
       <div class="card">
         <div class="card-header"><span class="card-title">⭐ تقييمات الطلاب للدورات والمدربين</span></div>
         <div id="adminCourseEvalsTable"></div>
@@ -1080,6 +1271,13 @@
             <div class="form-group">
               <label>اختر الدورة التدريبية لتخصيص شهادتها *</label>
               <select id="ctCourseTarget" class="form-control" onchange="loadCertTemplateForTarget()"></select>
+            </div>
+            <div class="form-group">
+              <label>نمط تصميم الشهادة المعتمد</label>
+              <select id="ctStyleMode" class="form-control" onchange="renderCertTemplatePreview()">
+                <option value="bilingual" selected>🌐 النموذج الثنائي المعتمد (عربي + إنجليزي — ألوان BRISK)</option>
+                <option value="classic">📜 النموذج العربي الكلاسيكي</option>
+              </select>
             </div>
             <div class="form-group">
               <label>العنوان الرئيسي للشهادة (بالعربية) *</label>
@@ -1643,6 +1841,24 @@
       if (tab === "cms") loadCmsAdminAll();
       if (tab === "overview") renderOverviewAnalytics();
       if (tab === "smartid") initSmartIdStudioUI();
+      if (tab === "studio") initUnifiedAiStudio();
+    }
+
+    function switchStudioPane(pane) {
+      document.querySelectorAll("#tab-studio .studio-subtab-btn").forEach(b => b.classList.toggle("active", b.dataset.spane === pane));
+      document.querySelectorAll("#tab-studio .studio-pane").forEach(p => p.classList.toggle("active", p.id === "studio-pane-" + pane));
+      if (pane === "poster") initCoursePosterStudioUI();
+      if (pane === "content") renderStudioContentPreview();
+      if (pane === "cert") initStudioCertUI();
+      if (pane === "smartid") initStudioSmartIdUI();
+    }
+
+    function initUnifiedAiStudio() {
+      initCoursePosterStudioUI();
+      initStudioCertUI();
+      initStudioSmartIdUI();
+      const dEl = document.getElementById("stCDate");
+      if (dEl && !dEl.value) dEl.value = new Date().toISOString().split("T")[0];
     }
 
     function inPeriod(dateStr, period) {
@@ -3393,9 +3609,10 @@
     }
 
     // =====================================================================
-    // 5B. BRISK COURSE AD POSTER STUDIO + SMART REGISTRATION LINK GENERATOR
+    // 5B. BRISK UNIFIED AI STUDIO (POSTER + ALL CONTENT + BILINGUAL CERT + SMART ID)
     // =====================================================================
     let cpUploadedPhotoUrl = null;
+    let cpLastCourseId = null;
 
     function initCoursePosterStudioUI() {
       const sel = document.getElementById("cpCourseSelect");
@@ -3409,14 +3626,16 @@
       } else if (courses.length && !prev) {
         sel.value = courses[0].id;
       }
-      syncPosterFromCourse();
+      syncPosterFromCourse(false);
     }
 
     function openCoursePosterStudio(courseId) {
+      switchTab("studio");
+      switchStudioPane("poster");
       const sel = document.getElementById("cpCourseSelect");
       if (sel) sel.value = courseId;
-      syncPosterFromCourse();
-      document.getElementById("coursePosterStudioCard")?.scrollIntoView({ behavior: "smooth" });
+      syncPosterFromCourse(true);
+      document.getElementById("tab-studio")?.scrollIntoView({ behavior: "smooth" });
     }
 
     function copyCourseSmartLink(courseId) {
@@ -3434,7 +3653,7 @@
         .catch(() => prompt("انسخ الرابط:", url));
     }
 
-    function syncPosterFromCourse() {
+    function syncPosterFromCourse(autoGenAi = false) {
       const cid = document.getElementById("cpCourseSelect")?.value;
       const c = courses.find(x => String(x.id) === String(cid));
       const pMap = Object.fromEntries(profiles.map(p => [p.id, p]));
@@ -3449,11 +3668,61 @@
         document.getElementById("cpCurrency").value = c.currency || "ILS";
         document.getElementById("cpPrice").value = c.is_paid ? (c.price || 0) : 0;
         document.getElementById("cpOrigPrice").value = c.is_paid && c.original_price ? c.original_price : "";
+        if (autoGenAi || String(cid) !== String(cpLastCourseId)) {
+          cpLastCourseId = cid;
+          autoWritePosterCopy(true);
+          generateCoursePosterAiImage(true);
+          return;
+        }
       }
       renderCoursePosterPreview();
     }
 
-    function autoWritePosterCopy() {
+    function loadAiImageWithFallback(aiUrl, fallbackUrl, onReady, statusElId) {
+      const stEl = document.getElementById(statusElId);
+      if (stEl) stEl.textContent = "⏳ جاري توليد الصورة المعبّرة بالذكاء الاصطناعي...";
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        onReady(fallbackUrl, true);
+        if (stEl) stEl.textContent = "⚡ تم تجهيز تصميم بديل فوري لبطء الشبكة — يمكنك الضغط على «توليد صورة AI» مجدداً.";
+      }, 15000);
+      img.onload = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        onReady(aiUrl, false);
+        if (stEl) stEl.textContent = "✅ تم توليد الصورة المعبّرة بالذكاء الاصطناعي ودمجها في القالب بنجاح!";
+      };
+      img.onerror = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        onReady(fallbackUrl, true);
+        if (stEl) stEl.textContent = "✅ تم استخدام التصميم التعبيري الاحتياطي بألوان BRISK (يمكنك إعادة المحاولة أو الرفع يدوياً).";
+      };
+      img.src = aiUrl;
+    }
+
+    function generateCoursePosterAiImage(silent = false) {
+      const cName = document.getElementById("cpCourseName")?.value.trim() || "Training Course";
+      const customIdea = document.getElementById("cpAiPrompt")?.value.trim() || "";
+      const prompt = customIdea
+        ? `${customIdea}, clean modern advertisement photography with royal purple #4C2481 and gold #e6b036 accents, crisp lighting, no text, no watermark`
+        : BRISK.buildAiPromptForTopic("course_poster", cName, "");
+      const aiUrl = BRISK.buildAiImageUrl(prompt, { width: 640, height: 760 });
+      const fallbackUrl = BRISK.buildFallbackArtDataUrl(cName, "course_poster");
+      if (!silent) BRISK.toast("🤖 جاري توليد صورة معبّرة للكورس بالذكاء الاصطناعي...", "info");
+      loadAiImageWithFallback(aiUrl, fallbackUrl, (finalUrl) => {
+        cpUploadedPhotoUrl = finalUrl;
+        renderCoursePosterPreview();
+      }, "cpAiStatus");
+    }
+
+    function autoWritePosterCopy(silent = false) {
       const name = (document.getElementById("cpCourseName")?.value || "").toLowerCase();
       let lines = ["خطوتك الأولى", "نحو الاحتراف", "رح تكون بتطبيق عملي", "وكلك ثقة"];
       if (/أمن|سيبر|cyber|osint|اختراق/.test(name)) {
@@ -3468,21 +3737,24 @@
         lines = ["مهاراتك المكتبية", "للعمل والجامعة", "رح تتقنها بسهولة", "وكلك ثقة"];
       } else if (/معمار|هندس|اوتوكاد|autocad/.test(name)) {
         lines = ["أول مخطط هندسي", "ترسمه باحتراف", "رح يكون بمعايير دقيقة", "وكلك ثقة"];
+      } else if (/تمريض|طب|إسعاف/.test(name)) {
+        lines = ["إبرتك الأولى", "لأول مريض", "لك رح تكون بدون خوف", "وكلك ثقة"];
       }
       document.getElementById("cpL1").value = lines[0];
       document.getElementById("cpL2").value = lines[1];
       document.getElementById("cpL3").value = lines[2];
       document.getElementById("cpL4").value = lines[3];
       renderCoursePosterPreview();
-      BRISK.toast("✨ تم توليد عنوان تسويقي مناسب لمجال الدورة!", "success");
+      if (!silent) BRISK.toast("✨ تم توليد عنوان تسويقي مناسب لمجال الدورة!", "success");
     }
 
     function handlePosterPhotoUpload(file) {
       if (!file) return;
       const chk = BRISK.validateFile(file, BRISK.CMS_IMAGE_EXTS, 12);
       if (!chk.ok) return BRISK.toast(chk.error, "error");
-      if (cpUploadedPhotoUrl) URL.revokeObjectURL(cpUploadedPhotoUrl);
       cpUploadedPhotoUrl = URL.createObjectURL(file);
+      const st = document.getElementById("cpAiStatus");
+      if (st) st.textContent = "✅ تم رفع الصورة اليدوية بنجاح.";
       renderCoursePosterPreview();
     }
 
@@ -3493,7 +3765,6 @@
       if (kind === "emblem") {
         return `<svg width="250" height="250" viewBox="0 0 120 116" fill="none" style="opacity:0.95;"><path d="M34 8H74C95 8 106 20 106 34C106 44 101 52 93 56H75C84 52 89 44 89 35C89 26 83 21 72 21H49V54H34V8Z" fill="#4C2481"/><path fill-rule="evenodd" clip-rule="evenodd" d="M34 80C52 80 61 68 75 56H93C103 61 110 70 110 83C110 99 98 110 75 110H34V80Z" fill="#4C2481"/></svg>`;
       }
-      // Giant geometric "1" matching the reference poster layout in BRISK Purple
       return `<svg width="210" height="320" viewBox="0 0 210 320" fill="none"><path d="M98 14H174V320H76V98H26V48C58 46 82 34 98 14Z" fill="#4C2481"/></svg>`;
     }
 
@@ -3513,7 +3784,7 @@
       const price = Number(document.getElementById("cpPrice")?.value || 0);
       const origPrice = Number(document.getElementById("cpOrigPrice")?.value || 0);
       const phone = document.getElementById("cpPhone")?.value || "+970 59 369-6413";
-      const photoStyle = document.getElementById("cpPhotoStyle")?.value || "cutout";
+      const photoStyle = document.getElementById("cpPhotoStyle")?.value || "framed";
       const backdrop = document.getElementById("cpBackdrop")?.value || "one";
       const showQr = document.getElementById("cpShowQr")?.checked;
 
@@ -3553,8 +3824,8 @@
           ${cpUploadedPhotoUrl
             ? `<img src="${BRISK.escapeHtml(cpUploadedPhotoUrl)}" alt="صورة الدورة" style="${imgStyle}" crossorigin="anonymous" />`
             : `<div class="bcp-photo-placeholder">
-                 <span style="font-size:34px;">📸</span>
-                 <span>ارفع صورة معبّرة عن الكورس من اليمين</span>
+                 <span style="font-size:34px;">🤖</span>
+                 <span>اضغط «✨ توليد صورة معبّرة بالذكاء الاصطناعي»</span>
                </div>`
           }
         </div>
@@ -3636,7 +3907,7 @@
         trainer ? `👨‍🏫 بإشراف: ${trainer}` : "",
         `⏱️ عدد الساعات التدريبية: ${hrs} ساعة عملية وتطبيقية`,
         priceLine,
-        `🏆 شهادة رسمية معتمدة موثّقة برمز QR + نقاط ولاء ضمن مسار عضوية BRISK`,
+        `🏆 شهادة ثنائية معتمدة (عربي + إنجليزي) موثّقة برمز QR + نقاط ولاء ضمن عضوية BRISK`,
         outcomes,
         `🚀 للتسجيل المباشر عبر منصة BRISK:`,
         link,
@@ -3648,6 +3919,453 @@
       navigator.clipboard?.writeText(caption)
         .then(() => BRISK.toast("📋 تم نسخ نص المنشور الجاهز مع رابط التسجيل المباشر!", "success"))
         .catch(() => prompt("انسخ نص المنشور:", caption));
+    }
+
+    // ---------------------------------------------------------------------
+    // PANE 2: AI OFFICIAL CONTENT STUDIO (About / Achievements / Partnerships / Initiatives / Campaigns)
+    // ---------------------------------------------------------------------
+    let stContentMedia = [];
+    let stContentEnTitle = "";
+    let stContentEnBody = "";
+
+    function selectStudioContentSection(slug, btnEl) {
+      document.getElementById("stContentSlug").value = slug;
+      document.querySelectorAll("#stContentChips .cms-preset-chip").forEach(b => b.classList.toggle("active", b === btnEl));
+      renderStudioContentPreview();
+    }
+
+    function generateStudioContentAllAI() {
+      const slug = document.getElementById("stContentSlug").value || "about";
+      const topic = (document.getElementById("stCTopic")?.value || "").trim();
+      const place = (document.getElementById("stCPlace")?.value || "").trim();
+      const what = (document.getElementById("stCWhat")?.value || "").trim();
+      const ptsRaw = (document.getElementById("stCPoints")?.value || "").trim();
+      const customPts = ptsRaw ? ptsRaw.split(/[،,\n]/).map(s => s.trim()).filter(Boolean) : [];
+      const placeTxt = place ? ` في ${place}` : "";
+
+      let title = topic, sub = "", cat = "", body = "", bullets = [];
+      if (slug === "about") {
+        title = topic || "شركة BRISK للتطوير والتدريب والحلول الرقمية";
+        sub = "ابتكر • طوّر • أمّن — منظومة واحدة، إمكانات بلا حدود";
+        cat = "الهوية المؤسسية";
+        body = what
+          ? `شركة BRISK هي منظومة أكاديمية وتقنية متكاملة ${what}، نعمل على تحويل الأفكار إلى حلول رقمية وهندسية متقنة وتأهيل الطلاب والخريجين بمهارات عملية عالية.`
+          : "شركة BRISK هي شركة أكاديمية وتقنية مختصة في تطوير البرمجيات، الحلول الرقمية، الأمن السيبراني، الاستشارات التقنية، وتقديم التدريب والتأهيل المهني التطبيقي للطلاب والخريجين للاندماج بثقة في سوق العمل.";
+        bullets = customPts.length ? customPts : [
+          "تطوير البرمجيات والمنصات الرقمية وحلول الأمن السيبراني.",
+          "أكاديمية تدريبية تطبيقية بشهادات ثنائية (عربي/إنجليزي) موثّقة عبر QR.",
+          "تنفيذ مبادرات مجتمعية وشراكات مؤسسية تصنع أثراً حقيقياً ومستداماً."
+        ];
+        stContentEnTitle = "About BRISK Company";
+        stContentEnBody = "BRISK is an integrated academic and technical company specializing in software development, digital solutions, cybersecurity, consulting, and applied training.";
+      } else if (slug === "achievements") {
+        title = topic || "إنجاز ومشاركة رسمية جديدة لفريق BRISK";
+        sub = place ? `مشاركة فاعلة لشركة BRISK${placeTxt}` : "محطة إنجاز جديدة تضاف إلى سجل مشاركات ومشاريع BRISK";
+        cat = "إنجاز ومشاركة رسمية";
+        body = `سجّلت شركة BRISK حضوراً فاعلاً ومميّزاً في «${title}»${placeTxt}. ${what ? "وشملت مشاركتنا " + what + "، " : ""}حيث قدّم فريق الشركة نموذجاً متقدماً يجمع بين الابتكار التقني والتنفيذ الهندسي والتأهيل المهني الحديث.`;
+        bullets = customPts.length ? customPts : [
+          what || "تمثيل رسمي مشرّف لهوية ومشاريع شركة BRISK أمام الحضور والمؤسسات.",
+          "استعراض حلول ومشاريع تطبيقية مبتكرة تعكس كفاءة الفريق التقني.",
+          "تعزيز علاقات التعاون المستقبلي وتكريم الكفاءات المتميزة."
+        ];
+        stContentEnTitle = `BRISK Achievement: ${title}`;
+        stContentEnBody = `BRISK proudly participated in ${title}, delivering practical technical innovation and institutional excellence.`;
+      } else if (slug === "partnerships") {
+        title = topic || (place ? `شراكة استراتيجية مع ${place}` : "شراكة وتعاون مؤسسي جديد لشركة BRISK");
+        sub = "تعاون مؤسسي مشترك لتعزيز التدريب والتطوير التقني";
+        cat = "شراكة استراتيجية";
+        body = `أبرمت شركة BRISK تعاوناً مؤسسياً مشتركاً ضمن «${title}»${placeTxt}. ${what ? "ويهدف هذا التعاون إلى " + what + "، " : ""}بما يسهم في تبادل الخبرات وتنفيذ برامج تدريبية وتقنية نوعية تخدم الطلاب والمجتمع.`;
+        bullets = customPts.length ? customPts : [
+          what || "تنظيم ورش عمل ودورات تدريبية مشتركة بمعايير جودة عالية.",
+          "تطوير مشاريع وحلول رقمية وأمنية تخدم الفئات المستهدفة.",
+          "فتح فرص تدريبية ومهنية نوعية للطلبة والخريجين المتميزين."
+        ];
+        stContentEnTitle = `Strategic Partnership: ${title}`;
+        stContentEnBody = "BRISK established a strategic institutional collaboration to deliver high-impact training and digital solutions.";
+      } else if (slug === "initiatives") {
+        title = topic || "مبادرة BRISK المجتمعية لتمكين الشباب والطلاب";
+        sub = place ? `مبادرة ميدانية وتدريبية نفّذها فريق BRISK${placeTxt}` : "ضمن المسؤولية المجتمعية لشركة BRISK في دعم التعليم والتقنية";
+        cat = "مبادرة مجتمعية";
+        body = `انطلاقاً من رسالة شركة BRISK في بناء المعرفة وتمكين الطاقات الشابة، نفّذ فريق الشركة مبادرة «${title}»${placeTxt}. ${what ? what + "، " : ""}بهدف تعزيز المهارات الرقمية الحديثة وربط الجانب النظري بالتطبيق العملي المباشر.`;
+        bullets = customPts.length ? customPts : [
+          what || "تقديم محتوى تطبيقي وتفاعلي حديث بإشراف كوادر BRISK المتخصصة.",
+          "تنمية المهارات العملية والوعي التقني في بيئة تعليمية محفّزة.",
+          "توثيق المبادرة وتكريم المشاركين المتميزين ضمن مسار BRISK المجتمعي."
+        ];
+        stContentEnTitle = `BRISK Community Initiative: ${title}`;
+        stContentEnBody = "As part of BRISK's community mission, our team delivered an impactful hands-on technical education initiative.";
+      } else if (slug === "articles") {
+        title = topic || "حملة وخبر رسمي جديد من شركة BRISK";
+        sub = "أحدث أخبار وحملات ومقالات منظومة BRISK";
+        cat = "حملة وخبر رسمي";
+        body = `تُطلق شركة BRISK «${title}»${placeTxt} في إطار رسالتها لنشر المعرفة التقنية وإتاحة فرص التطوير المهني للجميع. ${what ? what + ". " : ""}تابعوا تفاصيل الحملة واستفيدوا من المزايا والمسارات التدريبية المعتمدة عبر منصتنا الرسمية.`;
+        bullets = customPts.length ? customPts : [
+          what || "محتوى وفعاليات تطبيقية مصممة لاحتياجات الطلاب والخريجين.",
+          "تسجيل إلكتروني سريع وشهادات معتمدة موثّقة برمز QR.",
+          "مزايا حصرية ونقاط ولاء ضمن مستويات عضوية BRISK."
+        ];
+        stContentEnTitle = title;
+        stContentEnBody = "Official BRISK campaign and knowledge update highlighting modern technical training and digital solutions.";
+      } else {
+        title = topic || "حلول وخدمات تقنية متكاملة من BRISK";
+        sub = "تنفيذ احترافي بأعلى معايير الجودة والأمان";
+        cat = "خدمات BRISK";
+        body = `تقدّم شركة BRISK ضمن «${title}»${placeTxt} حلولاً عملية متكاملة مصممة خصيصاً للأفراد والمؤسسات. ${what ? what + "، " : ""}مع التزام كامل بالاحترافية، الهوية البصرية، والدعم الفني المستمر.`;
+        bullets = customPts.length ? customPts : [
+          what || "تحليل دقيق للاحتياجات وتنفيذ حلول رقمية وهندسية متقنة.",
+          "أعلى معايير الأمان السيبراني وسهولة الاستخدام.",
+          "دعم فني ومتابعة مستمرة بعد الإطلاق."
+        ];
+        stContentEnTitle = title;
+        stContentEnBody = "Integrated software, digital, cybersecurity, and consulting services delivered by BRISK.";
+      }
+
+      document.getElementById("stCEditTitle").value = title;
+      document.getElementById("stCEditSub").value = sub;
+      document.getElementById("stCEditCat").value = cat;
+      document.getElementById("stCEditBody").value = body;
+      document.getElementById("stCEditBullets").value = bullets.join("\n");
+
+      regenerateStudioContentImageAI(true);
+      BRISK.toast("✨ تمت صياغة المحتوى الرسمي وجاري توليد الصورة بالذكاء الاصطناعي!", "success");
+    }
+
+    function regenerateStudioContentImageAI(silent = false) {
+      const slug = document.getElementById("stContentSlug").value || "about";
+      const topic = document.getElementById("stCEditTitle")?.value.trim() || document.getElementById("stCTopic")?.value.trim() || slug;
+      const what = document.getElementById("stCWhat")?.value.trim() || "";
+      const prompt = BRISK.buildAiPromptForTopic(slug, topic, what);
+      const aiUrl = BRISK.buildAiImageUrl(prompt, { width: 960, height: 540 });
+      const fallbackUrl = BRISK.buildFallbackArtDataUrl(topic, slug);
+      if (!silent) BRISK.toast("🤖 جاري توليد صورة معبّرة جديدة بالذكاء الاصطناعي...", "info");
+      loadAiImageWithFallback(aiUrl, fallbackUrl, (finalUrl) => {
+        stContentMedia = [{ path: null, url: finalUrl, caption: topic, isAi: true }];
+        renderStudioContentPreview();
+      }, "stCAiStatus");
+    }
+
+    function handleStudioContentManualFiles(fileList) {
+      if (!fileList || !fileList.length) return;
+      const cap = document.getElementById("stCEditTitle")?.value.trim() || "";
+      const added = [];
+      for (const f of Array.from(fileList)) {
+        const chk = BRISK.validateFile(f, BRISK.CMS_IMAGE_EXTS, 15);
+        if (!chk.ok) { BRISK.toast(chk.error, "error"); continue; }
+        added.push({ path: null, url: URL.createObjectURL(f), file: f, caption: cap });
+      }
+      if (added.length) {
+        stContentMedia = [...added, ...stContentMedia.filter(m => !m.isAi)];
+        renderStudioContentPreview();
+      }
+      document.getElementById("stCManualFiles").value = "";
+    }
+
+    function renderStudioContentPreview() {
+      const box = document.getElementById("stContentLivePreview");
+      if (!box) return;
+      const slug = document.getElementById("stContentSlug")?.value || "about";
+      const title = document.getElementById("stCEditTitle")?.value.trim() || document.getElementById("stCTopic")?.value.trim();
+      if (!title) {
+        box.innerHTML = `<div class="empty-state">اختر القسم واكتب الموضوع ثم اضغط «✨ توليد النص الرسمي + الصورة بالذكاء الاصطناعي» لتظهر المعاينة الحيّة هنا.</div>`;
+        return;
+      }
+      const blk = {
+        page_slug: slug,
+        title,
+        subtitle: document.getElementById("stCEditSub")?.value.trim() || null,
+        category: document.getElementById("stCEditCat")?.value.trim() || null,
+        event_date: document.getElementById("stCDate")?.value || new Date().toISOString().split("T")[0],
+        body: document.getElementById("stCEditBody")?.value.trim() || null,
+        bullet_items: (document.getElementById("stCEditBullets")?.value || "").split("\n").map(s => s.trim()).filter(Boolean),
+        media_items: stContentMedia,
+        image_position: "top"
+      };
+      const pageMeta = cmsPages.find(p => p.slug === slug) || { slug, title_ar: slug };
+      box.innerHTML = BRISK.renderCmsBlocksHTML(pageMeta, [blk], "معاينة", { showExport: true });
+    }
+
+    async function publishStudioContentToSite() {
+      const slug = document.getElementById("stContentSlug")?.value || "about";
+      const title = document.getElementById("stCEditTitle")?.value.trim();
+      if (!title) return BRISK.toast("اضغط «✨ توليد النص الرسمي + الصورة» أو اكتب العنوان أولاً.", "error");
+      const btn = document.getElementById("stPublishCmsBtn");
+      btn.disabled = true; btn.textContent = "جاري الحفظ والنشر...";
+      try {
+        const finalMedia = [];
+        for (let i = 0; i < stContentMedia.length; i++) {
+          const m = stContentMedia[i];
+          if (m.file) {
+            const ext = (m.file.name.split(".").pop() || "jpg").toLowerCase();
+            const fp = `${slug}/${Date.now()}_${i}.${ext}`;
+            await BRISK.uploadFile(BRISK.CMS_STORAGE_BUCKET, fp, m.file);
+            finalMedia.push({ path: fp, url: BRISK.getPublicUrl(BRISK.CMS_STORAGE_BUCKET, fp), caption: m.caption || "" });
+          } else if (m.url && /^https?:\/\//i.test(m.url)) {
+            finalMedia.push({ path: null, url: m.url, caption: m.caption || "" });
+          }
+        }
+        const payload = {
+          page_slug: slug,
+          title,
+          subtitle: document.getElementById("stCEditSub")?.value.trim() || null,
+          category: document.getElementById("stCEditCat")?.value.trim() || null,
+          event_date: document.getElementById("stCDate")?.value || new Date().toISOString().split("T")[0],
+          body: document.getElementById("stCEditBody")?.value.trim() || null,
+          title_en: stContentEnTitle || null,
+          body_en: stContentEnBody || null,
+          bullet_items: (document.getElementById("stCEditBullets")?.value || "").split("\n").map(s => s.trim()).filter(Boolean),
+          media_items: finalMedia,
+          image_position: "top",
+          display_targets: ["website", "student"],
+          publish_status: "published",
+          sort_order: 0,
+          created_by: ctx.user.id,
+          updated_by: ctx.user.id,
+          updated_at: new Date().toISOString()
+        };
+        const { data, error } = await window.sb.from("cms_blocks").insert(payload).select().single();
+        if (error) throw error;
+        await BRISK.logAudit("studio_cms_published", "cms_blocks", data?.id || "", { page_slug: slug, title });
+        BRISK.toast("🚀 تم نشر المحتوى الرسمي مع صورته في الموقع بنجاح!", "success");
+        await loadCmsAdminAll();
+      } catch (err) {
+        BRISK.toast("تعذر النشر: " + err.message, "error");
+      } finally {
+        btn.disabled = false; btn.textContent = "🚀 حفظ ونشر مباشرة في الموقع (CMS)";
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // PANE 3: AI BILINGUAL CERTIFICATE STUDIO (BRISK THEME)
+    // ---------------------------------------------------------------------
+    function initStudioCertUI() {
+      const cSel = document.getElementById("scCourseSel");
+      const sSel = document.getElementById("scStudentSel");
+      if (cSel) {
+        const prevC = cSel.value;
+        cSel.innerHTML = `<option value="">— شهادة حرة (إدخال يدوي) —</option>` + courses.map(c =>
+          `<option value="${c.id}">🎓 ${BRISK.escapeHtml(c.title)} (${c.hours || 0} ساعة)</option>`
+        ).join("");
+        if (prevC && courses.some(c => String(c.id) === String(prevC))) cSel.value = prevC;
+        else if (courses.length && !prevC) cSel.value = courses[0].id;
+      }
+      if (sSel) {
+        const prevS = sSel.value;
+        sSel.innerHTML = `<option value="">— اسم حر —</option>` + profiles.map(p =>
+          `<option value="${p.id}">👤 ${BRISK.escapeHtml(p.full_name || p.email)} (${BRISK.escapeHtml(p.membership_code || p.role)})</option>`
+        ).join("");
+        if (prevS && profiles.some(p => String(p.id) === String(prevS))) sSel.value = prevS;
+        else if (profiles.length && !prevS) sSel.value = profiles[0].id;
+      }
+      syncStudioCertFromDB();
+    }
+
+    function syncStudioCertFromDB() {
+      const cid = document.getElementById("scCourseSel")?.value;
+      const sid = document.getElementById("scStudentSel")?.value;
+      const c = courses.find(x => String(x.id) === String(cid));
+      const s = profiles.find(x => String(x.id) === String(sid));
+      const pMap = Object.fromEntries(profiles.map(p => [p.id, p]));
+
+      const stuAr = s?.full_name || "مالك أيمن حافظ بركة";
+      const crsAr = c?.title || "تدريب مدربين (TOT)";
+      const trAr = (c?.trainer_id && pMap[c.trainer_id]?.full_name) ? pMap[c.trainer_id].full_name : "م. أحمد أبو دقة";
+
+      document.getElementById("scNameAr").value = stuAr;
+      document.getElementById("scNameEn").value = BRISK.transliterateArabicToEnglish(stuAr);
+      document.getElementById("scCourseAr").value = crsAr;
+      document.getElementById("scCourseEn").value = BRISK.translateCourseTitleToEnglish(crsAr);
+      document.getElementById("scTrainerAr").value = trAr;
+      document.getElementById("scTrainerEn").value = BRISK.transliterateArabicToEnglish(trAr);
+      document.getElementById("scHours").value = c?.hours || 30;
+      const todayIso = new Date().toISOString().split("T")[0];
+      document.getElementById("scStart").value = c?.start_date || todayIso;
+      document.getElementById("scEnd").value = c?.end_date || todayIso;
+
+      const nextSeq = String((certs?.length || 0) + 1).padStart(4, "0");
+      document.getElementById("scCertCode").value = `BRISK-CERT-${new Date().getFullYear()}-${nextSeq}`;
+      renderStudioCertPreview();
+    }
+
+    function aiAutoFillStudioCert() {
+      const nameAr = document.getElementById("scNameAr")?.value.trim() || "";
+      const courseAr = document.getElementById("scCourseAr")?.value.trim() || "";
+      const trAr = document.getElementById("scTrainerAr")?.value.trim() || "";
+      if (nameAr) document.getElementById("scNameEn").value = BRISK.transliterateArabicToEnglish(nameAr);
+      if (courseAr) document.getElementById("scCourseEn").value = BRISK.translateCourseTitleToEnglish(courseAr);
+      if (trAr) document.getElementById("scTrainerEn").value = BRISK.transliterateArabicToEnglish(trAr);
+      renderStudioCertPreview();
+      BRISK.toast("✨ تمت التعبئة والترجمة الثنائية للشهادة تلقائياً بالذكاء الاصطناعي!", "success");
+    }
+
+    function renderStudioCertPreview() {
+      const box = document.getElementById("scLivePreviewBox");
+      if (!box) return;
+      const sid = document.getElementById("scStudentSel")?.value;
+      const cid = document.getElementById("scCourseSel")?.value;
+      const s = profiles.find(x => String(x.id) === String(sid));
+      const tpl = { ...BRISK.resolveCertTemplate(cid || null, certTemplates), style_mode: "bilingual", use_custom_bg: false };
+      box.innerHTML = BRISK.renderCertificateHTML({
+        certificate_code: document.getElementById("scCertCode")?.value.trim() || "BRISK-CERT-2026-0001",
+        course_id: cid || null,
+        student_name: document.getElementById("scNameAr")?.value.trim() || "اسم المتدرب",
+        student_name_en: document.getElementById("scNameEn")?.value.trim() || "",
+        course_title: document.getElementById("scCourseAr")?.value.trim() || "الدورة التدريبية",
+        course_title_en: document.getElementById("scCourseEn")?.value.trim() || "",
+        trainer_name: document.getElementById("scTrainerAr")?.value.trim() || "",
+        trainer_name_en: document.getElementById("scTrainerEn")?.value.trim() || "",
+        course_hours: Number(document.getElementById("scHours")?.value || 30),
+        course_start_date: document.getElementById("scStart")?.value || null,
+        course_end_date: document.getElementById("scEnd")?.value || null,
+        membership_code: s?.membership_code || "BRISK-2026-0001",
+        issued_at: new Date().toISOString()
+      }, tpl, { hideActions: false });
+    }
+
+    async function issueStudioCertToStudent() {
+      const cid = document.getElementById("scCourseSel")?.value;
+      const sid = document.getElementById("scStudentSel")?.value;
+      if (!cid || !sid) return BRISK.toast("يرجى اختيار الدورة والطالب من القائمتين أولاً لإصدار الشهادة وحفظها في حسابه.", "error");
+      const certCode = document.getElementById("scCertCode")?.value.trim() || `BRISK-CERT-${new Date().getFullYear()}-${String(Date.now()).slice(-4)}`;
+      const btn = document.getElementById("scIssueBtn");
+      btn.disabled = true; btn.textContent = "جاري إصدار الشهادة...";
+      try {
+        const { error } = await window.sb.from("certificates").insert({
+          course_id: cid,
+          student_id: sid,
+          certificate_code: certCode,
+          status: "approved",
+          approved_by: ctx.user.id,
+          issued_at: new Date().toISOString()
+        });
+        if (error) throw error;
+        await window.sb.from("enrollments").update({ status: "completed", progress_percent: 100 }).eq("course_id", cid).eq("student_id", sid);
+        await window.sb.from("notifications").insert({
+          user_id: sid,
+          title: "🏆 صدرت شهادتك الرسمية المعتمدة!",
+          body: `تم إصدار شهادتك الثنائية (عربي/إنجليزي) لدورة «${document.getElementById("scCourseAr").value}» برمز ${certCode}.`,
+          category: "certificate"
+        });
+        await BRISK.logAudit("studio_certificate_issued", "certificates", sid, { cid, certCode });
+        BRISK.toast("🎉 تم إصدار واعتماد الشهادة الثنائية وحفظها في حساب الطالب بنجاح!", "success");
+        await loadAdminAll();
+      } catch (err) {
+        BRISK.toast("تعذر إصدار الشهادة: " + err.message, "error");
+      } finally {
+        btn.disabled = false; btn.textContent = "🏆 إصدار واعتماد الشهادة فوراً في حساب الطالب";
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // PANE 4: AI SMART ID MEMBERSHIP CARD STUDIO
+    // ---------------------------------------------------------------------
+    let ssidDraftAiAvatarUrl = null;
+
+    function initStudioSmartIdUI() {
+      const sel = document.getElementById("ssidMemberSel");
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = profiles.map(p =>
+        `<option value="${p.id}">🪪 ${BRISK.escapeHtml(p.full_name || p.email)} (${BRISK.escapeHtml(p.membership_code || BRISK.ROLE_LABELS[p.role] || p.role)})</option>`
+      ).join("");
+      if (prev && profiles.some(p => String(p.id) === String(prev))) sel.value = prev;
+      syncStudioSmartIdMember();
+    }
+
+    function syncStudioSmartIdMember() {
+      ssidDraftAiAvatarUrl = null;
+      const uid = document.getElementById("ssidMemberSel")?.value;
+      const p = profiles.find(x => String(x.id) === String(uid));
+      if (!p) return;
+      document.getElementById("ssidTitle").value = p.job_title || p.major || BRISK.ROLE_LABELS[p.role] || "";
+      document.getElementById("ssidDept").value = p.department || p.university || "BRISK";
+      document.getElementById("ssidBio").value = p.bio || "";
+      renderStudioSmartIdPreview();
+    }
+
+    function aiAutoFillStudioSmartId() {
+      const uid = document.getElementById("ssidMemberSel")?.value;
+      const p = profiles.find(x => String(x.id) === String(uid));
+      if (!p) return;
+      const roleLbl = BRISK.ROLE_LABELS[p.role] || "عضو";
+      const spec = document.getElementById("ssidTitle").value.trim() || p.major || p.job_title || "التطوير والتقنية";
+      const dept = document.getElementById("ssidDept").value.trim() || p.university || p.department || "شركة BRISK";
+      const sp = p.role === "student" ? getAdminStudentProgress(p.id) : null;
+
+      let bio = "";
+      if (p.role === "student") {
+        bio = `${p.full_name || "عضو BRISK"} — طالب متخصص في ${spec} (${dept})، عضو مسجّل في منظومة BRISK الأكاديمية والتقنية${sp && sp.completedCount ? ` أنجز ${sp.completedCount} دورات معتمدة بواقع ${sp.totalHours} ساعة تدريبية` : ""}.`;
+      } else if (p.role === "trainer") {
+        bio = `${p.full_name || "مدرب BRISK"} — مدرب معتمد في شركة BRISK بمجال ${spec}، يقدّم برامج تدريبية وورش عمل تطبيقية لتأهيل الكفاءات لسوق العمل.`;
+      } else {
+        bio = `${p.full_name || "عضو فريق BRISK"} — ${spec} في ${dept} بشركة BRISK للتطوير والتدريب والحلول الرقمية والأمن السيبراني.`;
+      }
+      document.getElementById("ssidBio").value = bio;
+      const st = document.getElementById("ssidAiStatus");
+      if (st) st.textContent = "✨ تمت التعبئة الذكية لبيانات البطاقة والنبذة المهنية! اضغط «💾 حفظ» لتحديث ملف العضو.";
+      renderStudioSmartIdPreview();
+      BRISK.toast("✨ تمت التعبئة والتنسيق الذكي لبطاقة العضوية!", "success");
+    }
+
+    function generateStudioSmartIdAiAvatar() {
+      const uid = document.getElementById("ssidMemberSel")?.value;
+      const p = profiles.find(x => String(x.id) === String(uid));
+      const spec = document.getElementById("ssidTitle")?.value.trim() || p?.major || "technology specialist";
+      const prompt = BRISK.buildAiPromptForTopic("portrait", spec, p?.role || "");
+      const aiUrl = BRISK.buildAiImageUrl(prompt, { width: 512, height: 512 });
+      const fallbackUrl = BRISK.buildFallbackArtDataUrl(spec, "course_poster");
+      BRISK.toast("🤖 جاري توليد صورة رمزية احترافية بالذكاء الاصطناعي...", "info");
+      loadAiImageWithFallback(aiUrl, fallbackUrl, (finalUrl) => {
+        ssidDraftAiAvatarUrl = finalUrl;
+        renderStudioSmartIdPreview();
+      }, "ssidAiStatus");
+    }
+
+    function renderStudioSmartIdPreview() {
+      const box = document.getElementById("ssidLivePreviewBox");
+      if (!box) return;
+      const uid = document.getElementById("ssidMemberSel")?.value;
+      const p = profiles.find(x => String(x.id) === String(uid));
+      if (!p) { box.innerHTML = `<div class="empty-state">لا يوجد أعضاء مسجلون بعد.</div>`; return; }
+      const previewObj = {
+        ...p,
+        job_title: document.getElementById("ssidTitle")?.value.trim() || p.job_title,
+        major: document.getElementById("ssidTitle")?.value.trim() || p.major,
+        department: document.getElementById("ssidDept")?.value.trim() || p.department,
+        university: document.getElementById("ssidDept")?.value.trim() || p.university,
+        bio: document.getElementById("ssidBio")?.value.trim() || p.bio,
+        avatar_path: ssidDraftAiAvatarUrl || p.avatar_path,
+        _progress: p.role === "student" ? getAdminStudentProgress(p.id) : null
+      };
+      box.innerHTML = (previewObj._progress ? BRISK.renderTierProgressPanelHTML(previewObj, previewObj._progress, { showActions: false }) : "")
+        + BRISK.renderMembershipCardHTML(previewObj, null, { dual: true, forceAdminPreview: true });
+    }
+
+    async function saveStudioSmartIdMember() {
+      const uid = document.getElementById("ssidMemberSel")?.value;
+      const p = profiles.find(x => String(x.id) === String(uid));
+      if (!p) return;
+      const btn = document.getElementById("ssidSaveBtn");
+      btn.disabled = true; btn.textContent = "جاري حفظ التحديث...";
+      try {
+        const titleVal = document.getElementById("ssidTitle").value.trim();
+        const deptVal = document.getElementById("ssidDept").value.trim();
+        const bioVal = document.getElementById("ssidBio").value.trim() || null;
+        const upd = { bio: bioVal };
+        if (p.role === "student") { upd.major = titleVal; upd.university = deptVal; }
+        else { upd.job_title = titleVal; upd.department = deptVal; }
+        if (ssidDraftAiAvatarUrl && /^https?:\/\//i.test(ssidDraftAiAvatarUrl)) {
+          upd.avatar_path = ssidDraftAiAvatarUrl;
+        }
+        const { error } = await window.sb.from("profiles").update(upd).eq("id", uid);
+        if (error) throw error;
+        await BRISK.logAudit("studio_smartid_updated", "profiles", uid, {});
+        BRISK.toast("🎉 تم حفظ وتحديث ملف وبطاقة العضو الذكية بنجاح!", "success");
+        await loadAdminAll();
+      } catch (err) {
+        BRISK.toast("تعذر الحفظ: " + err.message, "error");
+      } finally {
+        btn.disabled = false; btn.textContent = "💾 حفظ وتحديث ملف وبطاقة العضو فوراً";
+      }
     }
 
     // =====================================================================
@@ -4517,6 +5235,7 @@
       const existingCourseTpl = !isDefault ? certTemplates.find(t => String(t.course_id) === String(target) || String(t.id) === String(target)) : null;
       const eff = BRISK.resolveCertTemplate(isDefault ? null : target, certTemplates);
 
+      if (document.getElementById("ctStyleMode")) document.getElementById("ctStyleMode").value = eff.style_mode || "bilingual";
       document.getElementById("ctTitleAr").value = eff.title_ar || "";
       document.getElementById("ctTitleEn").value = eff.title_en || "";
       document.getElementById("ctIntroText").value = eff.intro_text || "";
@@ -4607,6 +5326,7 @@
         show_qr: document.getElementById("ctShowQr").checked,
         show_member_code: document.getElementById("ctShowMem").checked,
         show_date: document.getElementById("ctShowDate").checked,
+        style_mode: document.getElementById("ctStyleMode")?.value || "bilingual",
         use_custom_bg: document.getElementById("ctUseCustomBg")?.checked === true,
         bg_image_path: currentCertBgPath || null,
         layout_config: {
