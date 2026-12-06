@@ -80,6 +80,9 @@
     if (urlP.get("verified") === "1") {
       showAlert("loginAlert", "تم تأكيد بريدك الإلكتروني وحفظ بياناتك بنجاح! يمكنك الآن تسجيل الدخول.", "success");
     }
+    if (urlP.get("suspended") === "1") {
+      showAlert("loginAlert", "حسابك موقوف حالياً من قِبل الإدارة. يرجى التواصل مع فريق BRISK.");
+    }
     document.getElementById("loginGoOtpBtn").addEventListener("click", () => {
       const em = unconfirmedEmail || document.getElementById("email").value.trim();
       window.location.href = `./verify-otp.html?mode=signup&email=${encodeURIComponent(em)}`;
@@ -206,24 +209,17 @@
       } catch (_) {}
 
       const st = profile.account_status || (profile.is_active === false ? "suspended" : "approved");
-      if (st === "pending_review" || st === "awaiting_verification") {
-        await window.sb.auth.signOut();
-        showAlert("loginAlert", "حسابك مسجّل بنجاح وهو الآن قيد المراجعة من قِبل إدارة BRISK. ستتمكن من الدخول فور اعتماد عضويتك.", "info");
-        btn.disabled = false;
-        btn.textContent = "تسجيل الدخول";
-        return;
-      }
       if (st === "rejected") {
         await window.sb.auth.signOut();
         const reason = profile.rejection_reason ? ` — السبب: ${profile.rejection_reason}` : "";
-        showAlert("loginAlert", "لم يتم اعتماد طلب التسجيل الخاص بك" + reason);
+        showAlert("loginAlert", "هذا الحساب غير مصرح له بالدخول حالياً" + reason);
         btn.disabled = false;
         btn.textContent = "تسجيل الدخول";
         return;
       }
       if (st === "suspended" || profile.is_active === false) {
         await window.sb.auth.signOut();
-        showAlert("loginAlert", "حسابك موقوف حالياً. يرجى التواصل مع إدارة BRISK.");
+        showAlert("loginAlert", "حسابك موقوف حالياً من قِبل الإدارة. يرجى التواصل مع إدارة BRISK.");
         btn.disabled = false;
         btn.textContent = "تسجيل الدخول";
         return;

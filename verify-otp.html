@@ -115,8 +115,8 @@
           study_year: study_year || null,
           role,
           membership_type: role,
-          account_status: role === "student" ? "approved" : "pending_review",
-          membership_status: role === "student" ? "active" : "pending",
+          account_status: "approved",
+          membership_status: "active",
           is_active: true,
           ...(avatar_path ? { avatar_path, avatar_settings } : {})
         });
@@ -165,14 +165,8 @@
         const user = res.data?.user || (await window.sb.auth.getUser()).data?.user;
         if (user) {
           const finalRole = await finalizeVerifiedProfile(user);
-          if (finalRole === "student") {
-            showAlert("otpAlert", "تم تأكيد الرمز وحفظ بياناتك وإصدار بطاقة عضويتك بنجاح! جاري الدخول إلى بوابتك...", "success");
-            setTimeout(() => { window.location.href = "./student-portal.html"; }, 1100);
-          } else {
-            await window.sb.auth.signOut();
-            showAlert("otpAlert", "تم تأكيد بريدك الإلكتروني وحفظ بياناتك بنجاح! حساب المدرب الآن بانتظار اعتماد الإدارة.", "success");
-            setTimeout(() => { window.location.href = `./login.html?verified=1&email=${encodeURIComponent(email)}`; }, 2000);
-          }
+          showAlert("otpAlert", "تم تأكيد بريدك الإلكتروني وحفظ بياناتك بنجاح! أهلاً بك في BRISK، جاري الدخول إلى بوابتك...", "success");
+          setTimeout(() => { window.location.href = "./student-portal.html"; }, 900);
         } else {
           showAlert("otpAlert", "تم تأكيد بريدك الإلكتروني بنجاح! يمكنك الآن تسجيل الدخول.", "success");
           setTimeout(() => { window.location.href = `./login.html?verified=1&email=${encodeURIComponent(email)}`; }, 1200);

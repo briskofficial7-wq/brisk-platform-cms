@@ -780,7 +780,7 @@ window.BRISK = (function () {
     const code = p.membership_code || p.temp_application_code || "BRISK-2026-PENDING";
     const av = getAvatarUrl(p.avatar_path);
     const initial = (p.full_name || p.email || "B").trim().charAt(0);
-    const isActive = p.is_active !== false && p.membership_status !== "suspended" && (!p.account_status || p.account_status === "approved");
+    const isActive = p.is_active !== false && p.membership_status !== "suspended" && p.account_status !== "suspended" && p.account_status !== "rejected";
     const customLogoUrl = cfg.custom_logo_path ? getPublicUrl(CMS_STORAGE_BUCKET, cfg.custom_logo_path) : null;
 
     const prog = resolveProgressForProfile(p);
@@ -900,7 +900,7 @@ window.BRISK = (function () {
     const roleLabel = ROLE_LABELS[p.role] || p.membership_type || "عضو";
     const deptOrUni = p.department || p.university || "BRISK";
     const titleOrMajor = p.job_title || p.major || roleLabel;
-    const isActive = p.is_active !== false && p.membership_status !== "suspended" && (!p.account_status || p.account_status === "approved");
+    const isActive = p.is_active !== false && p.membership_status !== "suspended" && p.account_status !== "suspended" && p.account_status !== "rejected";
     const customLogoUrl = cfg.custom_logo_path ? getPublicUrl(CMS_STORAGE_BUCKET, cfg.custom_logo_path) : null;
 
     const avSet = p.avatar_settings || {};
@@ -2006,10 +2006,9 @@ window.BRISK = (function () {
       return null;
     }
 
-    if (profile.is_active === false || (profile.account_status && profile.account_status !== "approved")) {
+    if (profile.is_active === false || profile.account_status === "suspended" || profile.account_status === "rejected") {
       await window.sb.auth.signOut();
-      alert("حسابك غير مفعّل أو بانتظار اعتماد الإدارة حالياً.");
-      window.location.href = "./login.html";
+      window.location.href = "./login.html?suspended=1";
       return null;
     }
 

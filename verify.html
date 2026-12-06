@@ -256,7 +256,7 @@
       }
 
       if (data.type === "member") {
-        const active = data.is_active !== false && data.membership_status !== "suspended" && (!data.account_status || data.account_status === "approved");
+        const active = data.is_active !== false && data.membership_status !== "suspended" && data.account_status !== "suspended" && data.account_status !== "rejected";
         const av = BRISK.getAvatarUrl(data.avatar_path);
         const cov = BRISK.getAvatarUrl(data.cover_path);
         const avSet = { zoom: 1, posX: 50, posY: 50, fit: "cover", ...(data.avatar_settings || {}) };

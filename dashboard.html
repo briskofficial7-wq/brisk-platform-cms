@@ -58,7 +58,7 @@
           return;
         }
 
-        if (profile && (profile.is_active === false || (profile.account_status && profile.account_status !== "approved"))) {
+        if (profile && (profile.is_active === false || profile.account_status === "suspended" || profile.account_status === "rejected")) {
           await window.sb.auth.signOut();
           document.getElementById("statusMsg").textContent = "حسابك موقوف مؤقتاً، يرجى التواصل مع إدارة BRISK.";
           document.getElementById("fallbackActions").style.display = "block";
