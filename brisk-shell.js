@@ -833,10 +833,10 @@ window.BRISK = (function () {
     const avSet = p.avatar_settings || {};
     const imgCss = buildImgTransformStyle(avSet.zoom ?? 1, avSet.posX ?? 50, avSet.posY ?? 50, avSet.fit || "cover");
 
-    const regionVal = p.region || "—";
-    const univVal = p.university || p.department || "—";
-    const collegeVal = p.college || "";
-    const majorVal = p.major || p.job_title || "—";
+    const regionVal = (p.region || "").trim();
+    const univVal = (p.university || p.department || "").trim();
+    const collegeVal = (p.college || "").trim();
+    const majorVal = (p.major || p.job_title || "").trim();
 
     const logoBlock = customLogoUrl
       ? `<img src="${escapeHtml(customLogoUrl)}" alt="BRISK" style="height:30px;max-width:96px;object-fit:contain;background:#fff;padding:2px 6px;border-radius:7px;" />`
@@ -890,22 +890,13 @@ window.BRISK = (function () {
             </div>
           </div>
 
-          <!-- Complete Student Details Box -->
+          <!-- Complete Student Details Box (Hides empty optional fields cleanly) -->
           <div style="width:100%;font-size:11px;color:#3E3952;background:#FAF8FE;border:1px solid #EAE4F5;border-radius:12px;padding:7px 11px;display:flex;flex-direction:column;gap:3px;">
-            <div style="display:flex;justify-content:space-between;gap:8px;">
-              <strong style="color:${prim};white-space:nowrap;">المنطقة:</strong>
-              <span style="font-weight:700;text-align:left;">${escapeHtml(regionVal)}</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #EFEBF8;padding-top:2.5px;">
-              <strong style="color:${prim};white-space:nowrap;">الجامعة:</strong>
-              <span style="font-weight:700;text-align:left;">${escapeHtml(univVal)}</span>
-            </div>
+            ${regionVal ? `<div style="display:flex;justify-content:space-between;gap:8px;"><strong style="color:${prim};white-space:nowrap;">المنطقة:</strong><span style="font-weight:700;text-align:left;">${escapeHtml(regionVal)}</span></div>` : ""}
+            ${univVal ? `<div style="display:flex;justify-content:space-between;gap:8px;${regionVal ? "border-top:1px solid #EFEBF8;padding-top:2.5px;" : ""}"><strong style="color:${prim};white-space:nowrap;">الجامعة:</strong><span style="font-weight:700;text-align:left;">${escapeHtml(univVal)}</span></div>` : ""}
             ${collegeVal ? `<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #EFEBF8;padding-top:2.5px;"><strong style="color:${prim};white-space:nowrap;">الكلية:</strong><span style="font-weight:600;text-align:left;">${escapeHtml(collegeVal)}</span></div>` : ""}
-            <div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #EFEBF8;padding-top:2.5px;">
-              <strong style="color:${prim};white-space:nowrap;">التخصص:</strong>
-              <span style="font-weight:700;text-align:left;">${escapeHtml(majorVal)}</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #EFEBF8;padding-top:2.5px;">
+            ${majorVal ? `<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #EFEBF8;padding-top:2.5px;"><strong style="color:${prim};white-space:nowrap;">التخصص:</strong><span style="font-weight:700;text-align:left;">${escapeHtml(majorVal)}</span></div>` : ""}
+            <div style="display:flex;justify-content:space-between;gap:8px;${(regionVal || univVal || majorVal) ? "border-top:1px solid #EFEBF8;padding-top:2.5px;" : ""}">
               <strong style="color:${prim};white-space:nowrap;">السجل المعتمد:</strong>
               <span style="font-weight:800;color:${prim};">${prog.completedCount} دورات • ${prog.totalHours} ساعة</span>
             </div>
@@ -2364,6 +2355,121 @@ window.BRISK = (function () {
     toast("تم تعليم جميع الإشعارات كمقروءة", "success");
   }
 
+  let deferredPwaPrompt = null;
+  function initPwaSupport() {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+      document.querySelectorAll(".pwa-install-btn").forEach(b => b.classList.add("ready"));
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredPwaPrompt = null;
+      document.querySelectorAll(".pwa-install-btn").forEach(b => b.classList.remove("ready"));
+      toast("تم تثبيت تطبيق BRISK على جهازك بنجاح! 📲", "success");
+    });
+  }
+
+  async function installPwa() {
+    if (deferredPwaPrompt) {
+      deferredPwaPrompt.prompt();
+      const { outcome } = await deferredPwaPrompt.userChoice;
+      if (outcome === "accepted") deferredPwaPrompt = null;
+    } else {
+      toast("لتثبيت التطبيق على جوالك: اضغط زر المشاركة أو القائمة (⋮) في المتصفح ثم اختر «إضافة إلى الشاشة الرئيسية».", "info");
+    }
+  }
+
+  function openComplaintsModal() {
+    closeDrawer();
+    let modal = document.getElementById("briskComplaintsModal");
+    if (!modal) {
+      document.body.insertAdjacentHTML("beforeend", `
+        <div id="briskComplaintsModal" class="modal-overlay">
+          <div class="modal-box">
+            <div class="modal-header">
+              <h3>📬 صندوق الشكاوى والمقترحات — BRISK</h3>
+              <button type="button" class="drawer-close" onclick="BRISK.closeModal('briskComplaintsModal')">✕</button>
+            </div>
+            <div class="modal-body">
+              <p class="course-desc" style="margin-bottom:12px;">رأيك يهمنا لتطوير منظومة BRISK. تصل رسالتك مباشرة وبسرية إلى الإدارة العليا.</p>
+              <form id="briskComplaintForm">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>نوع الرسالة *</label>
+                    <select id="bcType" class="form-control">
+                      <option value="complaint">⚠️ شكوى رسمية</option>
+                      <option value="suggestion">💡 اقتراح تطويري</option>
+                      <option value="technical">🛠️ بلاغ مشكلة تقنية</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>القسم المعني *</label>
+                    <select id="bcCategory" class="form-control">
+                      <option value="الأكاديمية والدورات">الأكاديمية والدورات</option>
+                      <option value="المدربون والتدريب">المدربون والتدريب</option>
+                      <option value="الإدارة والمالية">الإدارة والمالية</option>
+                      <option value="الموقع والتقنية">الموقع والتقنية</option>
+                      <option value="عام / أخرى">عام / أخرى</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>عنوان الشكوى أو الاقتراح *</label>
+                  <input id="bcSubject" class="form-control" required placeholder="ملخص مختصر للموضوع..." />
+                </div>
+                <div class="form-group">
+                  <label>التفاصيل الكاملة *</label>
+                  <textarea id="bcDetails" class="form-control" rows="4" required placeholder="اشرح تفاصيل الشكوى أو الاقتراح بوضوح..."></textarea>
+                </div>
+                <div class="form-group" style="padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
+                  <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;font-size:13px;">
+                    <input type="checkbox" id="bcAnon" />
+                    <span>🔒 إرسال بسرية تامة (دون إظهار اسمي أو بريدي الإلكتروني للإدارة)</span>
+                  </label>
+                </div>
+                <button type="submit" id="bcSubmitBtn" class="btn btn-primary" style="width:100%;">📩 إرسال إلى صندوق الشكاوى والمقترحات</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      `);
+      modal = document.getElementById("briskComplaintsModal");
+      document.getElementById("briskComplaintForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("bcSubmitBtn");
+        btn.disabled = true; btn.textContent = "جاري الإرسال...";
+        try {
+          const isAnon = document.getElementById("bcAnon").checked;
+          const payload = {
+            user_id: isAnon ? null : (currentUser?.id || null),
+            sender_name: isAnon ? "مجهول (سري)" : (currentProfile?.full_name || currentUser?.email || "مستخدم"),
+            sender_email: isAnon ? null : (currentProfile?.email || currentUser?.email || null),
+            sender_role: isAnon ? "anonymous" : (currentProfile?.role || "visitor"),
+            is_anonymous: isAnon,
+            ticket_type: document.getElementById("bcType").value,
+            category: document.getElementById("bcCategory").value,
+            subject: document.getElementById("bcSubject").value.trim(),
+            details: document.getElementById("bcDetails").value.trim(),
+            status: "new"
+          };
+          const { error } = await window.sb.from("complaints_suggestions").insert(payload);
+          if (error) throw error;
+          e.target.reset();
+          closeModal("briskComplaintsModal");
+          toast("تم إرسال رسالتك إلى صندوق الشكاوى والمقترحات بنجاح. شكراً لتعاونك!", "success");
+        } catch (err) {
+          toast("تعذر الإرسال (تأكد من تشغيل كود SQL الخاص بصندوق الشكاوى): " + err.message, "error");
+        } finally {
+          btn.disabled = false; btn.textContent = "📩 إرسال إلى صندوق الشكاوى والمقترحات";
+        }
+      });
+    }
+    openModal("briskComplaintsModal");
+  }
+
   async function logout() {
     await window.sb.auth.signOut();
     window.location.href = "./login.html";
@@ -2458,6 +2564,8 @@ window.BRISK = (function () {
           <button class="drawer-item" onclick="BRISK.showInfoPage('card')">🪪 بطاقة العضوية الذكية (QR)</button>
           <a class="drawer-item" href="./index.html">🌐 واجهة BRISK العامة</a>
           <a class="drawer-item" href="./verify.html">🔍 التحقق من العضويات والشهادات</a>
+          <button type="button" class="drawer-item" onclick="BRISK.openComplaintsModal()">📬 صندوق الشكاوى والمقترحات</button>
+          <button type="button" class="drawer-item pwa-install-btn" onclick="BRISK.installPwa()">📲 تثبيت تطبيق BRISK على جهازك</button>
           <div class="drawer-divider"></div>
           ${drawerLinksHTML}
           <div class="drawer-divider"></div>
@@ -2533,6 +2641,22 @@ window.BRISK = (function () {
       }
     } catch (_) {}
 
+    // Upload optional profile photo chosen during Sign Up (if saved before OTP verification)
+    try {
+      const pendingB64 = localStorage.getItem("brisk_pending_avatar_b64");
+      if (pendingB64 && !profile.avatar_path && pendingB64.startsWith("data:image/")) {
+        const resp = await fetch(pendingB64);
+        const blob = await resp.blob();
+        const avPath = `${currentUser.id}/avatar_signup_${Date.now()}.jpg`;
+        await uploadFile(AVATAR_BUCKET, avPath, blob);
+        const { error: avErr } = await window.sb.from("profiles").update({ avatar_path: avPath }).eq("id", currentUser.id);
+        if (!avErr) profile.avatar_path = avPath;
+        localStorage.removeItem("brisk_pending_avatar_b64");
+      }
+    } catch (_) {}
+
+    initPwaSupport();
+
     currentProfile = profile;
     const isAdminUser = ["admin", "super_admin"].includes(profile.role);
     const isAdminPreview = isAdminUser && !allowedRoles.includes(profile.role);
@@ -2582,6 +2706,8 @@ window.BRISK = (function () {
     renderElementToBlob,
     getCourseSmartUrl,
     goStudentTab,
+    openComplaintsModal,
+    installPwa,
     getCmsPages,
     openImageLightbox,
     closeImageLightbox,

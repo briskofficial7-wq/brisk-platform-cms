@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>التحقق الرسمي والملف الرقمي | BRISK</title>
+  <meta name="theme-color" content="#4C2481" />
+  <title>بوابة التحقق الرسمي الآمن | BRISK</title>
   <link rel="icon" href="./brisk-logo.png" type="image/png" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./portal-styles.css" />
   <style>
     :root { --purple: #4C2481; --purple-dark: #3A1B66; --gold: #e6b036; }
@@ -45,7 +47,7 @@
         <img src="./brisk-logo.png" alt="BRISK" />
         <div>
           <div class="brand-title">BRISK</div>
-          <div id="vBrandSub" class="brand-sub">بوابة التحقق والملفات الرقمية</div>
+          <div id="vBrandSub" class="brand-sub">بوابة التحقق الرسمي الآمن</div>
         </div>
       </a>
     </div>
@@ -60,19 +62,19 @@
     <div id="verifySearchSection" class="no-print">
       <div class="verify-hero">
         <img src="./brisk-logo.png" alt="BRISK" />
-        <h1 id="vTitle" style="font-size:22px;font-weight:900;margin-bottom:6px;">التحقق الإلكتروني من العضويات والشهادات</h1>
-        <p id="vSub" style="font-size:13.5px;opacity:0.92;">أدخل رقم العضوية أو رمز الشهادة للتحقق الفوري من صحتها وحالتها في قاعدة بيانات BRISK.</p>
+        <h1 id="vTitle" style="font-size:22px;font-weight:900;margin-bottom:6px;">التحقق الإلكتروني الآمن من العضويات والشهادات</h1>
+        <p id="vSub" style="font-size:13.5px;opacity:0.92;">أدخل رقم العضوية أو رمز الشهادة للتحقق الفوري من الاعتماد الرسمي وحالة السريان لدى شركة BRISK مع حماية تامة للخصوصية.</p>
       </div>
 
       <div class="card">
         <div class="verify-type-tabs">
-          <button type="button" id="tabMember" class="verify-type-btn active" onclick="setVerifyType('member')">🪪 التحقق من عضوية إلكترونية</button>
+          <button type="button" id="tabMember" class="verify-type-btn active" onclick="setVerifyType('member')">🪪 التحقق من عضوية رسمية</button>
           <button type="button" id="tabCert" class="verify-type-btn" onclick="setVerifyType('cert')">🏆 التحقق من شهادة معتمدة</button>
         </div>
         <form id="verifyForm">
           <div class="form-group">
             <label id="codeLabel">رقم العضوية (مثال: BRISK-2026-0001 أو BRISK-EMP-0001)</label>
-            <input id="codeInput" type="text" class="form-control" dir="ltr" placeholder="BRISK-2026-0001" required />
+            <input id="codeInput" type="text" class="form-control" dir="ltr" placeholder="BRISK-2026-0001" required autocomplete="off" />
           </div>
           <button type="submit" id="verifySubmitBtn" class="btn btn-primary" style="width:100%;padding:12px;">🔍 تحقق الآن</button>
         </form>
@@ -82,79 +84,64 @@
     <div id="verifyResultBox"></div>
   </main>
 
-  <div id="vLightbox" class="brisk-lightbox" onclick="if(event.target===this) closeVLightbox()">
-    <button class="brisk-lightbox-close" onclick="closeVLightbox()">✕</button>
-    <img id="vLightboxImg" src="" alt="" />
-    <div id="vLightboxCap" class="brisk-lightbox-caption"></div>
-  </div>
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-config.js"></script>
   <script src="./brisk-shell.js"></script>
   <script>
-    const AVATAR_BUCKET = "avatars";
     const ROLE_LABELS = {
-      ar: { super_admin: "الإدارة العليا", admin: "مدير", employee: "موظف", trainer: "مدرب معتمد", student: "طالب / متدرب" },
-      en: { super_admin: "Executive Management", admin: "Manager", employee: "Employee", trainer: "Certified Trainer", student: "Student / Trainee" }
+      ar: { super_admin: "الإدارة العليا — BRISK", admin: "إدارة معتمدة — BRISK", employee: "عضو فريق / موظف معتمد", trainer: "مدرب معتمد — BRISK", student: "طالب / متدرب معتمد" },
+      en: { super_admin: "BRISK Executive Management", admin: "BRISK Management", employee: "Certified Staff Member", trainer: "Certified Trainer", student: "Certified Student / Trainee" }
     };
     const V_I18N = {
       ar: {
-        brandSub: "بوابة التحقق والملفات الرقمية",
+        brandSub: "بوابة التحقق الرسمي الآمن",
         home: "🏛️ BRISK",
-        title: "التحقق الإلكتروني من العضويات والشهادات",
-        sub: "أدخل رقم العضوية أو رمز الشهادة للتحقق الفوري من صحتها وحالتها في قاعدة بيانات BRISK.",
-        tabMember: "🪪 التحقق من عضوية إلكترونية",
+        title: "التحقق الإلكتروني الآمن من العضويات والشهادات",
+        sub: "أدخل رقم العضوية أو رمز الشهادة للتحقق الفوري من الاعتماد الرسمي وحالة السريان لدى شركة BRISK مع حماية تامة للخصوصية.",
+        tabMember: "🪪 التحقق من عضوية رسمية",
         tabCert: "🏆 التحقق من شهادة معتمدة",
         memberLabel: "رقم العضوية (مثال: BRISK-2026-0001 أو BRISK-EMP-0001)",
-        certLabel: "رمز الشهادة الموثق (مثال: BRISK-2026-...)",
+        certLabel: "رمز الشهادة الموثق (مثال: BRISK-CERT-2026-0001)",
         btn: "🔍 تحقق الآن",
-        checking: "جاري التحقق من قاعدة البيانات...",
-        validMember: "✅ عضوية رسمية موثّقة وسارية في BRISK",
-        inactiveMember: "⚠️ العضوية مسجّلة لكنها غير سارية أو موقوفة حالياً",
-        validCert: "🏆 شهادة تدريبية معتمدة وموثّقة من BRISK",
+        checking: "جاري التحقق الآمن من قاعدة بيانات BRISK...",
+        validMember: "✅ عضوية رسمية معتمدة وسارية لدى شركة BRISK",
+        inactiveMember: "⚠️ رقم العضوية مسجّل لكنه غير سارٍ أو موقوف حالياً",
+        validCert: "🏆 شهادة تدريبية معتمدة وموثّقة من شركة BRISK",
         notFoundTitle: "❌ لم يتم العثور على سجل مطابق",
-        notFoundDesc: "الرمز المُدخل غير مسجّل أو لم يتم اعتماده بعد. يرجى التأكد من الرمز أو التواصل مع إدارة BRISK.",
-        role: "الصفة",
-        dept: "القسم / الجهة",
-        joined: "تاريخ الانضمام",
-        status: "الحالة",
-        active: "سارية ومفعّلة",
-        suspended: "موقوفة",
-        course: "الدورة التدريبية",
-        hours: "الساعات التدريبية",
+        notFoundDesc: "الرمز المُدخل غير مسجّل أو لم يتم اعتماده بعد. يرجى التأكد من صحة الرمز أو التواصل مع إدارة BRISK.",
+        rateLimited: "⏳ تم تجاوز الحد المسموح لعمليات الفحص المتتالية حمايةً للأمان. يرجى الانتظار دقيقة واحدة ثم المحاولة مجدداً.",
         memCode: "رقم العضوية",
-        issued: "تاريخ الإصدار",
-        saveVcard: "📇 حفظ جهة الاتصال (vCard)",
-        copyLink: "🔗 نسخ رابط الملف الرقمي"
+        category: "الفئة الرسمية",
+        status: "حالة العضوية",
+        tier: "مستوى العضوية",
+        active: "معتمدة وسارية المفعول",
+        suspended: "موقوفة / غير سارية",
+        privacyNote: "🔒 حفاظاً على أمن وخصوصية أعضاء ومنتسبي شركة BRISK، تقتصر بوابة التحقق العامة على تأكيد الاعتماد الرسمي وسريان العضوية فقط دون إظهار أي بيانات شخصية (الاسم، الصورة، الهاتف، البريد، أو الجهة)."
       },
       en: {
-        brandSub: "Official Verification & Digital Profiles",
+        brandSub: "Secure Official Verification Portal",
         home: "🏛️ BRISK",
-        title: "Digital Membership & Certificate Verification",
-        sub: "Enter a membership number or certificate code to verify authenticity directly against BRISK database.",
-        tabMember: "🪪 Verify Membership ID",
-        tabCert: "🏆 Verify Certificate",
+        title: "Secure Membership & Certificate Verification",
+        sub: "Verify official accreditation and active status directly against BRISK database with strict privacy protection.",
+        tabMember: "🪪 Verify Official Membership",
+        tabCert: "🏆 Verify Accredited Certificate",
         memberLabel: "Membership Number (e.g., BRISK-2026-0001)",
-        certLabel: "Certificate Verification Code",
+        certLabel: "Certificate Verification Code (e.g., BRISK-CERT-2026-0001)",
         btn: "🔍 Verify Now",
-        checking: "Verifying against database...",
-        validMember: "✅ Verified Active BRISK Membership",
-        inactiveMember: "⚠️ Membership Found — Currently Inactive",
-        validCert: "🏆 Officially Verified BRISK Certificate",
+        checking: "Verifying securely against BRISK database...",
+        validMember: "✅ Officially Verified & Active BRISK Membership",
+        inactiveMember: "⚠️ Membership Found — Currently Inactive or Suspended",
+        validCert: "🏆 Officially Verified & Accredited BRISK Certificate",
         notFoundTitle: "❌ No Matching Record Found",
-        notFoundDesc: "This code was not found or has not been officially approved yet.",
-        role: "Role",
-        dept: "Department",
-        joined: "Join Date",
-        status: "Status",
-        active: "Active",
-        suspended: "Suspended",
-        course: "Training Course",
-        hours: "Training Hours",
+        notFoundDesc: "This code is not registered or has not been officially approved yet.",
+        rateLimited: "⏳ Too many consecutive lookups. For security, please wait 60 seconds before trying again.",
         memCode: "Membership ID",
-        issued: "Issue Date",
-        saveVcard: "📇 Save Contact (vCard)",
-        copyLink: "🔗 Copy Profile Link"
+        category: "Official Category",
+        status: "Membership Status",
+        tier: "Membership Tier",
+        active: "Verified & Active",
+        suspended: "Inactive / Suspended",
+        privacyNote: "🔒 To protect member privacy and security, public verification confirms official BRISK accreditation and active status only — no personal information is ever disclosed."
       }
     };
 
@@ -162,22 +149,28 @@
     let verifyType = "member";
     let lastResult = null;
 
-    function esc(s) { return BRISK.escapeHtml(s); }
-    function fmtDate(d) {
-      if (!d) return "—";
-      try { return new Date(d).toLocaleDateString(lang === "en" ? "en-US" : "ar-EG", { year: "numeric", month: "long", day: "numeric" }); }
-      catch { return d; }
+    // Anti-scraping / anti-enumeration rate limiter (Max 8 checks per 60 seconds)
+    const MAX_CHECKS = 8;
+    const WINDOW_MS = 60 * 1000;
+
+    function checkRateLimit() {
+      try {
+        const now = Date.now();
+        let arr = JSON.parse(sessionStorage.getItem("brisk_verify_rl") || "[]");
+        arr = arr.filter(ts => now - ts < WINDOW_MS);
+        if (arr.length >= MAX_CHECKS) {
+          sessionStorage.setItem("brisk_verify_rl", JSON.stringify(arr));
+          return false;
+        }
+        arr.push(now);
+        sessionStorage.setItem("brisk_verify_rl", JSON.stringify(arr));
+        return true;
+      } catch (_) {
+        return true;
+      }
     }
 
-    function openVLightbox(src, cap) {
-      if (!src) return;
-      document.getElementById("vLightboxImg").src = src;
-      document.getElementById("vLightboxCap").textContent = cap || "";
-      document.getElementById("vLightbox").classList.add("open");
-    }
-    function closeVLightbox() {
-      document.getElementById("vLightbox").classList.remove("open");
-    }
+    function esc(s) { return BRISK.escapeHtml(s); }
 
     function applyVTheme(theme) {
       document.documentElement.setAttribute("data-theme", theme);
@@ -212,180 +205,71 @@
       document.getElementById("tabMember").classList.toggle("active", verifyType === "member");
       document.getElementById("tabCert").classList.toggle("active", verifyType === "cert");
       document.getElementById("codeLabel").textContent = verifyType === "member" ? t.memberLabel : t.certLabel;
-      document.getElementById("codeInput").placeholder = verifyType === "member" ? "BRISK-2026-0001" : "BRISK-...";
+      document.getElementById("codeInput").placeholder = verifyType === "member" ? "BRISK-2026-0001" : "BRISK-CERT-2026-0001";
       if (clearResult) { lastResult = null; document.getElementById("verifyResultBox").innerHTML = ""; }
-    }
-
-    function downloadPublicVCard(d) {
-      const lines = [
-        "BEGIN:VCARD", "VERSION:3.0",
-        `FN:${d.full_name || ""}`,
-        `ORG:BRISK;${d.department || ""}`,
-        `TITLE:${d.job_title || ""}`,
-        d.phone ? `TEL;TYPE=CELL:${d.phone}` : "",
-        d.email ? `EMAIL;TYPE=WORK:${d.email}` : "",
-        `URL:${window.location.href}`,
-        `NOTE:BRISK ID ${d.membership_code || ""}`,
-        "END:VCARD"
-      ].filter(Boolean).join("\r\n");
-      const blob = new Blob([lines], { type: "text/vcard;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `${(d.membership_code || "BRISK-Member").replace(/[^\w-]+/g, "-")}.vcf`;
-      a.click();
-      URL.revokeObjectURL(a.href);
-    }
-
-    function copyProfileUrl() {
-      navigator.clipboard?.writeText(window.location.href).then(() => BRISK.toast("تم نسخ رابط الملف الرقمي!", "success"))
-        .catch(() => BRISK.toast("يمكنك نسخ الرابط من شريط العنوان.", "info"));
     }
 
     function renderResult(data) {
       const t = V_I18N[lang];
       const box = document.getElementById("verifyResultBox");
-
-      if (!data || !data.valid) {
+      if (!data || !data.found) {
         box.innerHTML = `
-          <div class="card" style="border:2px solid #DC2626;">
+          <div class="card" style="border:2px solid #DC2626;text-align:center;">
             <div class="seal-banner invalid">${esc(t.notFoundTitle)}</div>
-            <p class="course-desc" style="text-align:center;">${esc(t.notFoundDesc)}</p>
-          </div>
-        `;
+            <p class="course-desc">${esc(t.notFoundDesc)}</p>
+          </div>`;
         return;
       }
 
       if (data.type === "member") {
-        const active = data.is_active !== false && data.membership_status !== "suspended" && data.account_status !== "suspended" && data.account_status !== "rejected";
-        const av = BRISK.getAvatarUrl(data.avatar_path);
-        const cov = BRISK.getAvatarUrl(data.cover_path);
-        const avSet = { zoom: 1, posX: 50, posY: 50, fit: "cover", ...(data.avatar_settings || {}) };
-        const covSet = { zoom: 1, posX: 50, posY: 50, ...(data.cover_settings || {}) };
-        const initial = (data.full_name || "B").trim().charAt(0);
-        const roleTxt = ROLE_LABELS[lang][data.role] || data.membership_type || data.role || "—";
-
-        const contactButtons = [
-          data.phone ? `<a href="tel:${esc(data.phone)}" class="btn btn-outline btn-sm">📞 ${esc(data.phone)}</a>` : "",
-          data.email ? `<a href="mailto:${esc(data.email)}" class="btn btn-outline btn-sm">✉️ ${esc(data.email)}</a>` : ""
-        ].filter(Boolean).join("");
+        // STRICT PRIVACY MODE: Show ONLY official accreditation, code, role, and tier. NEVER display personal details!
+        const active = data.is_active !== false && data.membership_status !== "suspended";
+        const roleTxt = (ROLE_LABELS[lang] && ROLE_LABELS[lang][data.role]) || data.role || "عضو BRISK";
+        const tierObj = data.role === "student"
+          ? BRISK.computeStudentTier(Number(data.completed_courses_count || 0), data.card_unlocked === true)
+          : null;
 
         box.innerHTML = `
           <div class="seal-banner ${active ? "valid" : "warn"}">${esc(active ? t.validMember : t.inactiveMember)}</div>
-
-          <!-- FACEBOOK-STYLE DIGITAL PUBLIC PROFILE -->
-          <div class="fb-profile-shell no-print">
-            <div class="fb-cover-wrap" ${cov ? `onclick="openVLightbox('${esc(cov)}', '${esc(data.full_name || "BRISK")}')"` : ""}>
-              ${cov
-                ? `<img src="${esc(cov)}" alt="غلاف" style="${BRISK.buildImgTransformStyle(covSet.zoom, covSet.posX, covSet.posY, "cover")}" />`
-                : `<div class="fb-cover-pattern"></div>`
-              }
-              ${cov ? `<span class="fb-cover-hint">🔍 اضغط لفتح الغلاف</span>` : ""}
+          <div class="privacy-shield-card">
+            <div class="privacy-shield-icon ${active ? "" : "warn"}">${active ? "🛡️" : "⚠️"}</div>
+            <img src="./brisk-logo.png" alt="BRISK" style="height:44px;margin-bottom:8px;" />
+            <h2 style="color:var(--purple);font-size:21px;font-weight:900;margin-bottom:6px;">
+              ${esc(active ? t.validMember : t.inactiveMember)}
+            </h2>
+            <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <span class="badge badge-purple" dir="ltr" style="font-size:14px;padding:5px 14px;">${esc(data.membership_code || "—")}</span>
+              <span class="badge badge-gold" style="font-size:13px;padding:5px 12px;">${esc(roleTxt)}</span>
+              ${tierObj ? `<span class="tier-pill ${tierObj.key}">${tierObj.icon} ${esc(tierObj.label)}</span>` : ""}
+              ${data.is_founding_member ? `<span class="founding-badge">🌟 الدفعة التأسيسية — أوائل BRISK</span>` : ""}
             </div>
 
-            <div class="fb-header-body">
-              <div class="fb-top-row">
-                <div class="fb-identity-group">
-                  <div class="fb-avatar-ring" ${av ? `onclick="event.stopPropagation();openVLightbox('${esc(av)}', '${esc(data.full_name || "")}')"` : ""}>
-                    ${av
-                      ? `<img src="${esc(av)}" alt="${esc(data.full_name)}" style="${BRISK.buildImgTransformStyle(avSet.zoom, avSet.posX, avSet.posY, avSet.fit)}" />`
-                      : esc(initial)
-                    }
-                  </div>
-                  <div class="fb-name-block">
-                    <h2>${esc(data.full_name || "—")}</h2>
-                    <div class="fb-sub-role">${esc(data.job_title || roleTxt)}${data.department ? " — " + esc(data.department) : ""}</div>
-                    <div class="fb-badges-row">
-                      <span class="badge badge-purple" dir="ltr" style="font-size:13.5px;padding:4px 12px;">${esc(data.membership_code)}</span>
-                      <span class="badge badge-gold">${esc(roleTxt)}</span>
-                      ${data.role === "student" ? (() => {
-                        const tr = BRISK.computeStudentTier(data.completed_courses_count || 0, data.card_unlocked_manually === true || (data.card_unlocked === true && (data.completed_courses_count || 0) < 3));
-                        return `<span class="tier-pill ${tr.key}">${tr.icon} ${esc(tr.label)}</span>`;
-                      })() : ""}
-                      ${data.is_founding_member ? `<span class="founding-badge">🌟 ${lang === "en" ? "Founding Batch — Early BRISK" : "الدفعة التأسيسية — أوائل BRISK"}</span>` : ""}
-                      <span class="badge ${active ? "badge-green" : "badge-red"}">${esc(active ? t.active : t.suspended)}</span>
-                    </div>
-                  </div>
+            <div class="privacy-meta-strip">
+              <div class="partner-meta-box">
+                <strong>${esc(t.memCode)}</strong>
+                <span dir="ltr" style="font-family:monospace;font-weight:900;">${esc(data.membership_code || "—")}</span>
+              </div>
+              <div class="partner-meta-box">
+                <strong>${esc(t.category)}</strong>
+                <span>${esc(roleTxt)}</span>
+              </div>
+              <div class="partner-meta-box">
+                <strong>${esc(t.status)}</strong>
+                <span style="font-weight:900;color:${active ? "#16A34A" : "#DC2626"};">${esc(active ? t.active : t.suspended)}</span>
+              </div>
+              ${tierObj ? `
+                <div class="partner-meta-box">
+                  <strong>${esc(t.tier)}</strong>
+                  <span>${tierObj.icon} ${esc(tierObj.shortLabel)}</span>
                 </div>
-              </div>
+              ` : ""}
+            </div>
 
-              ${data.bio ? `<div class="fb-bio-box">${esc(data.bio)}</div>` : ""}
-
-              <div class="partner-meta-grid" style="margin-top:16px;">
-                <div class="partner-meta-box"><strong>${esc(t.role)}</strong>${esc(roleTxt)}</div>
-                ${data.region ? `<div class="partner-meta-box"><strong>${lang === "en" ? "Region" : "المنطقة"}</strong>${esc(data.region)}</div>` : ""}
-                ${(data.university || data.department) ? `<div class="partner-meta-box"><strong>${esc(t.dept)}</strong>${esc(data.university || data.department)}</div>` : ""}
-                ${data.college ? `<div class="partner-meta-box"><strong>${lang === "en" ? "College" : "الكلية"}</strong>${esc(data.college)}</div>` : ""}
-                ${data.major ? `<div class="partner-meta-box"><strong>${lang === "en" ? "Major" : "التخصص"}</strong>${esc(data.major)}</div>` : ""}
-                ${data.study_year ? `<div class="partner-meta-box"><strong>${lang === "en" ? "Academic Level" : "المستوى الدراسي"}</strong>${esc(data.study_year)}</div>` : ""}
-                <div class="partner-meta-box"><strong>${esc(t.joined)}</strong>${esc(fmtDate(data.joined_at))}</div>
-                <div class="partner-meta-box"><strong>${esc(t.status)}</strong>${esc(active ? t.active : t.suspended)}</div>
-              </div>
-
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
-                ${contactButtons}
-                <button type="button" class="btn btn-primary btn-sm" id="btnPubVcard">${esc(t.saveVcard)}</button>
-                <button type="button" class="btn btn-gold btn-sm" onclick="copyProfileUrl()">${esc(t.copyLink)}</button>
-              </div>
+            <div class="privacy-notice-box">
+              ${esc(t.privacyNote)}
             </div>
           </div>
-
-          ${data.role === "student" ? (() => {
-            const cCourses = Array.isArray(data.completed_courses) ? data.completed_courses : [];
-            const sBadges = Array.isArray(data.skill_badges) ? data.skill_badges : [];
-            const cCnt = Number(data.completed_courses_count || cCourses.length || 0);
-            const tHrs = Number(data.total_training_hours || 0);
-            const pts = Number(data.brisk_points || 0);
-            return `
-              <!-- VERIFIED ACADEMIC PORTFOLIO (CV / LINKEDIN READY) -->
-              <div class="card">
-                <div class="card-header">
-                  <span class="card-title">📚 ${lang === "en" ? "Verified Academic Portfolio — BRISK" : "السجل الأكاديمي الموثّق في شركة BRISK"}</span>
-                  <span class="badge badge-green">✓ ${lang === "en" ? "Verified Record" : "سجل رسمي موثّق"}</span>
-                </div>
-                <div class="kpi-grid" style="margin-bottom:14px;">
-                  <div class="kpi-card"><div class="kpi-label">${lang === "en" ? "Completed Courses" : "الدورات المنجزة"}</div><div class="kpi-value">${cCnt}</div></div>
-                  <div class="kpi-card gold"><div class="kpi-label">${lang === "en" ? "Verified Training Hours" : "الساعات التدريبية المعتمدة"}</div><div class="kpi-value">${tHrs}</div></div>
-                  <div class="kpi-card green"><div class="kpi-label">${lang === "en" ? "BRISK Loyalty Points" : "نقاط الولاء (BRISK Points)"}</div><div class="kpi-value">${pts}</div></div>
-                </div>
-                ${sBadges.length ? `
-                  <div style="margin-bottom:14px;">
-                    <strong style="color:var(--purple);font-size:13.5px;">🏅 ${lang === "en" ? "Earned Skill Badges:" : "أوسمة التخصصات المعتمدة:"}</strong>
-                    <div class="skill-badges-wrap">
-                      ${sBadges.map(sb => `<span class="skill-badge-chip">🏅 ${esc(sb)}</span>`).join("")}
-                    </div>
-                  </div>
-                ` : ""}
-                <strong style="color:var(--purple);font-size:14px;display:block;margin-bottom:10px;">🎓 ${lang === "en" ? "Completed Courses & Certificates:" : "الدورات التدريبية والشهادات المنجزة:"}</strong>
-                ${cCourses.length ? cCourses.map(cc => `
-                  <div class="portfolio-course-row">
-                    <div>
-                      <strong style="color:var(--text);font-size:15px;">${esc(cc.title || "دورة تدريبية")}</strong>
-                      <div class="course-desc">⏱️ ${Number(cc.hours || 0)} ${lang === "en" ? "hrs" : "ساعة تدريبية"}${cc.skill_badge ? ` • 🏅 ${esc(cc.skill_badge)}` : ""}${cc.completed_at ? ` • 📅 ${esc(fmtDate(cc.completed_at))}` : ""}</div>
-                    </div>
-                    ${cc.certificate_code ? `<a href="./verify.html?type=cert&code=${encodeURIComponent(cc.certificate_code)}" class="btn btn-gold btn-sm">🏆 ${esc(cc.certificate_code)}</a>` : `<span class="badge badge-green">✓ مكتملة</span>`}
-                  </div>
-                `).join("") : `<div class="empty-state" style="padding:18px;">${lang === "en" ? "No completed accredited courses recorded yet." : "لم تُسجّل دورات معتمدة مكتملة في السجل بعد."}</div>`}
-              </div>
-            `;
-          })() : ""}
-
-          <!-- INTERACTIVE BRISK SMART ID CARD (Rendered ONLY when unlocked for students, always for staff/trainers) -->
-          ${(data.role !== "student" || data.card_unlocked === true) ? `
-            <div class="card">
-              <div class="card-header no-print">
-                <span class="card-title">🪪 بطاقة العضوية الذكية — BRISK Smart ID</span>
-                <span class="badge badge-purple" dir="ltr">${esc(data.membership_code)}</span>
-              </div>
-              ${BRISK.renderMembershipCardHTML(data, data.role === "student" ? null : (data.card_settings || null), { hideActions: false })}
-            </div>
-          ` : `
-            <div class="card" style="text-align:center;">
-              <span class="badge badge-gold" style="font-size:13px;padding:6px 14px;">🔒 بطاقة العضوية الرسمية للطالب تُفعَّل تلقائياً بعد إتمام 3 دورات معتمدة في BRISK (${Number(data.completed_courses_count || 0)} / 3)</span>
-            </div>
-          `}
         `;
-
-        document.getElementById("btnPubVcard")?.addEventListener("click", () => downloadPublicVCard(data));
       } else if (data.type === "cert") {
         box.innerHTML = `
           <div class="seal-banner valid">${esc(t.validCert)}</div>
@@ -397,6 +281,10 @@
     async function runVerify(type, code) {
       const t = V_I18N[lang];
       const box = document.getElementById("verifyResultBox");
+      if (!checkRateLimit()) {
+        box.innerHTML = `<div class="card" style="border:2px solid #D97706;"><div class="seal-banner warn">${esc(t.rateLimited)}</div></div>`;
+        return;
+      }
       box.innerHTML = `<div class="card"><div class="empty-state">${esc(t.checking)}</div></div>`;
       try {
         if (type === "cert") await BRISK.getCertificateTemplates();

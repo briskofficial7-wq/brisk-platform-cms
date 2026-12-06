@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>إنشاء حساب طالب جديد | BRISK</title>
+  <meta name="theme-color" content="#4C2481" />
   <link rel="icon" href="./brisk-logo.png" type="image/png" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -24,6 +26,18 @@
     <div id="suAlert" class="alert-box"></div>
 
     <form id="suForm">
+      <!-- Optional Profile Photo Upload (Per Executive Directive) -->
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#F7F4FC;border:1.5px dashed rgba(76,36,129,0.28);border-radius:14px;padding:12px 14px;margin-bottom:16px;">
+        <div id="suAvatarPreview" style="width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#4C2481,#e6b036);color:#fff;font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center;overflow:hidden;border:3px solid #e6b036;flex-shrink:0;">👤</div>
+        <div style="flex:1;min-width:190px;">
+          <label style="font-size:13.5px;font-weight:800;color:#4C2481;display:block;margin-bottom:4px;">
+            📸 الصورة الشخصية <span style="background:rgba(230,176,54,0.25);color:#7A4F00;font-size:11px;padding:2px 8px;border-radius:999px;margin-right:4px;">اختيارية</span>
+          </label>
+          <input id="suAvatarFile" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" class="form-control" style="padding:7px 10px;font-size:12.5px;" onchange="handleSignupAvatarPick(this.files[0])" />
+          <small style="color:#666;font-size:11.5px;display:block;margin-top:3px;">يمكنك رفع صورتك الآن أو تركها فارغة وإضافتها لاحقاً من ملفك الشخصي.</small>
+        </div>
+      </div>
+
       <!-- Complete Student Registration Data Fields (Dropdowns + Clean Inputs) -->
       <div class="form-grid-2">
         <div class="form-group">
@@ -172,6 +186,13 @@
         </div>
       </div>
 
+      <div style="background:#FAF8FE;border:1px solid #E4DFEE;border-radius:12px;padding:10px 12px;margin-bottom:14px;">
+        <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:12.8px;line-height:1.65;color:#1F1A2E;margin:0;">
+          <input id="suAcceptTerms" type="checkbox" required style="margin-top:4px;accent-color:#4C2481;width:16px;height:16px;flex-shrink:0;" />
+          <span>أوافق على <a href="javascript:void(0)" onclick="document.getElementById('privacyPolicyModal').style.display='flex'" style="color:#4C2481;font-weight:800;text-decoration:underline;">سياسة الخصوصية وشروط الاستخدام</a> لمنصة <strong>BRISK</strong>، وأُقر بأن بياناتي محفوظة بأمان ولا تُعرض للعموم عند التحقق من العضوية.</span>
+        </label>
+      </div>
+
       <button type="submit" id="suBtn" class="btn btn-primary">إنشاء الحساب وإرسال رمز التحقق (6 أرقام)</button>
     </form>
 
@@ -188,9 +209,62 @@
     </div>
   </div>
 
+  <!-- PRIVACY POLICY & TERMS OF USE MODAL -->
+  <div id="privacyPolicyModal" style="display:none;position:fixed;inset:0;z-index:2000;background:rgba(17,14,27,0.7);align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)this.style.display='none'">
+    <div style="background:#fff;border-radius:18px;max-width:600px;width:100%;max-height:85vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,0.3);">
+      <div style="background:linear-gradient(135deg,#4C2481,#3A1B66);color:#fff;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #e6b036;">
+        <strong style="font-size:16px;">🔒 سياسة الخصوصية وشروط الاستخدام — BRISK</strong>
+        <button type="button" onclick="document.getElementById('privacyPolicyModal').style.display='none'" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px;">✕</button>
+      </div>
+      <div style="padding:18px 20px;overflow-y:auto;font-size:13.5px;line-height:1.85;color:#1F1A2E;">
+        <p style="margin-bottom:10px;">تلتزم شركة <strong>BRISK للتطوير والتدريب</strong> بحماية خصوصية وأمان بيانات جميع الطلاب والمتدربين والمنتسبين وفق أعلى المعايير المؤسسية:</p>
+        <ul style="padding-right:18px;margin-bottom:12px;">
+          <li><strong>حماية البيانات الشخصية:</strong> تُستخدم بياناتك (الاسم، البريد، الهاتف، الجامعة، التخصص، والصورة الاختيارية) حصراً لأغراض التسجيل الأكاديمي، إصدار الفواتير والشهادات المعتمدة، والتواصل الرسمي معك.</li>
+          <li><strong>الخصوصية القصوى عند التحقق:</strong> عند فحص أي رقم عضوية عبر بوابة التحقق العامة، يظهر فقط أن العضوية «رسمية ومعتمدة وسارية» دون كشف أي بيانات شخصية للزوار.</li>
+          <li><strong>عدم المشاركة مع أطراف خارجية:</strong> لا تبيع شركة BRISK أو تشارك بيانات الطلاب مع أي جهة خارجية غير مخوّلة.</li>
+          <li><strong>الاستخدام الآمن:</strong> يتحمّل المستخدم مسؤولية الحفاظ على سرية كلمة المرور ورموز التحقق (OTP) وعدم مشاركتها مع أي شخص.</li>
+          <li><strong>الشهادات والعضوية:</strong> تُصدر الشهادات الرسمية للطلاب المستوفين لمتطلبات الدورات والاختبارات، وتُفعّل بطاقة العضوية الرسمية تلقائياً بعد إتمام 3 دورات معتمدة.</li>
+        </ul>
+      </div>
+      <div style="padding:12px 20px;border-top:1px solid #EAE5F3;text-align:left;">
+        <button type="button" onclick="document.getElementById('suAcceptTerms').checked=true;document.getElementById('privacyPolicyModal').style.display='none';" class="btn btn-primary" style="width:auto;padding:8px 20px;">✅ فهمت وأوافق</button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-config.js"></script>
   <script>
+    let signupAvatarB64 = null;
+
+    function handleSignupAvatarPick(file) {
+      const prev = document.getElementById("suAvatarPreview");
+      if (!file) { signupAvatarB64 = null; if (prev) prev.innerHTML = "👤"; return; }
+      if (file.size > 8 * 1024 * 1024) {
+        showAlert("suAlert", "حجم الصورة يجب ألا يتجاوز 8 ميجابايت.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const size = 280;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx2 = canvas.getContext("2d");
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx2.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          signupAvatarB64 = canvas.toDataURL("image/jpeg", 0.82);
+          if (prev) prev.innerHTML = `<img src="${signupAvatarB64}" alt="صورة شخصية" style="width:100%;height:100%;object-fit:cover;display:block;" />`;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     function toggleOtherInput(selId, otherId) {
       const sel = document.getElementById(selId);
       const oth = document.getElementById(otherId);
@@ -296,6 +370,7 @@
           avatar_settings: { zoom: 1, posX: 50, posY: 50, fit: "cover" }
         };
         try { sessionStorage.setItem("brisk_pending_signup", JSON.stringify(pendingData)); localStorage.setItem("brisk_pending_signup", JSON.stringify(pendingData)); } catch (_) {}
+        if (signupAvatarB64) { try { localStorage.setItem("brisk_pending_avatar_b64", signupAvatarB64); } catch (_) {} }
 
         if (!data.session) {
           showAlert("suAlert", "تم إنشاء حسابك وإرسال رمز التحقق (6 أرقام) إلى بريدك الإلكتروني! جاري نقلك لإدخال الرمز...", "success");

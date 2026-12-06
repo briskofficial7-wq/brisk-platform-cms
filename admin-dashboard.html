@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>لوحة المدير العام | BRISK</title>
+  <meta name="theme-color" content="#4C2481" />
   <link rel="icon" href="./brisk-logo.png" type="image/png" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./portal-styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -136,6 +138,7 @@
       <button class="portal-tab" data-tab="finance" onclick="switchTab('finance')">💰 الإدارة المالية</button>
       <button class="portal-tab" data-tab="archive" onclick="switchTab('archive')">🗂️ أرشيف المستندات</button>
       <button class="portal-tab" data-tab="cms" onclick="switchTab('cms')">🌐 إدارة المحتوى CMS</button>
+      <button class="portal-tab" data-tab="complaints" onclick="switchTab('complaints')">📬 الشكاوى والمقترحات <span id="admCompNewBadge" class="badge badge-red" style="display:none;margin-right:4px;font-size:10.5px;">0</span></button>
       <button class="portal-tab" data-tab="audit" onclick="switchTab('audit')">🛡️ التدقيق والرسائل والنسخ</button>
     </div>
 
@@ -1708,6 +1711,40 @@
     </section>
 
     <!-- ================================================================ -->
+    <!-- 11B. COMPLAINTS & SUGGESTIONS BOX (صندوق الشكاوى والمقترحات)     -->
+    <!-- ================================================================ -->
+    <section id="tab-complaints" class="tab-section">
+      <div class="kpi-grid">
+        <div class="kpi-card red"><div class="kpi-label">شكاوى / مقترحات جديدة</div><div id="kCompNew" class="kpi-value">0</div></div>
+        <div class="kpi-card gold"><div class="kpi-label">قيد المعالجة</div><div id="kCompProg" class="kpi-value">0</div></div>
+        <div class="kpi-card green"><div class="kpi-label">تم الحل والمعالجة</div><div id="kCompRes" class="kpi-value">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">الإجمالي الكلي</div><div id="kCompTot" class="kpi-value">0</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📬 إدارة صندوق الشكاوى والمقترحات (سرية تامة)</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="compTypeFilter" class="form-control" style="width:auto;" onchange="renderComplaintsUI()">
+              <option value="all">جميع الأنواع</option>
+              <option value="complaint">⚠️ شكاوى فقط</option>
+              <option value="suggestion">💡 مقترحات فقط</option>
+              <option value="technical">🛠️ بلاغات تقنية</option>
+            </select>
+            <select id="compStatusFilter" class="form-control" style="width:auto;" onchange="renderComplaintsUI()">
+              <option value="all">جميع الحالات</option>
+              <option value="new">جديدة</option>
+              <option value="in_progress">قيد المعالجة</option>
+              <option value="resolved">تم الحل</option>
+              <option value="closed">مغلقة</option>
+            </select>
+          </div>
+        </div>
+        <div id="adminComplaintsList"><div class="empty-state">لا توجد شكاوى أو مقترحات واردة حالياً.</div></div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
     <!-- 12. AUDIT LOG, MESSAGES & BACKUP / RESTORE                       -->
     <!-- ================================================================ -->
     <section id="tab-audit" class="tab-section">
@@ -1826,6 +1863,7 @@
     let studentInvoices = [];
     let adminFaqs = [];
     let certTemplates = [];
+    let complaintsList = [];
     let siteSettings = { id: "default", instagram_url: "https://instagram.com/brisk_2026", facebook_url: "https://facebook.com/BRISK.Official", whatsapp_url: "https://wa.me/970593696413", email: "briskofficial7@gmail.com", phone: "+970 59 369-6413", ai_edge_function_url: "", founding_batch_open: true };
 
     let cmsPages = [];
@@ -1973,7 +2011,7 @@
     }
 
     async function loadAdminAll() {
-      const [uRes, tmRes, pRes, cRes, eRes, tRes, tsRes, mRes, rRes, ctRes, msgRes, audRes, fxRes, bdRes, ceRes, fSetRes, mcRes, mhRes, docRes, invRes, faqRes, ssRes, ctplRes] = await Promise.all([
+      const [uRes, tmRes, pRes, cRes, eRes, tRes, tsRes, mRes, rRes, ctRes, msgRes, audRes, fxRes, bdRes, ceRes, fSetRes, mcRes, mhRes, docRes, invRes, faqRes, ssRes, ctplRes, compRes] = await Promise.all([
         window.sb.from("profiles").select("*").order("created_at", { ascending: false }),
         window.sb.from("team_members").select("*").order("hierarchy_level", { ascending: true }).order("sort_order", { ascending: true }),
         window.sb.from("projects").select("*").order("created_at", { ascending: false }),
@@ -1996,7 +2034,8 @@
         window.sb.from("student_invoices").select("*").order("issued_at", { ascending: false }),
         window.sb.from("faqs").select("*").order("sort_order", { ascending: true }),
         window.sb.from("site_settings").select("*").eq("id", "default").maybeSingle(),
-        window.sb.from("certificate_templates").select("*")
+        window.sb.from("certificate_templates").select("*"),
+        window.sb.from("complaints_suggestions").select("*").order("created_at", { ascending: false })
       ]);
 
       profiles = uRes.data || [];
@@ -2021,6 +2060,7 @@
       studentInvoices = invRes?.data || [];
       adminFaqs = faqRes?.data || [];
       certTemplates = ctplRes?.data || [];
+      complaintsList = compRes?.data || [];
       if (ssRes?.data) siteSettings = { ...siteSettings, ...ssRes.data };
       syncSiteSettingsInputs();
       syncFinanceSettingsInputs();
@@ -2071,6 +2111,7 @@
       renderReportsUI(pMap, cMap);
       renderCertsUI(pMap, cMap);
       initCertTemplateStudioUI();
+      renderComplaintsUI();
       renderAuditAndMessages(pMap);
     }
 
@@ -5984,6 +6025,123 @@
     }
 
     // =====================================================================
+    // 11B. COMPLAINTS & SUGGESTIONS MANAGEMENT (ADMIN)
+    // =====================================================================
+    function renderComplaintsUI() {
+      const cntNew = complaintsList.filter(x => x.status === "new").length;
+      const cntProg = complaintsList.filter(x => x.status === "in_progress").length;
+      const cntRes = complaintsList.filter(x => x.status === "resolved" || x.status === "closed").length;
+
+      if (document.getElementById("kCompNew")) document.getElementById("kCompNew").textContent = cntNew;
+      if (document.getElementById("kCompProg")) document.getElementById("kCompProg").textContent = cntProg;
+      if (document.getElementById("kCompRes")) document.getElementById("kCompRes").textContent = cntRes;
+      if (document.getElementById("kCompTot")) document.getElementById("kCompTot").textContent = complaintsList.length;
+
+      const tabBadge = document.getElementById("admCompNewBadge");
+      if (tabBadge) {
+        tabBadge.textContent = cntNew;
+        tabBadge.style.display = cntNew > 0 ? "inline-flex" : "none";
+      }
+
+      const tf = document.getElementById("compTypeFilter")?.value || "all";
+      const sf = document.getElementById("compStatusFilter")?.value || "all";
+      const list = complaintsList.filter(c => {
+        if (tf !== "all" && c.ticket_type !== tf) return false;
+        if (sf !== "all" && c.status !== sf) return false;
+        return true;
+      });
+
+      const typeMap = {
+        complaint: ["⚠️ شكوى رسمية", "badge-red"],
+        suggestion: ["💡 اقتراح تطويري", "badge-gold"],
+        technical: ["🛠️ بلاغ تقني", "badge-blue"]
+      };
+      const stMap = {
+        new: ["جديدة", "badge-red"],
+        in_progress: ["قيد المعالجة", "badge-gold"],
+        resolved: ["تم الحل", "badge-green"],
+        closed: ["مغلقة", "badge-gray"]
+      };
+
+      const box = document.getElementById("adminComplaintsList");
+      if (!box) return;
+      if (!list.length) {
+        box.innerHTML = `<div class="empty-state">لا توجد شكاوى أو مقترحات مطابقة حالياً.</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(c => {
+        const [tLbl, tCls] = typeMap[c.ticket_type] || ["رسالة", "badge-purple"];
+        const [sLbl, sCls] = stMap[c.status] || [c.status || "جديدة", "badge-gray"];
+        return `
+          <div class="partner-card" style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <div>
+                <span class="badge ${tCls}">${tLbl}</span>
+                <span class="badge badge-purple">${BRISK.escapeHtml(c.category || "عام")}</span>
+                <span class="badge ${sCls}">${sLbl}</span>
+                ${c.is_anonymous ? `<span class="badge badge-gray">🔒 مرسلة بسرية (مجهول)</span>` : ""}
+              </div>
+              <small style="color:var(--text-muted);">${BRISK.formatDateTime(c.created_at)}</small>
+            </div>
+            <h4 style="color:var(--purple);margin-bottom:6px;font-size:16px;">${BRISK.escapeHtml(c.subject)}</h4>
+            <p style="font-size:14px;line-height:1.75;margin-bottom:10px;white-space:pre-wrap;">${BRISK.escapeHtml(c.details)}</p>
+            <div class="course-desc" style="margin-bottom:10px;">
+              <strong>المرسل:</strong> ${BRISK.escapeHtml(c.is_anonymous ? "مجهول (سري)" : (c.sender_name || "زائر"))}
+              ${!c.is_anonymous && c.sender_email ? ` &nbsp;|&nbsp; <span dir="ltr">${BRISK.escapeHtml(c.sender_email)}</span>` : ""}
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <select id="cst_${c.id}" class="form-control" style="width:auto;min-width:130px;">
+                <option value="new" ${c.status === "new" ? "selected" : ""}>جديدة</option>
+                <option value="in_progress" ${c.status === "in_progress" ? "selected" : ""}>قيد المعالجة</option>
+                <option value="resolved" ${c.status === "resolved" ? "selected" : ""}>تم الحل</option>
+                <option value="closed" ${c.status === "closed" ? "selected" : ""}>مغلقة</option>
+              </select>
+              <input id="crep_${c.id}" class="form-control" style="flex:1;min-width:200px;" placeholder="رد أو قرار الإدارة (يصل إشعار للمرسل إن لم يكن مجهولاً)..." value="${BRISK.escapeHtml(c.admin_response || "")}" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="updateComplaintTicket('${c.id}')">💾 حفظ الرد والحالة</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteComplaintTicket('${c.id}')">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function updateComplaintTicket(id) {
+      const c = complaintsList.find(x => x.id === id);
+      const status = document.getElementById("cst_" + id)?.value || "in_progress";
+      const admin_response = document.getElementById("crep_" + id)?.value.trim() || null;
+      const { error } = await window.sb.from("complaints_suggestions").update({
+        status,
+        admin_response,
+        handled_by: ctx.user.id,
+        updated_at: new Date().toISOString()
+      }).eq("id", id);
+      if (error) return BRISK.toast("تعذر التحديث: " + error.message, "error");
+
+      if (c && c.user_id && !c.is_anonymous && admin_response) {
+        try {
+          await window.sb.from("notifications").insert({
+            user_id: c.user_id,
+            title: "📬 رد الإدارة على رسالتك في صندوق الشكاوى والمقترحات",
+            body: `بخصوص «${c.subject}»: ${admin_response}`,
+            category: "system"
+          });
+        } catch (_) {}
+      }
+      await BRISK.logAudit("complaint_updated", "complaints_suggestions", id, { status });
+      BRISK.toast("تم حفظ قرار الإدارة وتحديث حالة الرسالة بنجاح!", "success");
+      await loadAdminAll();
+    }
+
+    async function deleteComplaintTicket(id) {
+      if (!confirm("حذف هذه الرسالة من صندوق الشكاوى نهائياً؟")) return;
+      const { error } = await window.sb.from("complaints_suggestions").delete().eq("id", id);
+      if (error) return BRISK.toast(error.message, "error");
+      BRISK.toast("تم الحذف.", "success");
+      await loadAdminAll();
+    }
+
+    // =====================================================================
     // 12. AUDIT, MESSAGES & DATABASE BACKUP / RESTORE
     // =====================================================================
     function renderAuditAndMessages(pMap) {
@@ -6054,6 +6212,7 @@
             faqs: adminFaqs,
             site_settings: [siteSettings],
             certificate_templates: certTemplates,
+            complaints_suggestions: complaintsList,
             certificates: certs,
             meetings,
             announcements: annRes.data || [],

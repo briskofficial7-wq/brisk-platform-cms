@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BRISK | منظومة واحدة، إمكانات بلا حدود</title>
+  <meta name="theme-color" content="#4C2481" />
   <link rel="icon" href="./brisk-logo.png" type="image/png" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./portal-styles.css" />
   <style>
     :root {
@@ -244,6 +246,7 @@
             <a href="#homeCoursesSection" id="heroCoursesBtn" class="btn btn-gold btn-shimmer">🎓 الأكاديمية والدورات</a>
             <a href="./login.html" id="heroLoginBtn" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.45);">🔐 الدخول إلى بوابتك</a>
             <a href="./verify.html" id="heroVerifyBtn" class="btn btn-outline" style="color:#fff;border-color:rgba(230,176,54,0.65);">🔍 التحقق من عضوية / شهادة</a>
+            <button type="button" id="heroPwaBtn" class="btn btn-outline pwa-install-btn" style="color:#FDE6A8;border-color:#e6b036;" onclick="installPublicPwa()">📲 ثبّت تطبيق BRISK</button>
           </div>
         </div>
         <div class="b2-hero-logo-card">
@@ -375,7 +378,10 @@
       <section class="card reveal-section" id="homeContactCard">
         <div class="b2-section-title-wrap">
           <h2 id="lblContactSec" class="b2-section-title">📞 تواصل معنا</h2>
-          <a href="./verify.html" class="btn btn-gold btn-sm" id="btnFooterVerify">🔍 التحقق من عضوية / شهادة</a>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="openPublicComplaintModal()" id="btnOpenComplaints">📬 صندوق الشكاوى والمقترحات</button>
+            <a href="./verify.html" class="btn btn-gold btn-sm" id="btnFooterVerify">🔍 التحقق من عضوية / شهادة</a>
+          </div>
         </div>
         <div id="homeContactContent"></div>
         <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
@@ -427,6 +433,61 @@
       <div class="modal-footer" style="justify-content:space-between;flex-wrap:wrap;">
         <button type="button" class="btn btn-outline btn-sm" onclick="closeCourseSpotlight()">تصفح الموقع</button>
         <div id="spModalActions" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PUBLIC COMPLAINTS & SUGGESTIONS BOX MODAL -->
+  <div id="pubComplaintsModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>📬 صندوق الشكاوى والمقترحات — BRISK</h3>
+        <button type="button" class="drawer-close" onclick="closePublicComplaintModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="course-desc" style="margin-bottom:12px;">نستمع إليك بكل اهتمام وسرية. يمكنك تقديم شكوى رسمية أو اقتراح تطويري ليصل مباشرة إلى إدارة شركة BRISK.</p>
+        <div id="pubCompFeedback" style="display:none;padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:13px;font-weight:700;"></div>
+        <form id="pubComplaintsForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label>نوع الرسالة *</label>
+              <select id="pcType" class="form-control">
+                <option value="complaint">⚠️ شكوى رسمية</option>
+                <option value="suggestion">💡 اقتراح تطويري</option>
+                <option value="technical">🛠️ بلاغ مشكلة تقنية</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>القسم المعني *</label>
+              <select id="pcCategory" class="form-control">
+                <option value="الأكاديمية والدورات">الأكاديمية والدورات</option>
+                <option value="المدربون والتدريب">المدربون والتدريب</option>
+                <option value="الإدارة والمالية">الإدارة والمالية</option>
+                <option value="الموقع والتقنية">الموقع والتقنية</option>
+                <option value="عام / أخرى">عام / أخرى</option>
+              </select>
+            </div>
+          </div>
+          <div id="pcIdentityWrap" class="form-row">
+            <div class="form-group"><label>الاسم (اختياري)</label><input id="pcName" class="form-control" placeholder="اسمك الكامل" /></div>
+            <div class="form-group"><label>البريد أو الهاتف للتواصل (اختياري)</label><input id="pcEmail" class="form-control" dir="ltr" placeholder="name@gmail.com أو +970..." /></div>
+          </div>
+          <div class="form-group">
+            <label>العنوان *</label>
+            <input id="pcSubject" class="form-control" required placeholder="ملخص مختصر للشكوى أو الاقتراح..." />
+          </div>
+          <div class="form-group">
+            <label>التفاصيل *</label>
+            <textarea id="pcDetails" class="form-control" rows="4" required placeholder="اكتب كافة التفاصيل بوضوح..."></textarea>
+          </div>
+          <div class="form-group" style="padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;font-size:13px;">
+              <input type="checkbox" id="pcAnon" onchange="document.getElementById('pcIdentityWrap').style.display=this.checked?'none':'grid'" />
+              <span>🔒 إرسال بسرية تامة (دون إظهار اسمي أو بيانات التواصل)</span>
+            </label>
+          </div>
+          <button type="submit" id="pcSubmitBtn" class="btn btn-primary" style="width:100%;">📩 إرسال إلى الإدارة العليا</button>
+        </form>
       </div>
     </div>
   </div>
@@ -1258,6 +1319,8 @@
         `).join("")}
         <div class="drawer-divider"></div>
         <a class="drawer-item" href="./verify.html">${esc(t.verifyDrawer)}</a>
+        <button type="button" class="drawer-item" onclick="closePubDrawer();openPublicComplaintModal()">📬 ${lang === "en" ? "Complaints & Suggestions Box" : "صندوق الشكاوى والمقترحات"}</button>
+        <button type="button" class="drawer-item pwa-install-btn" onclick="closePubDrawer();installPublicPwa()">📲 ${lang === "en" ? "Install BRISK App" : "تثبيت تطبيق BRISK"}</button>
         <a class="drawer-item" href="${isLoggedIn ? './dashboard.html' : './login.html'}">${esc(isLoggedIn ? t.myPortal : t.login)}</a>
       `;
     }
@@ -1896,6 +1959,77 @@
     function closeCourseSpotlight() {
       document.getElementById("courseSpotlightModal")?.classList.remove("open");
     }
+
+    // PWA Support on Public Homepage
+    let pubPwaPrompt = null;
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      pubPwaPrompt = e;
+      document.querySelectorAll(".pwa-install-btn").forEach(b => b.classList.add("ready"));
+    });
+    async function installPublicPwa() {
+      if (pubPwaPrompt) {
+        pubPwaPrompt.prompt();
+        const { outcome } = await pubPwaPrompt.userChoice;
+        if (outcome === "accepted") pubPwaPrompt = null;
+      } else {
+        alert("لتثبيت تطبيق BRISK على جوالك: اضغط القائمة (⋮) أو زر المشاركة في المتصفح ثم اختر «إضافة إلى الشاشة الرئيسية».");
+      }
+    }
+
+    // Public Complaints & Suggestions Modal Logic
+    function openPublicComplaintModal() {
+      const fb = document.getElementById("pubCompFeedback");
+      if (fb) fb.style.display = "none";
+      document.getElementById("pubComplaintsModal")?.classList.add("open");
+    }
+    function closePublicComplaintModal() {
+      document.getElementById("pubComplaintsModal")?.classList.remove("open");
+    }
+    document.getElementById("pubComplaintsForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("pcSubmitBtn");
+      const fb = document.getElementById("pubCompFeedback");
+      btn.disabled = true; btn.textContent = "جاري الإرسال...";
+      try {
+        const isAnon = document.getElementById("pcAnon").checked;
+        let uid = null;
+        try {
+          const { data: { session } } = await window.sb.auth.getSession();
+          if (session?.user?.id && !isAnon) uid = session.user.id;
+        } catch (_) {}
+
+        const { error } = await window.sb.from("complaints_suggestions").insert({
+          user_id: uid,
+          sender_name: isAnon ? "مجهول (سري)" : (document.getElementById("pcName").value.trim() || "زائر"),
+          sender_email: isAnon ? null : (document.getElementById("pcEmail").value.trim() || null),
+          sender_role: isAnon ? "anonymous" : (currentUserRole || "visitor"),
+          is_anonymous: isAnon,
+          ticket_type: document.getElementById("pcType").value,
+          category: document.getElementById("pcCategory").value,
+          subject: document.getElementById("pcSubject").value.trim(),
+          details: document.getElementById("pcDetails").value.trim(),
+          status: "new"
+        });
+        if (error) throw error;
+        e.target.reset();
+        document.getElementById("pcIdentityWrap").style.display = "grid";
+        fb.style.display = "block";
+        fb.style.background = "rgba(22,163,74,0.14)";
+        fb.style.color = "#15803D";
+        fb.textContent = "✅ تم استلام رسالتك في صندوق الشكاوى والمقترحات بنجاح! ستتم مراجعتها من قِبل الإدارة بكل سرية واهتمام.";
+      } catch (err) {
+        fb.style.display = "block";
+        fb.style.background = "rgba(220,38,38,0.14)";
+        fb.style.color = "#B91C1C";
+        fb.textContent = "تعذر الإرسال حالياً: " + (err.message || err);
+      } finally {
+        btn.disabled = false; btn.textContent = "📩 إرسال إلى الإدارة العليا";
+      }
+    });
   </script>
 </body>
 </html>
