@@ -199,3 +199,48 @@ h1 { font-size: 22px; font-weight: 900; color: var(--purple); text-align: center
 .strength-track { height: 6px; background: #EDE9FE; border-radius: 999px; margin-top: 6px; overflow: hidden; }
 .strength-bar { height: 100%; width: 0%; transition: width 0.25s; }
 .strength-text { font-size: 12px; font-weight: 700; display: block; margin-top: 4px; }
+
+/* === BRISK SMART WHATSAPP SUPPORT BUTTON (CRITICAL POINTS) === */
+.wa-help-box {
+  margin-top: 14px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: rgba(37, 211, 102, 0.08);
+  border: 1px solid rgba(37, 211, 102, 0.34);
+  text-align: center;
+}
+.wa-help-hint {
+  font-size: 12.2px;
+  color: #4B4662;
+  margin-bottom: 8px;
+  line-height: 1.55;
+  font-weight: 700;
+}
+[data-theme="dark"] .wa-help-hint { color: #D7D1E8; }
+.btn-wa-smart {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1.5px solid #16A34A;
+  background: #16A34A;
+  color: #FFFFFF !important;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+.btn-wa-smart:hover {
+  background: #15803D;
+  border-color: #15803D;
+  transform: translateY(-1px);
+}
+.btn-wa-smart svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}

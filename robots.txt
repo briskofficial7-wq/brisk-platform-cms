@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Allow: /index.html
+Allow: /signup.html
+Allow: /verify.html
+Disallow: /admin-dashboard.html
+Disallow: /trainer-portal.html
+Disallow: /employee-portal.html
+Disallow: /student-portal.html
+Disallow: /dashboard.html
+Disallow: /change-password.html
+Disallow: /verify-otp.html
+
+# بعد ربط النطاق الرسمي (مثلاً brisk.ps)، استبدل السطر التالي بالرابط النهائي لموقعك:
+# Sitemap: https://brisk.ps/sitemap.xml
