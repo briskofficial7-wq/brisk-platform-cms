@@ -105,11 +105,18 @@
         <h1 id="admWelcome">مركز التحكم المؤسسي — BRISK</h1>
         <p id="admSubtitle">الإدارة المركزية للشركة: العضويات والـ QR، فريق العمل، المشاريع والمهام، الأكاديمية، الإدارة المالية، الـ CMS، والنسخ الاحتياطي.</p>
       </div>
-      <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-gold btn-sm" onclick="BRISK.showInfoPage('card')">🪪 بطاقة عضويتي (QR)</button>
-        <button class="btn btn-outline btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.45);" onclick="exportExecutiveExcel()">📊 Excel</button>
-        <button class="btn btn-outline btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.45);" onclick="exportMembersCSV()">📄 CSV</button>
-        <button class="btn btn-outline btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.45);" onclick="window.print()">🖨️ تصدير PDF</button>
+      <div class="no-print" style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+          <a href="./student-portal.html" class="btn btn-outline btn-sm" style="color:#FDE6A8;border-color:rgba(230,176,54,0.65);">🎓 معاينة الطالب</a>
+          <a href="./trainer-portal.html" class="btn btn-outline btn-sm" style="color:#FDE6A8;border-color:rgba(230,176,54,0.65);">👨‍🏫 معاينة المدرب</a>
+          <a href="./employee-portal.html" class="btn btn-outline btn-sm" style="color:#FDE6A8;border-color:rgba(230,176,54,0.65);">💼 معاينة الموظف</a>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+          <button class="btn btn-gold btn-sm" onclick="BRISK.showInfoPage('card')">🪪 بطاقة عضويتي (QR)</button>
+          <button class="btn btn-outline btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.45);" onclick="exportExecutiveExcel()">📊 Excel</button>
+          <button class="btn btn-outline btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.45);" onclick="exportMembersCSV()">📄 CSV</button>
+          <button class="btn btn-outline btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.45);" onclick="window.print()">🖨️ PDF</button>
+        </div>
       </div>
     </div>
 
@@ -2166,7 +2173,10 @@
                   ${isPending ? `
                     <button class="btn btn-success btn-sm" onclick="approveAccount('${p.id}')">✅ اعتماد</button>
                     <button class="btn btn-danger btn-sm" onclick="rejectAccount('${p.id}')">رفض</button>
-                  ` : (!isSelf ? `<button class="btn ${active ? 'btn-danger' : 'btn-success'} btn-sm" onclick="toggleUserActive('${p.id}', ${!active})">${active ? 'إيقاف' : 'تفعيل'}</button>` : '')}
+                  ` : (!isSelf ? `
+                    <button class="btn ${active ? 'btn-outline' : 'btn-success'} btn-sm" onclick="toggleUserActive('${p.id}', ${!active})">${active ? 'إيقاف' : 'تفعيل'}</button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteUserAccount('${p.id}', '${BRISK.escapeHtml(p.email || p.full_name || "")}')" title="حذف الحساب نهائياً من النظام">🗑️ حذف</button>
+                  ` : '')}
                 </td>
               </tr>`;
             }).join("")}
@@ -2587,6 +2597,20 @@
       await BRISK.logAudit(nextActive ? "user_activated" : "user_deactivated", "profiles", uid, { is_active: nextActive });
       BRISK.toast(nextActive ? "تم تفعيل العضوية والحساب." : "تم إيقاف العضوية والحساب.", "success");
       await loadAdminAll();
+    }
+
+    async function deleteUserAccount(uid, label) {
+      if (uid === ctx.user.id) return BRISK.toast("لا يمكنك حذف حساب الإدارة الذي تستخدمه حالياً.", "error");
+      if (!confirm(`هل أنت متأكد من حذف الحساب (${label}) نهائياً من قاعدة البيانات والمصادقة؟ لا يمكن التراجع عن هذا الإجراء.`)) return;
+      try {
+        const { error } = await window.sb.rpc("admin_delete_user", { p_user_id: uid });
+        if (error) throw error;
+        await BRISK.logAudit("user_deleted_permanently", "profiles", uid, { label });
+        BRISK.toast("تم حذف الحساب نهائياً من المنصة بنجاح!", "success");
+        await loadAdminAll();
+      } catch (err) {
+        BRISK.toast("تعذر حذف الحساب (تأكد من تشغيل كود SQL الخاص بدالة admin_delete_user في Supabase): " + err.message, "error");
+      }
     }
 
     // =====================================================================

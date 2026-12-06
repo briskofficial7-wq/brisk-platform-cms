@@ -1905,7 +1905,7 @@ window.BRISK = (function () {
     window.location.href = "./login.html";
   }
 
-  async function renderShell(portalTitle) {
+  async function renderShell(portalTitle, isAdminPreview = false) {
     const [pagesList] = await Promise.all([getCmsPages(), getSmartIdSettings(), getSiteSettings(), getCertificateTemplates()]);
     const visPages = pagesList.filter(p => p.is_visible !== false && p.slug !== "hero-slider");
     const drawerLinksHTML = visPages.map(p =>
@@ -1940,6 +1940,17 @@ window.BRISK = (function () {
           </div>
         </div>
       </header>
+      ${isAdminPreview ? `
+        <div class="admin-preview-strip no-print">
+          <div class="aps-label">👁️ وضع معاينة الإدارة — أنت تتصفح الآن: <strong style="color:#fff;">${escapeHtml(portalTitle)}</strong></div>
+          <div class="aps-actions">
+            <a href="./admin-dashboard.html" class="aps-link active">🏛️ العودة للوحة المدير</a>
+            <a href="./student-portal.html" class="aps-link ${location.pathname.includes('student-portal') ? 'active' : ''}">🎓 الطالب</a>
+            <a href="./trainer-portal.html" class="aps-link ${location.pathname.includes('trainer-portal') ? 'active' : ''}">👨‍🏫 المدرب</a>
+            <a href="./employee-portal.html" class="aps-link ${location.pathname.includes('employee-portal') ? 'active' : ''}">💼 الموظف</a>
+          </div>
+        </div>
+      ` : ""}
 
       <div id="briskNotifDropdown" class="notif-dropdown">
         <div class="notif-header">
@@ -1967,6 +1978,14 @@ window.BRISK = (function () {
             <a class="drawer-item" href="./student-portal.html">🎓 بوابة الطالب</a>
             <a class="drawer-item" href="./student-portal.html?tab=invoices">🧾 فواتيري</a>
             <a class="drawer-item" href="./student-portal.html?tab=certificates">🏆 شهاداتي</a>
+            <div class="drawer-divider"></div>
+          ` : ""}
+          ${["admin", "super_admin"].includes(currentProfile.role) ? `
+            <div style="padding:4px 12px;font-size:11.5px;font-weight:800;color:var(--text-muted);">👁️ التنقل ومعاينة البوابات (للإدارة)</div>
+            <a class="drawer-item" href="./admin-dashboard.html">🏛️ لوحة المدير العام</a>
+            <a class="drawer-item" href="./student-portal.html">🎓 معاينة بوابة الطالب</a>
+            <a class="drawer-item" href="./trainer-portal.html">👨‍🏫 معاينة بوابة المدرب</a>
+            <a class="drawer-item" href="./employee-portal.html">💼 معاينة بوابة الموظف</a>
             <div class="drawer-divider"></div>
           ` : ""}
           <button class="drawer-item" onclick="BRISK.showInfoPage('profile')">👤 الملف الشخصي</button>
@@ -2049,12 +2068,14 @@ window.BRISK = (function () {
     } catch (_) {}
 
     currentProfile = profile;
-    if (!allowedRoles.includes(profile.role)) {
+    const isAdminUser = ["admin", "super_admin"].includes(profile.role);
+    const isAdminPreview = isAdminUser && !allowedRoles.includes(profile.role);
+    if (!allowedRoles.includes(profile.role) && !isAdminUser) {
       window.location.href = ROLE_ROUTES[profile.role] || "./login.html";
       return null;
     }
 
-    await renderShell(portalTitle);
+    await renderShell(portalTitle, isAdminPreview);
     await loadNotifications();
 
     document.addEventListener("click", (e) => {
