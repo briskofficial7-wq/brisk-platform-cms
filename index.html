@@ -215,22 +215,33 @@
   <!-- MAIN CONTAINER -->
   <main class="portal-container">
     <div id="homeView">
-      <!-- 1. HERO AUTO-SLIDER (Latest Uploaded Photos & Events — Auto-Slide + Pause on Hover) -->
-      <section id="heroAutoSliderSection" class="brisk-slider" style="display:none;" onmouseenter="pauseSlider()" onmouseleave="resumeSlider()">
+      <!-- 1. CINEMATIC HERO AUTO-SLIDER (Always Active — Shows Uploaded CMS Photos First + Luxury Animated Showcase) -->
+      <section id="heroAutoSliderSection" class="brisk-slider" onmouseenter="pauseSlider()" onmouseleave="resumeSlider()">
+        <div id="sliderCounterPill" class="slider-counter-pill" dir="ltr">01 / 04</div>
         <div id="heroSlidesTrack" class="brisk-slides-track"></div>
         <button type="button" class="slider-nav-btn prev" onclick="stepSlide(-1)" aria-label="السابق">❮</button>
         <button type="button" class="slider-nav-btn next" onclick="stepSlide(1)" aria-label="التالي">❯</button>
         <div id="heroSliderDots" class="slider-dots"></div>
+        <div class="slider-progress-track"><div id="sliderProgressBar" class="slider-progress-bar"></div></div>
       </section>
 
-      <!-- HERO INSTITUTIONAL BANNER -->
+      <!-- 2. ANIMATED INFINITE MARQUEE TICKER -->
+      <div class="brisk-marquee-wrap" aria-label="أبرز مسارات ومزايا BRISK">
+        <div id="briskMarqueeTrack" class="brisk-marquee-track"></div>
+      </div>
+
+      <!-- 3. HERO INSTITUTIONAL BANNER WITH LIVE ROTATING FOCUS -->
       <section class="b2-hero">
         <div style="flex:1;min-width:260px;position:relative;z-index:1;">
           <div id="heroBadge" class="b2-hero-badge">✨ BRISK — ابتكر • طوّر • أمّن</div>
           <h1 id="heroTitle">فكرة. معرفة. تقنية. تنفيذ.<br /><span>كلها تبدأ من BRISK</span></h1>
           <p id="heroSub">منظومة مؤسسية متكاملة تجمع بين التعليم والتدريب المهني، تطوير البرمجيات والحلول الرقمية، الأمن السيبراني، الهندسة، والابتكار؛ لنصنع بيئة تلتقي فيها الكفاءات مع الفرص.</p>
+          <div class="hero-rotating-wrap">
+            <span id="heroRotPrefix">⚡ مسارك القادم معنا:</span>
+            <span id="heroRotatingWord" class="hero-rotating-word">تطوير البرمجيات والحلول الرقمية</span>
+          </div>
           <div class="b2-actions">
-            <a href="#homeCoursesSection" id="heroCoursesBtn" class="btn btn-gold">🎓 الأكاديمية والدورات</a>
+            <a href="#homeCoursesSection" id="heroCoursesBtn" class="btn btn-gold btn-shimmer">🎓 الأكاديمية والدورات</a>
             <a href="./login.html" id="heroLoginBtn" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.45);">🔐 الدخول إلى بوابتك</a>
             <a href="./verify.html" id="heroVerifyBtn" class="btn btn-outline" style="color:#fff;border-color:rgba(230,176,54,0.65);">🔍 التحقق من عضوية / شهادة</a>
           </div>
@@ -241,7 +252,7 @@
         </div>
       </section>
 
-      <!-- LIVE PLATFORM STATS (Real DB Counts Only) -->
+      <!-- LIVE PLATFORM STATS (Real DB Counts Only — Animated Count-Up) -->
       <section class="b2-stats-strip">
         <div class="b2-stat-box">
           <div id="statCourses" class="b2-stat-num">0</div>
@@ -261,8 +272,17 @@
         </div>
       </section>
 
+      <!-- INTERACTIVE STUDENT JOURNEY & MEMBERSHIP TIERS SHOWCASE -->
+      <section class="card reveal-section" id="homeJourneyCard">
+        <div class="b2-section-title-wrap">
+          <h2 id="lblJourneySec" class="b2-section-title">🚀 رحلتك داخل BRISK — من التسجيل حتى النخبة</h2>
+          <a href="./signup.html" id="btnJourneyStart" class="btn btn-primary btn-sm btn-shimmer">✨ ابدأ رحلتك الآن مجاناً</a>
+        </div>
+        <div id="homeJourneyGrid" class="journey-steps-grid"></div>
+      </section>
+
       <!-- ABOUT, VISION & MISSION -->
-      <section class="card" id="homeAboutCard">
+      <section class="card reveal-section" id="homeAboutCard">
         <div class="b2-section-title-wrap">
           <h2 id="lblAboutSec" class="b2-section-title">🏢 من نحن — الرؤية والرسالة</h2>
           <button class="btn btn-outline btn-sm" onclick="showView('about')" id="btnMoreAbout">التفاصيل الكاملة ←</button>
@@ -271,12 +291,12 @@
       </section>
 
       <!-- AUDIENCE & CORE PILLARS -->
-      <section class="card">
+      <section class="card reveal-section">
         <div class="b2-section-title-wrap"><h2 id="lblAudienceSec" class="b2-section-title">🎯 لمن صُممت BRISK؟</h2></div>
         <div id="audienceGrid" class="b2-pillars-grid"></div>
       </section>
 
-      <section class="card">
+      <section class="card reveal-section">
         <div class="b2-section-title-wrap">
           <h2 id="lblPillarsSec" class="b2-section-title">⭐ ركائزنا الأساسية</h2>
           <button class="btn btn-outline btn-sm" onclick="showView('why-brisk')" id="btnWhyBrisk">لماذا BRISK؟</button>
@@ -285,7 +305,7 @@
       </section>
 
       <!-- DOMAINS & SERVICES -->
-      <section class="card" id="homeDomainsCard">
+      <section class="card reveal-section" id="homeDomainsCard">
         <div class="b2-section-title-wrap">
           <h2 id="lblDomainsSec" class="b2-section-title">💻 مجالات عملنا وخدماتنا وحلولنا</h2>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -297,7 +317,7 @@
       </section>
 
       <!-- ACADEMY / COURSES -->
-      <section class="card" id="homeCoursesSection">
+      <section class="card reveal-section" id="homeCoursesSection">
         <div class="b2-section-title-wrap">
           <h2 id="lblCoursesSec" class="b2-section-title">🎓 الأكاديمية التدريبية والدورات المتاحة</h2>
           <a href="./login.html" id="coursesEnrollLink" class="btn btn-primary btn-sm">سجّل عبر بوابتك</a>
@@ -308,7 +328,7 @@
       </section>
 
       <!-- LATEST ARTICLES SECTION (NEW — Auto-sorted by newest publish date) -->
-      <section class="card" id="homeArticlesCard">
+      <section class="card reveal-section" id="homeArticlesCard">
         <div class="b2-section-title-wrap">
           <h2 id="lblArticlesSec" class="b2-section-title">📰 أحدث المقالات والأخبار المنشورة</h2>
           <button class="btn btn-outline btn-sm" onclick="showView('articles')" id="btnAllArticles">جميع المقالات ←</button>
@@ -319,7 +339,7 @@
       </section>
 
       <!-- ACHIEVEMENTS, INITIATIVES & PARTNERSHIPS -->
-      <section class="card" id="homeHighlightsCard">
+      <section class="card reveal-section" id="homeHighlightsCard">
         <div class="b2-section-title-wrap">
           <h2 id="lblHighlightsSec" class="b2-section-title">🏆 المشاريع والإنجازات والمبادرات والشراكات</h2>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -340,7 +360,7 @@
       </section>
 
       <!-- FAQ ACCORDION SECTION (NEW — Managed from Admin CMS) -->
-      <section class="card" id="homeFaqCard">
+      <section class="card reveal-section" id="homeFaqCard">
         <div class="b2-section-title-wrap">
           <h2 id="lblFaqSec" class="b2-section-title">❓ الأسئلة الشائعة</h2>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -352,7 +372,7 @@
       </section>
 
       <!-- CONTACT US + OFFICIAL SOCIAL MEDIA ICONS (Instagram, Facebook, WhatsApp, Email) -->
-      <section class="card" id="homeContactCard">
+      <section class="card reveal-section" id="homeContactCard">
         <div class="b2-section-title-wrap">
           <h2 id="lblContactSec" class="b2-section-title">📞 تواصل معنا</h2>
           <a href="./verify.html" class="btn btn-gold btn-sm" id="btnFooterVerify">🔍 التحقق من عضوية / شهادة</a>
@@ -713,17 +733,118 @@
     }
 
     // =========================================================================
-    // HERO AUTO-SLIDER LOGIC
+    // CINEMATIC HERO AUTO-SLIDER (CMS Photos + Built-In Luxury Animated Showcase)
     // =========================================================================
+    const SLIDE_ARTWORKS = [
+      // Artwork 1: Modern Orbital Tech Rings + BRISK Pulse
+      `<svg viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+         <circle cx="120" cy="120" r="96" stroke="rgba(230,176,54,0.35)" stroke-width="1.5" stroke-dasharray="6 6"/>
+         <circle cx="120" cy="120" r="68" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+         <circle cx="120" cy="120" r="38" fill="rgba(230,176,54,0.18)" stroke="#e6b036" stroke-width="2"/>
+         <path d="M98 124L114 138L146 102" stroke="#FDE6A8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+         <circle cx="120" cy="24" r="6" fill="#e6b036"/>
+         <circle cx="195" cy="176" r="5" fill="#FDE6A8"/>
+         <circle cx="42" cy="158" r="4.5" fill="#C4B5FD"/>
+       </svg>`,
+      // Artwork 2: Academy & Verified QR Shield
+      `<svg viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+         <rect x="34" y="42" width="172" height="156" rx="24" fill="rgba(255,255,255,0.07)" stroke="rgba(230,176,54,0.55)" stroke-width="2"/>
+         <path d="M120 74L168 96L120 118L72 96L120 74Z" fill="rgba(230,176,54,0.28)" stroke="#FDE6A8" stroke-width="2.5" stroke-linejoin="round"/>
+         <path d="M88 106V138C88 148 102 156 120 156C138 156 152 148 152 138V106" stroke="#FDE6A8" stroke-width="2.5" stroke-linecap="round"/>
+         <circle cx="172" cy="136" r="5" fill="#e6b036"/>
+         <line x1="172" y1="96" x2="172" y2="132" stroke="#e6b036" stroke-width="2.5"/>
+       </svg>`,
+      // Artwork 3: Smart ID & Continuous Tiers Crown
+      `<svg viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+         <rect x="52" y="28" width="136" height="184" rx="20" fill="rgba(255,255,255,0.09)" stroke="#e6b036" stroke-width="2.5"/>
+         <rect x="82" y="54" width="76" height="72" rx="12" fill="rgba(230,176,54,0.22)" stroke="#FDE6A8" stroke-width="2"/>
+         <circle cx="120" cy="82" r="14" fill="#FDE6A8"/>
+         <path d="M98 118C102 104 138 104 142 118" stroke="#FDE6A8" stroke-width="3" stroke-linecap="round"/>
+         <rect x="74" y="144" width="92" height="10" rx="5" fill="#e6b036"/>
+         <rect x="90" y="164" width="60" height="8" rx="4" fill="rgba(255,255,255,0.45)"/>
+         <rect x="82" y="182" width="76" height="8" rx="4" fill="rgba(230,176,54,0.45)"/>
+       </svg>`,
+      // Artwork 4: Cyber & Software Engineering Hexagon Grid
+      `<svg viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+         <polygon points="120,26 196,70 196,158 120,202 44,158 44,70" fill="rgba(255,255,255,0.06)" stroke="rgba(230,176,54,0.65)" stroke-width="2"/>
+         <polygon points="120,56 170,85 170,143 120,172 70,143 70,85" fill="rgba(76,36,129,0.45)" stroke="#FDE6A8" stroke-width="2"/>
+         <path d="M102 114L90 124L102 134" stroke="#e6b036" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+         <path d="M138 114L150 124L138 134" stroke="#e6b036" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+         <line x1="126" y1="106" x2="114" y2="142" stroke="#FDE6A8" stroke-width="3.5" stroke-linecap="round"/>
+       </svg>`
+    ];
+
+    function getDefaultShowcaseSlides() {
+      const isEn = lang === "en";
+      return [
+        {
+          img: null,
+          bg: "linear-gradient(135deg, #1B0B38 0%, #4C2481 52%, #6E34B8 100%)",
+          artIdx: 0,
+          tag: isEn ? "✨ Official BRISK Ecosystem" : "✨ منظومة BRISK الرسمية",
+          title: isEn ? "Innovate • Develop • Secure — Your Future Starts Here" : "ابتكر • طوّر • أمّن — هنا تصنع مسارك المهني بثقة",
+          desc: isEn
+            ? "A modern academic & technical hub uniting practical training, software engineering, cybersecurity, and institutional projects under one roof."
+            : "بيئة أكاديمية وتقنية حديثة تجمع بين التدريب التطبيقي، تطوير البرمجيات، الأمن السيبراني، والمشاريع الهندسية لتنتقل من التعلّم إلى التنفيذ الحقيقي.",
+          ctaLabel: isEn ? "Explore Courses" : "🎓 استكشف الدورات المتاحة",
+          ctaHref: "#homeCoursesSection"
+        },
+        {
+          img: null,
+          bg: "linear-gradient(135deg, #2A1154 0%, #4C2481 55%, #8F6214 100%)",
+          artIdx: 1,
+          tag: isEn ? "🎓 BRISK Training Academy" : "🎓 أكاديمية BRISK التدريبية",
+          title: isEn ? "Applied Courses with Instantly Verified QR Certificates" : "دورات عملية متخصصة بشهادات رسمية موثّقة عبر QR",
+          desc: isEn
+            ? "Learn Python, Front-End, Cybersecurity & OSINT, ICDL, and AI through hands-on projects with permanent digital certificates & student invoices."
+            : "تعلّم البرمجة، تطوير الويب، الأمن السيبراني وOSINT، الذكاء الاصطناعي، والمهارات الرقمية بمشاريع تطبيقية وشهادات معتمدة قابلة للتحقق الفوري.",
+          ctaLabel: isEn ? "Browse Academy" : "🚀 تصفّح الأكاديمية الآن",
+          ctaHref: "#homeCoursesSection"
+        },
+        {
+          img: null,
+          bg: "linear-gradient(135deg, #1E0D3D 0%, #3E1C72 52%, #B57F15 100%)",
+          artIdx: 2,
+          tag: isEn ? "👑 Continuous Membership Tiers" : "👑 مستويات عضوية BRISK ونقاط الولاء",
+          title: isEn ? "Unlock Your Official Smart ID & Verified CV Portfolio" : "أنجز 3 دورات وفعّل بطاقة العضوية الرسمية وسجلّك الموثّق",
+          desc: isEn
+            ? "Progress continuously from Trainee to Certified Silver, Gold, and BRISK Elite — earn loyalty points, skill badges, and a shareable CV/LinkedIn QR profile."
+            : "مسار ترقيات مستمر (متدرب ← فضي ← ذهبي ← نخبة BRISK) مع نقاط ولاء، أوسمة تخصصات، وسجل أكاديمي موثّق تشاركه مباشرة في سيرتك الذاتية وLinkedIn.",
+          ctaLabel: isLoggedIn ? (isEn ? "Open My Portal" : "🚀 افتح بوابة الطالب") : (isEn ? "Create Free Account" : "✨ أنشئ حسابك مجاناً الآن"),
+          ctaHref: isLoggedIn ? "./dashboard.html" : "./signup.html"
+        },
+        {
+          img: null,
+          bg: "linear-gradient(135deg, #16092E 0%, #4C2481 58%, #34165E 100%)",
+          artIdx: 3,
+          tag: isEn ? "💻 Digital & Security Solutions" : "💻 تطوير البرمجيات والأمن السيبراني",
+          title: isEn ? "Smart Digital Platforms, Security Tools & Consulting" : "حلول رقمية متقدمة، أدوات أمن سيبراني واستشارات تقنية",
+          desc: isEn
+            ? "Discover BRISK's flagship initiatives, partnerships, and open-source innovations engineered by talented local specialists."
+            : "تعرّف على مشاريع BRISK التقنية ومبادراتها المجتمعية وشراكاتها المؤسسية التي تصنع أثراً حقيقياً ومستداماً.",
+          ctaLabel: isEn ? "View Achievements" : "🏆 استعرض المشاريع والإنجازات",
+          ctaHref: "#homeHighlightsCard"
+        }
+      ];
+    }
+
+    function restartSliderProgressBar() {
+      const bar = document.getElementById("sliderProgressBar");
+      if (!bar) return;
+      bar.classList.remove("running");
+      void bar.offsetWidth;
+      bar.classList.add("running");
+    }
+
     function buildHeroSlider() {
       const sec = document.getElementById("heroAutoSliderSection");
       const track = document.getElementById("heroSlidesTrack");
       const dots = document.getElementById("heroSliderDots");
       if (!sec || !track || !dots) return;
 
-      // Primary source: CMS blocks with page_slug = 'hero-slider'
+      // 1) Primary source: CMS blocks uploaded to 'hero-slider'
       const dedicated = publishedBlocks.filter(b => b.page_slug === "hero-slider");
-      const slides = [];
+      const uploadedSlides = [];
       dedicated.forEach(b => {
         const title = lang === "en" ? (b.title_en || b.title) : b.title;
         const body = lang === "en" ? (b.body_en || b.body) : b.body;
@@ -731,23 +852,33 @@
         if (media.length) {
           media.forEach(m => {
             const imgUrl = getStorageUrl(CMS_BUCKET, m.path || m.url);
-            if (imgUrl) slides.push({ img: imgUrl, title, desc: m.caption || body || "", tag: b.category || "BRISK", blockId: b.id });
+            if (imgUrl) uploadedSlides.push({ img: imgUrl, title, desc: m.caption || body || "", tag: b.category || "BRISK", blockId: b.id });
+          });
+        } else if (title) {
+          uploadedSlides.push({
+            img: null,
+            bg: "linear-gradient(135deg, #1E0D3D 0%, #4C2481 55%, #8F6214 100%)",
+            artIdx: uploadedSlides.length % SLIDE_ARTWORKS.length,
+            title,
+            desc: body || "",
+            tag: b.category || "BRISK",
+            blockId: b.id
           });
         }
       });
 
-      // Fallback source: latest uploaded photos from achievements / initiatives / articles
-      if (!slides.length) {
+      // 2) Secondary source: latest uploaded photos from achievements / initiatives / articles
+      if (!uploadedSlides.length) {
         const fallbackBlocks = publishedBlocks.filter(b => ["achievements", "initiatives", "articles"].includes(b.page_slug));
         fallbackBlocks.forEach(b => {
           const media = Array.isArray(b.media_items) ? b.media_items : [];
-          if (media.length && slides.length < 6) {
+          if (media.length && uploadedSlides.length < 6) {
             const imgUrl = getStorageUrl(CMS_BUCKET, media[0].path || media[0].url);
             if (imgUrl) {
-              slides.push({
+              uploadedSlides.push({
                 img: imgUrl,
                 title: lang === "en" ? (b.title_en || b.title) : b.title,
-                desc: (lang === "en" ? (b.body_en || b.body) : b.body || "").slice(0, 140),
+                desc: (lang === "en" ? (b.body_en || b.body) : b.body || "").slice(0, 145),
                 tag: b.category || "BRISK",
                 blockId: b.id
               });
@@ -756,35 +887,57 @@
         });
       }
 
-      sliderItems = slides;
-      if (!sliderItems.length) {
-        sec.style.display = "none";
-        clearInterval(sliderTimer);
-        return;
-      }
-
+      // 3) Always-On Luxury Showcase: Use uploaded photos if present, else show 4 bespoke animated BRISK slides!
+      sliderItems = uploadedSlides.length ? uploadedSlides : getDefaultShowcaseSlides();
       sec.style.display = "block";
       sliderIdx = 0;
-      track.innerHTML = sliderItems.map((sl, i) => `
-        <div class="brisk-slide ${i === 0 ? "active" : ""}" onclick="${sl.blockId ? `openDetailModal('${sl.blockId}')` : ""}" style="cursor:${sl.blockId ? "pointer" : "default"};">
-          <img class="brisk-slide-img" src="${esc(sl.img)}" alt="${esc(sl.title)}" loading="${i === 0 ? "eager" : "lazy"}" />
-          <div class="brisk-slide-overlay"></div>
-          <div class="brisk-slide-caption">
-            <span class="brisk-slide-tag">${esc(sl.tag)}</span>
-            <h2>${esc(sl.title)}</h2>
-            ${sl.desc ? `<p>${esc(sl.desc)}</p>` : ""}
+
+      track.innerHTML = sliderItems.map((sl, i) => {
+        const mediaLayer = sl.img
+          ? `<img class="brisk-slide-img" src="${esc(sl.img)}" alt="${esc(sl.title)}" loading="${i === 0 ? "eager" : "lazy"}" />`
+          : `<div class="brisk-slide-art" style="background:${sl.bg || "linear-gradient(135deg,#1B0B38,#4C2481)"};">
+               <div class="brisk-art-orb orb-a"></div>
+               <div class="brisk-art-orb orb-b"></div>
+               <div class="brisk-art-svg-wrap">${SLIDE_ARTWORKS[sl.artIdx % SLIDE_ARTWORKS.length]}</div>
+             </div>`;
+
+        const ctaHTML = sl.blockId
+          ? `<button type="button" class="brisk-slide-cta" onclick="event.stopPropagation();openDetailModal('${sl.blockId}')">👁️ ${lang === "en" ? "Read Details" : "عرض التفاصيل كاملة"} ←</button>`
+          : (sl.ctaLabel ? `<a href="${esc(sl.ctaHref || "#homeCoursesSection")}" class="brisk-slide-cta" onclick="event.stopPropagation()">${esc(sl.ctaLabel)}</a>` : "");
+
+        return `
+          <div class="brisk-slide ${i === 0 ? "active" : ""}" onclick="${sl.blockId ? `openDetailModal('${sl.blockId}')` : ""}" style="cursor:${sl.blockId ? "pointer" : "default"};">
+            ${mediaLayer}
+            <div class="brisk-slide-overlay"></div>
+            <div class="brisk-slide-caption">
+              <span class="brisk-slide-tag">${esc(sl.tag)}</span>
+              <h2>${esc(sl.title)}</h2>
+              ${sl.desc ? `<p>${esc(sl.desc)}</p>` : ""}
+              ${ctaHTML}
+            </div>
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
 
       dots.innerHTML = sliderItems.map((_, i) => `
         <button type="button" class="slider-dot ${i === 0 ? "active" : ""}" onclick="goToSlide(${i})" aria-label="Slide ${i + 1}"></button>
       `).join("");
 
+      updateSliderCounter();
+      restartSliderProgressBar();
+
       clearInterval(sliderTimer);
       if (sliderItems.length > 1) {
-        sliderTimer = setInterval(() => { if (!sliderPaused) stepSlide(1); }, 5000);
+        sliderTimer = setInterval(() => { if (!sliderPaused) stepSlide(1); }, 5500);
       }
+    }
+
+    function updateSliderCounter() {
+      const pill = document.getElementById("sliderCounterPill");
+      if (!pill || !sliderItems.length) return;
+      const cur = String(sliderIdx + 1).padStart(2, "0");
+      const tot = String(sliderItems.length).padStart(2, "0");
+      pill.textContent = `${cur} / ${tot}`;
     }
 
     function goToSlide(idx) {
@@ -792,10 +945,149 @@
       sliderIdx = (idx + sliderItems.length) % sliderItems.length;
       document.querySelectorAll("#heroSlidesTrack .brisk-slide").forEach((el, i) => el.classList.toggle("active", i === sliderIdx));
       document.querySelectorAll("#heroSliderDots .slider-dot").forEach((el, i) => el.classList.toggle("active", i === sliderIdx));
+      updateSliderCounter();
+      restartSliderProgressBar();
     }
     function stepSlide(delta) { goToSlide(sliderIdx + delta); }
-    function pauseSlider() { sliderPaused = true; }
-    function resumeSlider() { sliderPaused = false; }
+    function pauseSlider() {
+      sliderPaused = true;
+      document.getElementById("heroAutoSliderSection")?.classList.add("paused");
+    }
+    function resumeSlider() {
+      sliderPaused = false;
+      document.getElementById("heroAutoSliderSection")?.classList.remove("paused");
+    }
+
+    // Touch Swipe Gestures for Mobile Slider
+    (function attachSliderTouchSwipe() {
+      let sx = 0, sy = 0;
+      const sec = document.getElementById("heroAutoSliderSection");
+      if (!sec) return;
+      sec.addEventListener("touchstart", (e) => {
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+        pauseSlider();
+      }, { passive: true });
+      sec.addEventListener("touchend", (e) => {
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
+          const isRtl = document.documentElement.dir !== "ltr";
+          if (dx > 0) stepSlide(isRtl ? 1 : -1);
+          else stepSlide(isRtl ? -1 : 1);
+        }
+        resumeSlider();
+      }, { passive: true });
+    })();
+
+    // Animated Marquee Ticker + Rotating Hero Keywords + Student Journey Cards
+    let rotTimer = null;
+    let rotIndex = 0;
+
+    function renderDynamicMotionWidgets() {
+      const isEn = lang === "en";
+
+      // 1) Infinite Marquee Items (duplicated 2x for seamless infinite loop)
+      const marqueeItems = isEn ? [
+        "💻 Software Development", "🛡️ Cybersecurity & OSINT", "🎓 Accredited QR Certificates",
+        "👑 Silver • Gold • Elite Tiers", "✨ BRISK Loyalty Points", "🤖 24/7 Smart AI Assistant",
+        "📐 Architecture & Engineering", "🧾 Permanent Student Invoices", "🌟 Founding Batch Badge"
+      ] : [
+        "💻 تطوير البرمجيات والمنصات", "🛡️ الأمن السيبراني وOSINT", "🎓 شهادات معتمدة برمز QR",
+        "👑 مستويات الفضي والذهبي والنخبة", "✨ نقاط ولاء BRISK Points", "🤖 مساعد ذكي على مدار الساعة",
+        "📐 الحلول الهندسية والتقنية", "🧾 سجل فواتير طلابي دائم", "🌟 شارة الدفعة التأسيسية"
+      ];
+      const mTrack = document.getElementById("briskMarqueeTrack");
+      if (mTrack) {
+        const pillsHTML = marqueeItems.map(txt => `<span class="marquee-pill">${esc(txt)}</span>`).join("");
+        mTrack.innerHTML = pillsHTML + pillsHTML;
+      }
+
+      // 2) Rotating Hero Specialization Words
+      const rotPrefix = document.getElementById("heroRotPrefix");
+      const rotWordEl = document.getElementById("heroRotatingWord");
+      const rotWords = isEn
+        ? ["Software Engineering & Web", "Cybersecurity & OSINT", "Professional Accredited Training", "Artificial Intelligence", "Verified Career Portfolios"]
+        : ["تطوير البرمجيات وتطبيقات الويب", "الأمن السيبراني وOSINT", "التدريب المهني والشهادات الموثّقة", "الذكاء الاصطناعي والحلول الرقمية", "بناء سجل أكاديمي موثّق للـ CV"];
+      if (rotPrefix) rotPrefix.textContent = isEn ? "⚡ Your next track with us:" : "⚡ مسارك القادم معنا:";
+      if (rotWordEl) {
+        rotIndex = 0;
+        rotWordEl.textContent = rotWords[0];
+        clearInterval(rotTimer);
+        rotTimer = setInterval(() => {
+          rotWordEl.classList.add("fade-out");
+          setTimeout(() => {
+            rotIndex = (rotIndex + 1) % rotWords.length;
+            rotWordEl.textContent = rotWords[rotIndex];
+            rotWordEl.classList.remove("fade-out");
+          }, 320);
+        }, 3100);
+      }
+
+      // 3) Interactive 4-Stage Student Journey Strip
+      const jTitle = document.getElementById("lblJourneySec");
+      const jBtn = document.getElementById("btnJourneyStart");
+      const jGrid = document.getElementById("homeJourneyGrid");
+      if (jTitle) jTitle.textContent = isEn ? "🚀 Your Journey Inside BRISK — From Sign-Up to Elite" : "🚀 رحلتك داخل BRISK — من التسجيل حتى النخبة";
+      if (jBtn) {
+        jBtn.textContent = isLoggedIn ? (isEn ? "🚀 Open My Portal" : "🚀 تابع تقدمك في بوابتك") : (isEn ? "✨ Start Free Now" : "✨ ابدأ رحلتك الآن مجاناً");
+        jBtn.href = isLoggedIn ? "./dashboard.html" : "./signup.html";
+      }
+      if (jGrid) {
+        const steps = isEn ? [
+          { n: "01", ic: "⚡", t: "Instant Registration", d: "Create your student account in seconds via 6-digit OTP and access courses, invoices, and certificates immediately." },
+          { n: "02", ic: "🎓", t: "Complete Courses & Earn Points", d: "Finish practical courses, earn verified QR certificates, accumulate hours, and collect BRISK Loyalty Points." },
+          { n: "03", ic: "🪪", t: "Unlock Official Smart ID (3 Courses)", d: "Complete 3 accredited courses to unlock your official BRISK Certified Member Smart ID + Founding Batch perks." },
+          { n: "04", ic: "👑", t: "Rise to Gold & Elite + CV Portfolio", d: "Keep leveling up to Gold (6) and Elite (10+) while sharing your live verified QR academic portfolio on LinkedIn & CVs." }
+        ] : [
+          { n: "01", ic: "⚡", t: "تسجيل فوري ودخول مباشر", d: "أنشئ حسابك خلال ثوانٍ برمز التحقق (6 أرقام) وادخل فوراً لبوابة الطالب والفواتير والشهادات." },
+          { n: "02", ic: "🎓", t: "أنجز الدورات واجمع النقاط", d: "التحق بالدورات العملية، احصل على شهادات QR الموثّقة، واجمع ساعاتك التدريبية ونقاط الولاء (BRISK Points)." },
+          { n: "03", ic: "🪪", t: "افتح بطاقة العضوية (3 دورات)", d: "بإتمام 3 دورات معتمدة تُفعَّل بطاقة العضوية الرسمية المربعة تلقائياً مع أولوية التسجيل وعروض الورش." },
+          { n: "04", ic: "👑", t: "تدرّج للذهبي والنخبة وسجل الـ CV", d: "واصل ترقيتك نحو الذهبي (6 دورات) والنخبة (10+) وشارك رابط سجلك الأكاديمي الموثّق في LinkedIn وسيرتك الذاتية." }
+        ];
+        jGrid.innerHTML = steps.map(st => `
+          <div class="journey-step-card">
+            <span class="journey-step-num">${st.n}</span>
+            <div class="journey-step-icon">${st.ic}</div>
+            <h3>${esc(st.t)}</h3>
+            <p>${esc(st.d)}</p>
+          </div>
+        `).join("");
+      }
+    }
+
+    function animateStatNumber(elId, targetVal) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const target = Math.max(0, Number(targetVal || 0));
+      if (target === 0) { el.textContent = "0"; return; }
+      const duration = 650;
+      const start = performance.now();
+      const step = (now) => {
+        const p = Math.min(1, (now - start) / duration);
+        el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    function initScrollReveal() {
+      const els = document.querySelectorAll(".reveal-section");
+      if (!els.length) return;
+      if (!("IntersectionObserver" in window)) {
+        els.forEach(el => el.classList.add("revealed"));
+        return;
+      }
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          if (en.isIntersecting) {
+            en.target.classList.add("revealed");
+            obs.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
+      els.forEach(el => obs.observe(el));
+    }
 
     function applyPubTheme(theme) {
       document.documentElement.setAttribute("data-theme", theme);
@@ -903,6 +1195,8 @@
       `).join("");
 
       buildHeroSlider();
+      renderDynamicMotionWidgets();
+      initScrollReveal();
       renderDrawer();
       renderHomeSections();
       renderCourses();
@@ -1076,10 +1370,10 @@
       const achCount = bySlug("achievements").length + bySlug("initiatives").length;
       const partCount = bySlug("partnerships").length;
 
-      document.getElementById("statCourses").textContent = publishedCourses.length;
-      document.getElementById("statAchievements").textContent = achCount;
-      document.getElementById("statPartners").textContent = partCount;
-      document.getElementById("statArticles").textContent = articles.length;
+      animateStatNumber("statCourses", publishedCourses.length);
+      animateStatNumber("statAchievements", achCount);
+      animateStatNumber("statPartners", partCount);
+      animateStatNumber("statArticles", articles.length);
 
       // About + Vision + Mission
       const aboutBlocks = [...bySlug("about"), ...bySlug("vision"), ...bySlug("mission")];

@@ -1907,7 +1907,7 @@ window.BRISK = (function () {
 
   async function renderShell(portalTitle) {
     const [pagesList] = await Promise.all([getCmsPages(), getSmartIdSettings(), getSiteSettings(), getCertificateTemplates()]);
-    const visPages = pagesList.filter(p => p.is_visible !== false);
+    const visPages = pagesList.filter(p => p.is_visible !== false && p.slug !== "hero-slider");
     const drawerLinksHTML = visPages.map(p =>
       `<button class="drawer-item drawer-cms-item" data-slug="${escapeHtml(p.slug)}" onclick="BRISK.showInfoPage('${escapeHtml(p.slug)}')">${escapeHtml(p.icon || "📄")} ${escapeHtml(currentLang === "en" ? (p.title_en || p.title_ar) : p.title_ar)}</button>`
     ).join("\n          ");

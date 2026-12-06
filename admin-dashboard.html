@@ -4168,6 +4168,11 @@
         lblCat.textContent = "التصنيف";
         lblDate.textContent = "تاريخ التنفيذ";
         wrapPD.style.display = "none";
+      } else if (slug === "hero-slider") {
+        lblTitle.textContent = "عنوان الشريحة الظاهر على الصورة *";
+        lblBody.textContent = "وصف مختصر يظهر أسفل العنوان في شريط الصور";
+        lblCat.textContent = "الوسم الذهبي أعلى الشريحة (مثال: فعالية / دورة / إطلاق)";
+        wrapPD.style.display = "none";
       } else if (slug === "partnerships") {
         lblTitle.textContent = "اسم المؤسسة أو الشريك *";
         lblBody.textContent = "وصف التعاون والشراكة";
@@ -4179,7 +4184,11 @@
     }
 
     async function loadCmsAdminAll(forcePages = false) {
-      cmsPages = await BRISK.getCmsPages(forcePages);
+      const fetchedPages = await BRISK.getCmsPages(forcePages);
+      const hasSlider = fetchedPages.some(p => p.slug === "hero-slider");
+      cmsPages = hasSlider
+        ? fetchedPages
+        : [{ slug: "hero-slider", title_ar: "شريط الصور الرئيسي (أعلى الموقع)", title_en: "Homepage Hero Slider", icon: "🎞️", sort_order: 0, is_visible: false }, ...fetchedPages];
       const { data, error } = await window.sb.from("cms_blocks").select("*").order("sort_order", { ascending: true }).order("created_at", { ascending: false });
       if (error) return BRISK.toast("تعذر تحميل CMS: " + error.message, "error");
       cmsBlocks = data || [];
